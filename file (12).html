@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantry Ledger · Food Purchase Tracker</title>
+<style>
+  :root{
+    --bg:#faf7f2; --surface:#ffffff; --surface2:#f4efe7; --text:#2b2421; --muted:#8a7f76;
+    --border:#e8e0d5; --accent:#c2652a; --accent-soft:#f7e6da;
+    --red:#d64541; --green:#4f8f45;
+    --shadow:0 2px 14px rgba(60,40,20,.07); --radius:16px;
+  }
+  body.dark{
+    --bg:#1b1715; --surface:#252020; --surface2:#2f2827; --text:#f3ece4; --muted:#a39890;
+    --border:#3a3231; --accent:#e08a4f; --accent-soft:#3d2d24;
+    --shadow:0 2px 14px rgba(0,0,0,.35); color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;transition:background .3s,color .3s}
+  h1,h2,h3{margin:0;font-weight:650}
+  h3{font-size:1rem;margin-bottom:14px}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .small{font-size:.85rem}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:1.3rem}
+  .brand h1{font-size:1.1rem}
+  .brand p{font-size:.8rem;color:var(--muted)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;flex:1}
+  .tab{border:0;background:none;color:var(--muted);padding:9px 14px;border-radius:999px;cursor:pointer;font:inherit;white-space:nowrap;transition:all .2s}
+  .tab:hover{color:var(--text);background:var(--surface2)}
+  .tab.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .actions{display:flex;gap:10px;align-items:center}
+  .sync-pill{font-size:.78rem;padding:5px 11px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+  .sync-pill.ok{color:var(--green)}
+  .sync-pill.busy{color:#8a6100}
+  .sync-pill.err{color:var(--red)}
+
+  /* Buttons and inputs */
+  .btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 16px;border-radius:12px;cursor:pointer;font:inherit;font-weight:500;transition:all .2s;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.08);color:#fff}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.danger{color:var(--red);border-color:var(--red)}
+  .btn.danger:hover{background:var(--red);color:#fff}
+  .icon-btn{border:0;background:transparent;cursor:pointer;padding:6px 8px;border-radius:10px;font-size:1rem;color:var(--muted);transition:all .2s}
+  .icon-btn:hover{background:var(--surface2);color:var(--text)}
+  .icon-btn.danger:hover{color:var(--red)}
+  input,select,textarea{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  label.field{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted);font-weight:500}
+  .err{color:var(--red);font-size:.8rem;min-height:1em}
+
+  /* Layout */
+  main{padding:28px;max-width:1280px;margin:0 auto}
+  .view{display:none}
+  .view.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:22px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:22px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;transition:transform .2s}
+  .stat:hover{transform:translateY(-2px)}
+  .stat .label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .stat strong{display:block;font-size:1.6rem;margin:8px 0 4px}
+  .stat small{color:var(--muted)}
+  .charts{display:grid;grid-template-columns:1fr 1.4fr;gap:22px}
+  @media(max-width:860px){.charts{grid-template-columns:1fr}}
+  .donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .legend{list-style:none;padding:0;margin:0;flex:1;min-width:160px}
+  .legend li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:.92rem}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+  .legend .amt{margin-left:auto;color:var(--muted)}
+  .chart{width:100%;height:auto}
+  .axis{font-size:12px;fill:var(--muted)}
+
+  /* Toolbar and table */
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+  .toolbar input,.toolbar select{width:auto;min-width:150px}
+  .toolbar input[type=search]{min-width:240px}
+  .toolbar label{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .table-card{padding:0;overflow:hidden}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:980px;font-size:.95rem}
+  th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:14px 16px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:var(--text)}
+  td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:var(--surface2)}
+  tbody tr:last-child td{border-bottom:0}
+  td.right{text-align:right;white-space:nowrap}
+  .note{font-size:.82rem;color:var(--muted);margin-top:2px}
+  .src{font-size:.7rem;margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+  /* Tags and badges */
+  .tag{--c:#888;display:inline-block;padding:4px 11px;border-radius:999px;font-size:.82rem;font-weight:600;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);white-space:nowrap}
+  .tag.big{font-size:.95rem;padding:6px 14px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
+  .badge.green{background:#e4f2e0;color:var(--green)}
+  .badge.amber{background:#fff1c7;color:#8a6100}
+  .badge.red{background:#fde0df;color:var(--red)}
+  body.dark .badge.green{background:#22331f;color:#9ad08f}
+  body.dark .badge.amber{background:#3d3217;color:#f5c542}
+  body.dark .badge.red{background:#3f2221;color:#ff8a87}
+
+  /* Grouped view */
+  .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
+  .group{margin-bottom:0}
+  .group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .glist{list-style:none;padding:0;margin:0}
+  .glist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--border)}
+  .glist li:last-child{border-bottom:0}
+  .glist small{display:block;color:var(--muted)}
+  .gright{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:600}
+
+  /* Empty states */
+  .empty{text-align:center;padding:48px 20px;color:var(--muted)}
+  .empty .big-icon{font-size:2.4rem;margin-bottom:8px}
+  .empty h3{color:var(--text);margin-bottom:6px}
+  .empty .btn{margin-top:16px}
+
+  /* Settings */
+  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .settings-grid .card{margin-bottom:0}
+  .cat-list{list-style:none;padding:0;margin:0 0 14px}
+  .cat-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .cat-list li:last-child{border-bottom:0}
+  .cat-list .name{flex:1}
+  .cat-list input[type=color]{width:38px;height:30px;padding:2px;cursor:pointer}
+  .inline{display:flex;gap:8px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .switch{display:flex;gap:10px;align-items:center;cursor:pointer;margin-top:12px}
+  .switch input{width:auto}
+  .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+
+  /* Modal */
+  .modal-back{position:fixed;inset:0;background:rgba(20,12,8,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
+  .modal-back.open{display:flex;animation:fade .2s}
+  .modal{width:min(620px,100%);max-height:92vh;overflow-y:auto;margin:0}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .form-grid .full{grid-column:1/-1}
+  .hint{background:var(--surface2);border-radius:12px;padding:10px 14px;font-size:.9rem;color:var(--muted);margin-top:14px}
+  .form-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+  .form-foot .right{display:flex;gap:10px;margin-left:auto}
+  @media(max-width:560px){
+    .form-grid{grid-template-columns:1fr}
+    main{padding:16px}
+    .topbar{padding:12px 16px}
+    .sync-pill{display:none}
+  }
+
+  /* Toast and error */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:12px;box-shadow:var(--shadow);transition:transform .35s ease;z-index:60;font-size:.92rem}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  #errorBox{display:none;margin:20px;padding:16px;border-radius:12px;background:#fde0df;color:#7a1d1a;font-family:monospace;font-size:.85rem;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🧺</div>
+    <div><h1>Pantry Ledger</h1><p>Household food purchases</p></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-act="tab" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-act="tab" data-tab="purchases">Purchases</button>
+    <button class="tab" data-act="tab" data-tab="grouped">By category</button>
+    <button class="tab" data-act="tab" data-tab="settings">Settings</button>
+  </nav>
+  <div class="actions">
+    <span class="sync-pill" id="syncPill">Local only</span>
+    <button class="icon-btn" data-act="dark" id="darkBtn" title="Toggle dark mode">🌙</button>
+    <button class="btn primary" data-act="add">+ Add purchase</button>
+  </div>
+</header>
+
+<div id="errorBox"></div>
+
+<main>
+  <!-- Dashboard -->
+  <section id="view-dashboard" class="view active">
+    <div class="cards" id="cards"></div>
+    <div class="charts">
+      <div class="card"><h3>Spending by category</h3><div id="donut"></div></div>
+      <div class="card"><h3>Spending by month</h3><div id="bars"></div></div>
+    </div>
+    <div class="card"><h3>Running out soon</h3><div id="soon"></div></div>
+  </section>
+
+  <!-- Purchases table -->
+  <section id="view-purchases" class="view">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search items, notes…">
+      <select id="fCat"></select>
+      <label>From<input type="date" id="fFrom"></label>
+      <label>To<input type="date" id="fTo"></label>
+      <button class="btn ghost" data-act="clearfilters">Clear filters</button>
+    </div>
+    <div class="card table-card"><div class="table-scroll" id="tableWrap"></div></div>
+  </section>
+
+  <!-- Grouped view -->
+  <section id="view-grouped" class="view"><div class="groups" id="groups"></div></section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view">
+    <div class="settings-grid">
+      <div class="card">
+        <h3>Preferences</h3>
+        <label class="field">Currency symbol
+          <input id="currency" maxlength="5">
+        </label>
+        <label class="switch"><input type="checkbox" id="darkSetting"> Dark mode</label>
+      </div>
+
+      <div class="card">
+        <h3>Categories</h3>
+        <ul class="cat-list" id="catList"></ul>
+        <form class="inline" id="catForm">
+          <input id="newCat" placeholder="New category name" maxlength="30">
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Cloud sync (Google Sheets)</h3>
+        <p class="muted small">Connect this app to your Google Sheet so every device shares the same data.</p>
+        <div class="stack">
+          <label class="field">Web app URL
+            <input id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec">
+          </label>
+          <label class="field">Secret token
+            <input id="syncToken" type="password">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" type="button" id="syncSaveBtn">Save &amp; connect</button>
+          <button class="btn" type="button" id="syncNowBtn">Sync now</button>
+          <button class="btn ghost" type="button" id="syncOffBtn">Disconnect</button>
+        </div>
+        <p class="muted small" id="syncStatus">Not connected. Data is stored only in this browser.</p>
+      </div>
+
+      <div class="card">
+        <h3>Data</h3>
+        <p class="muted small">Your data is saved in this browser. Export regularly to keep a backup.</p>
+        <div class="btn-row">
+          <button class="btn" data-act="export">Export CSV</button>
+          <button class="btn" data-act="import">Import CSV</button>
+        </div>
+        <p class="muted small">Import columns: date, category, item, quantity, unit, total_cost, days_lasts, notes</p>
+        <div class="btn-row"><button class="btn danger" data-act="clearall">Clear all data</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Add / edit modal -->
+<div class="modal-back" id="modal">
+  <div class="modal card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="formTitle">Add purchase</h2>
+      <button class="icon-btn" data-act="close" aria-label="Close">✕</button>
+    </div>
+    <form id="entryForm" novalidate>
+      <input type="hidden" id="f_id">
+      <div class="form-grid">
+        <label class="field">Date<input type="date" id="f_date"><span class="err" id="e_date"></span></label>
+        <label class="field">Category<select id="f_category"></select><span class="err" id="e_category"></span></label>
+        <label class="field full">Item name<input id="f_item" list="itemList" placeholder="e.g. Mangoes" maxlength="60"><span class="err" id="e_item"></span></label>
+        <label class="field">Quantity<input type="number" id="f_qty" step="any" min="0" placeholder="e.g. 10"><span class="err" id="e_qty"></span></label>
+        <label class="field">Unit<select id="f_unit"></select></label>
+        <label class="field">Total cost<input type="number" id="f_cost" step="any" min="0" placeholder="0"><span class="err" id="e_cost"></span></label>
+        <label class="field">Days it lasts<input type="number" id="f_days" step="1" min="1" placeholder="e.g. 4"><span class="err" id="e_days"></span></label>
+        <label class="field full">Notes (optional)<textarea id="f_notes" rows="2" maxlength="200"></textarea></label>
+      </div>
+      <div class="hint" id="preview">Enter quantity, cost and days to see per-unit and per-day figures.</div>
+      <div class="form-foot">
+        <button type="button" class="btn danger" id="deleteBtn" hidden>Delete</button>
+        <div class="right">
+          <button type="button" class="btn ghost" data-act="close">Cancel</button>
+          <button type="submit" class="btn primary">Save purchase</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<datalist id="itemList"></datalist>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONSTANTS ================= */
+const KEY = 'pantryLedger.v2';
+const DAY = 864e5;
+const UNITS = ['pcs','kg','g','bag','box','pack','cup','other'];
+const PALETTE = ['#5a9a4a','#8b5a2b','#f0a030','#4a2c1d','#b5483b','#5b8fb9','#2e8b7a','#b89b5e','#8e5ea2','#d9689a'];
+const DEFAULT_CATS = {Nuts:'#8b5a2b',Eggs:'#f0a030',Meat:'#b5483b',Fruits:'#5a9a4a',Coffee:'#4a2c1d',Dairy:'#5b8fb9',Vegetables:'#2e8b7a',Pantry:'#b89b5e',Other:'#8a8a8a'};
+// Seed data from the notebook: [category, item, cost, qty, unit, daysLasts]
+// Coffee "60 pcs" is a placeholder. Change the unit once you confirm cups, grams, or servings.
+const SEED = [
+  ['Nuts','Nuts',1800,3,'pcs',4],
+  ['Eggs','Eggs',250,12,'pcs',2],
+  ['Meat','Meat',1300,3,'kg',7],
+  ['Fruits','Mangoes',850,10,'pcs',2],
+  ['Fruits','Apples',452,12,'pcs',4],
+  ['Fruits','Bananas',130,1,'kg',3],
+  ['Fruits','Pineapple',250,1,'pcs',2],
+  ['Fruits','Mandarins',600,2,'bag',3],
+  ['Coffee','Coffee',520,60,'pcs',10]
+];
+
+/* ================= STATE ================= */
+let db;
+const ui = { tab:'dashboard', search:'', cat:'', from:'', to:'', sortKey:'date', sortDir:-1 };
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtDate = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const money = n => db.settings.currency + Number(n || 0).toLocaleString(undefined,{maximumFractionDigits:2});
+const unitCost = e => e.qty > 0 ? e.cost / e.qty : 0;
+const dayCost = e => e.days > 0 ? e.cost / e.days : 0;
+const remaining = e => Math.round((parseD(addDays(e.date, e.days)) - parseD(todayStr())) / DAY);
+const catColor = c => db.settings.categories[c] || '#888';
+const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ================= LOCAL STORAGE ================= */
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(err){ toast('Could not save. Export a CSV backup.'); }
+  queuePush();
+}
+
+function load(){
+  let parsed = null;
+  try { parsed = JSON.parse(localStorage.getItem(KEY)); } catch(err) { parsed = null; }
+  if(parsed && Array.isArray(parsed.entries) && parsed.settings){ db = parsed; return; }
+  db = { entries:[], settings:{ currency:'$', dark:false, categories:{...DEFAULT_CATS} } };
+  // Seed only standalone browsers. A cloud-connected browser downloads the sheet instead.
+  if(cloudReady()){ localStorage.setItem(KEY, JSON.stringify(db)); return; }
+  const today = todayStr();
+  SEED.forEach(([category,item,cost,qty,unit,days]) =>
+    db.entries.push({ id:uid(), date:today, category, item, qty, unit, cost, days, notes:'', source:'notebook' }));
+  save();
+}
+
+/* ================= UI HELPERS ================= */
+function remBadge(e){
+  const r = remaining(e);
+  const cls = r < 0 ? 'red' : r <= 2 ? 'amber' : 'green';
+  const text = r < 0 ? `Overdue ${-r}d` : r === 0 ? 'Runs out today' : `${r}d left`;
+  return `<span class="badge ${cls}">${text}</span>`;
+}
+
+function emptyState(title, text){
+  return `<div class="empty"><div class="big-icon">🛒</div><h3>${title}</h3><p>${text}</p>
+    <button class="btn primary" data-act="add">Add your first purchase</button></div>`;
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ================= NAVIGATION & THEME ================= */
+function setTab(name){
+  ui.tab = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function applyTheme(){
+  document.body.classList.toggle('dark', !!db.settings.dark);
+  $('darkBtn').textContent = db.settings.dark ? '☀️' : '🌙';
+  $('darkSetting').checked = !!db.settings.dark;
+}
+
+function toggleDark(force){
+  db.settings.dark = typeof force === 'boolean' ? force : !db.settings.dark;
+  applyTheme(); save();
+}
+
+/* ================= RENDERING ================= */
+function renderAll(){
+  renderDashboard();
+  renderFilters();
+  renderTable();
+  renderGroups();
+  renderSettings();
+}
+
+function renderDashboard(){
+  const E = db.entries;
+  const ym = todayStr().slice(0, 7);
+  const thisMonth = E.filter(e => e.date.startsWith(ym));
+  const monthTotal = sum(thisMonth, e => e.cost);
+  const avgDay = E.length ? sum(E, dayCost) / E.length : 0;
+  const byCat = {};
+  E.forEach(e => byCat[e.category] = (byCat[e.category] || 0) + e.cost);
+  const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+  const soon = E.filter(e => remaining(e) <= 2).sort((a, b) => remaining(a) - remaining(b));
+
+  $('cards').innerHTML = `
+    <div class="stat"><span class="label">Spent this month</span><strong>${money(monthTotal)}</strong><small>${thisMonth.length} purchases</small></div>
+    <div class="stat"><span class="label">Avg cost per day</span><strong>${money(avgDay)}</strong><small>Average across all items</small></div>
+    <div class="stat"><span class="label">Top category</span><strong>${top ? esc(top[0]) : '—'}</strong><small>${top ? money(top[1]) + ' total' : 'No data yet'}</small></div>
+    <div class="stat"><span class="label">Running out soon</span><strong>${soon.length}</strong><small>${soon.length ? 'Within 2 days' : 'All stocked'}</small></div>`;
+
+  $('donut').innerHTML = donutChart(byCat);
+  $('bars').innerHTML = barChart();
+
+  if(!E.length){
+    $('soon').innerHTML = emptyState('No purchases yet', 'Start by logging what you bought today.');
+  } else if(soon.length){
+    $('soon').innerHTML = `<ul class="glist">${soon.map(e =>
+      `<li><div><strong>${esc(e.item)}</strong><small>${esc(e.category)} · ${e.qty} ${esc(e.unit)}</small></div>${remBadge(e)}</li>`).join('')}</ul>`;
+  } else {
+    $('soon').innerHTML = `<p class="muted">Nothing is running out in the next two days. 🎉</p>`;
+  }
+}
+
+function donutChart(byCat){
+  const items = Object.entries(byCat).filter(([,v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = sum(items, x => x[1]);
+  if(!total) return `<p class="muted">No spending to show yet.</p>`;
+  const r = 70, c = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = items.map(([name, v]) => {
+    const len = (v / total) * c;
+    const arc = `<circle cx="90" cy="90" r="${r}" fill="none" stroke-width="26" stroke="${catColor(name)}"
+      stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 90 90)">
+      <title>${esc(name)}: ${money(v)}</title></circle>`;
+    offset += len;
+    return arc;
+  }).join('');
+  const legend = items.map(([name, v]) =>
+    `<li><span class="dot" style="background:${catColor(name)}"></span>${esc(name)}<span class="amt">${Math.round(v / total * 100)}%</span></li>`).join('');
+  return `<div class="donut-wrap">
+    <svg viewBox="0 0 180 180" width="170" height="170" style="flex-shrink:0">
+      <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="26"/>
+      ${arcs}
+      <text x="90" y="86" text-anchor="middle" style="fill:var(--muted);font-size:11px">Total</text>
+      <text x="90" y="104" text-anchor="middle" style="fill:var(--text);font-size:14px;font-weight:600">${money(total)}</text>
+    </svg>
+    <ul class="legend">${legend}</ul>
+  </div>`;
+}
+
+function barChart(){
+  const now = new Date(), months = [];
+  for(let i = 5; i >= 0; i--){
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ key:`${d.getFullYear()}-${pad(d.getMonth() + 1)}`, label:d.toLocaleDateString(undefined,{month:'short'}) });
+  }
+  const totals = months.map(m => sum(db.entries.filter(e => e.date.startsWith(m.key)), e => e.cost));
+  const max = Math.max(...totals, 1);
+  const W = 600, H = 230, padX = 30, bw = (W - padX * 2) / 6;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Monthly spending">`;
+  totals.forEach((t, i) => {
+    const h = (t / max) * (H - padX - 30);
+    const x = padX + i * bw + bw * 0.2;
+    const y = H - padX - h;
+    svg += `<rect x="${x}" y="${y}" width="${bw * 0.6}" height="${Math.max(h, 0)}" rx="8" fill="var(--accent)">
+      <title>${money(t)}</title></rect>
+      <text class="axis" x="${x + bw * 0.3}" y="${H - 8}" text-anchor="middle">${months[i].label}</text>
+      ${t ? `<text class="axis" x="${x + bw * 0.3}" y="${y - 7}" text-anchor="middle">${money(t)}</text>` : ''}`;
+  });
+  return svg + `</svg>`;
+}
+
+function renderFilters(){
+  const cats = Object.keys(db.settings.categories);
+  const fCat = $('fCat');
+  const prev = ui.cat;
+  fCat.innerHTML = `<option value="">All categories</option>` +
+    cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  fCat.value = cats.includes(prev) ? prev : '';
+  if(!cats.includes(prev)) ui.cat = '';
+  $('fFrom').value = ui.from;
+  $('fTo').value = ui.to;
+  $('search').value = ui.search;
+  const names = [...new Set(db.entries.map(e => e.item))].sort();
+  $('itemList').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+
+  const fc = $('f_category');
+  const current = fc.value;
+  fc.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cats.includes(current)) fc.value = current;
+
+  const fu = $('f_unit');
+  if(!fu.options.length) fu.innerHTML = UNITS.map(u => `<option>${u}</option>`).join('');
+}
+
+function clearFilters(){
+  Object.assign(ui, {search:'', cat:'', from:'', to:''});
+  renderFilters();
+  renderTable();
+}
+
+function getRows(){
+  const q = ui.search.trim().toLowerCase();
+  const rows = db.entries.filter(e =>
+    (!q || `${e.item} ${e.category} ${e.notes || ''}`.toLowerCase().includes(q)) &&
+    (!ui.cat || e.category === ui.cat) &&
+    (!ui.from || e.date >= ui.from) &&
+    (!ui.to || e.date <= ui.to));
+  const getters = {
+    date:e => e.date, category:e => e.category, item:e => e.item.toLowerCase(), qty:e => e.qty,
+    cost:e => e.cost, unit:e => unitCost(e), days:e => e.days, perDay:e => dayCost(e), rem:e => remaining(e)
+  };
+  const get = getters[ui.sortKey];
+  rows.sort((a, b) => { const x = get(a), y = get(b); return (x > y ? 1 : x < y ? -1 : 0) * ui.sortDir; });
+  return rows;
+}
+
+function sortBy(key){
+  ui.sortDir = ui.sortKey === key ? -ui.sortDir : (key === 'date' ? -1 : 1);
+  ui.sortKey = key;
+  renderTable();
+}
+
+function renderTable(){
+  const wrap = $('tableWrap');
+  if(!db.entries.length){
+    wrap.innerHTML = emptyState('Your ledger is empty', 'Every purchase you log will appear here.');
+    return;
+  }
+  const rows = getRows();
+  const arrow = k => ui.sortKey === k ? (ui.sortDir > 0 ? ' ▲' : ' ▼') : '';
+  const th = (k, label) => `<th class="sortable" data-act="sort" data-key="${k}">${label}${arrow(k)}</th>`;
+  const body = rows.length ? rows.map(e => `
+    <tr>
+      <td>${fmtDate(e.date)}</td>
+      <td><span class="tag" style="--c:${catColor(e.category)}">${esc(e.category)}</span></td>
+      <td><strong>${esc(e.item)}</strong>${e.source === 'notebook' ? '<span class="src">notebook</span>' : ''}${e.notes ? `<div class="note">${esc(e.notes)}</div>` : ''}</td>
+      <td>${e.qty} ${esc(e.unit)}</td>
+      <td><strong>${money(e.cost)}</strong></td>
+      <td>${money(unitCost(e))} / ${esc(e.unit)}</td>
+      <td>${e.days} d</td>
+      <td>${money(dayCost(e))}</td>
+      <td>${remBadge(e)}</td>
+      <td class="right">
+        <button class="icon-btn" title="Edit" data-act="edit" data-id="${e.id}">✎</button>
+        <button class="icon-btn danger" title="Delete" data-act="delete" data-id="${e.id}">🗑</button>
+      </td>
+    </tr>`).join('')
+    : `<tr><td colspan="10" class="empty">No purchases match these filters.</td></tr>`;
+
+  wrap.innerHTML = `<table>
+    <thead><tr>${th('date','Date')}${th('category','Category')}${th('item','Item')}${th('qty','Qty')}${th('cost','Total')}${th('unit','Cost / unit')}${th('days','Lasts')}${th('perDay','Cost / day')}${th('rem','Remaining')}<th></th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+function renderGroups(){
+  const el = $('groups');
+  if(!db.entries.length){
+    el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyState('Nothing grouped yet', 'Add purchases and they will be sorted under their categories, just like the notebook.')}</div>`;
+    return;
+  }
+  el.innerHTML = Object.keys(db.settings.categories).map(c => {
+    const list = db.entries.filter(e => e.category === c).sort((a, b) => b.date.localeCompare(a.date));
+    if(!list.length) return '';
+    return `<div class="card group">
+      <div class="group-head">
+        <span class="tag big" style="--c:${catColor(c)}">${esc(c)}</span>
+        <span class="muted small">${list.length} item${list.length > 1 ? 's' : ''} · ${money(sum(list, e => e.cost))}</span>
+      </div>
+      <ul class="glist">${list.map(e => `
+        <li>
+          <div><strong>${esc(e.item)}</strong><small>${e.qty} ${esc(e.unit)} · lasts ${e.days} d · ${fmtDate(e.date)}</small></div>
+          <div class="gright"><span>${money(e.cost)}</span>${remBadge(e)}</div>
+        </li>`).join('')}
+      </ul>
+    </div>`;
+  }).join('');
+}
+
+function renderSettings(){
+  $('currency').value = db.settings.currency;
+  const cats = db.settings.categories;
+  $('catList').innerHTML = Object.keys(cats).map(c => {
+    const used = db.entries.some(e => e.category === c);
+    return `<li>
+      <span class="dot" style="background:${cats[c]}"></span>
+      <span class="name">${esc(c)}</span>
+      <input type="color" value="${cats[c]}" data-color="${esc(c)}" title="Colour">
+      <button class="icon-btn danger" title="${used ? 'In use, cannot delete' : 'Delete category'}"
+        data-act="delcat" data-name="${esc(c)}" ${used ? 'disabled style="opacity:.35;cursor:not-allowed"' : ''}>🗑</button>
+    </li>`;
+  }).join('');
+  applyTheme();
+}
+
+/* ================= SETTINGS ACTIONS ================= */
+function addCategory(name){
+  name = name.trim();
+  if(!name) return;
+  if(db.settings.categories[name]){ toast('That category already exists'); return; }
+  const used = Object.values(db.settings.categories);
+  db.settings.categories[name] = PALETTE.find(p => !used.includes(p)) || PALETTE[used.length % PALETTE.length];
+  save(); renderAll(); toast(`Added "${name}"`);
+}
+
+function deleteCategory(name){
+  if(db.entries.some(e => e.category === name)){ toast('Move or delete its purchases first'); return; }
+  if(!confirm(`Delete category "${name}"?`)) return;
+  delete db.settings.categories[name];
+  save(); renderAll(); toast('Category deleted');
+}
+
+function clearAll(){
+  if(!confirm('Delete ALL purchases and categories? Export a CSV first if you want a backup.')) return;
+  db.entries = [];
+  db.settings.categories = {...DEFAULT_CATS};
+  save(); renderAll(); toast('All data cleared');
+}
+
+/* ================= ADD / EDIT / DELETE ================= */
+function openForm(id){
+  const e = id ? db.entries.find(x => x.id === id) : null;
+  $('entryForm').reset();
+  document.querySelectorAll('.err').forEach(s => s.textContent = '');
+  renderFilters();
+  $('formTitle').textContent = e ? 'Edit purchase' : 'Add purchase';
+  $('deleteBtn').hidden = !e;
+  $('f_id').value = e ? e.id : '';
+  $('f_date').value = e ? e.date : todayStr();
+  $('f_category').value = e ? e.category : ($('f_category').options.length ? $('f_category').options[0].value : '');
+  if(!e && db.settings.categories.Fruits) $('f_category').value = 'Fruits';
+  $('f_item').value = e ? e.item : '';
+  $('f_qty').value = e ? e.qty : '';
+  $('f_unit').value = e ? (UNITS.includes(e.unit) ? e.unit : 'other') : 'pcs';
+  $('f_cost').value = e ? e.cost : '';
+  $('f_days').value = e ? e.days : '';
+  $('f_notes').value = e ? (e.notes || '') : '';
+  updatePreview();
+  $('modal').classList.add('open');
+  setTimeout(() => $('f_item').focus(), 50);
+}
+
+function closeForm(){ $('modal').classList.remove('open'); }
+
+function readForm(){
+  const num = id => { const s = $(id).value.trim(); return s === '' ? NaN : Number(s); };
+  return {
+    id: $('f_id').value,
+    date: $('f_date').value,
+    category: $('f_category').value,
+    item: $('f_item').value.trim(),
+    qty: num('f_qty'),
+    unit: $('f_unit').value,
+    cost: num('f_cost'),
+    days: num('f_days'),
+    notes: $('f_notes').value.trim()
+  };
+}
+
+function validate(v){
+  const errs = {};
+  if(!v.date || isNaN(parseD(v.date))) errs.date = 'Pick a valid date';
+  if(!v.category) errs.category = 'Choose a category';
+  if(!v.item) errs.item = 'Item name is required';
+  if(!(v.qty > 0)) errs.qty = 'Quantity must be greater than 0';
+  if(!(v.cost >= 0)) errs.cost = 'Enter a cost of 0 or more';
+  if(!(Number.isInteger(v.days) && v.days >= 1)) errs.days = 'Enter whole days (1 or more)';
+  return errs;
+}
+
+function updatePreview(){
+  const v = readForm();
+  const p = $('preview');
+  if(v.qty > 0 && v.cost >= 0 && Number.isInteger(v.days) && v.days > 0 && v.date){
+    p.innerHTML = `<strong>${money(v.cost / v.qty)}</strong> per ${esc(v.unit)} &nbsp;·&nbsp;
+      <strong>${money(v.cost / v.days)}</strong> per day &nbsp;·&nbsp;
+      runs out ${fmtDate(addDays(v.date, v.days))}`;
+  } else {
+    p.textContent = 'Enter quantity, cost and days to see per-unit and per-day figures.';
+  }
+}
+
+function removeEntry(id){
+  const e = db.entries.find(x => x.id === id);
+  if(!e || !confirm(`Delete "${e.item}" from ${fmtDate(e.date)}?`)) return;
+  db.entries = db.entries.filter(x => x.id !== id);
+  save(); renderAll(); toast('Purchase deleted');
+}
+
+/* ================= CSV ================= */
+function csvCell(v){
+  const s = String(v ?? '');
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportCSV(){
+  const head = ['date','category','item','quantity','unit','total_cost','days_lasts','notes','source'];
+  const lines = [head.join(','), ...db.entries.map(e =>
+    [e.date, e.category, e.item, e.qty, e.unit, e.cost, e.days, e.notes || '', e.source || ''].map(csvCell).join(','))];
+  const blob = new Blob([lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pantry-ledger-${todayStr()}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('CSV exported');
+}
+
+function parseCSV(text){
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i + 1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if(c === '"') q = true;
+    else if(c === ','){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && text[i + 1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += c;
+  }
+  if(f.length || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+
+function importCSV(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rows = parseCSV(String(reader.result).replace(/^\uFEFF/, ''));
+    if(rows.length < 2){ toast('That file has no data rows'); return; }
+    const head = rows[0].map(h => h.trim().toLowerCase());
+    const col = name => head.indexOf(name);
+    let added = 0, skipped = 0;
+    rows.slice(1).forEach(r => {
+      const get = name => (col(name) >= 0 ? (r[col(name)] || '').trim() : '');
+      const qty = Number(get('quantity')), cost = Number(get('total_cost')), days = Number(get('days_lasts'));
+      const item = get('item');
+      const category = get('category') || 'Other';
+      if(!item || !(qty > 0) || !(cost >= 0) || !(Number.isInteger(days) && days >= 1)){ skipped++; return; }
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(get('date')) ? get('date') : todayStr();
+      if(!db.settings.categories[category]){
+        const used = Object.values(db.settings.categories);
+        db.settings.categories[category] = PALETTE.find(p => !used.includes(p)) || PALETTE[0];
+      }
+      const unit = UNITS.includes(get('unit').toLowerCase()) ? get('unit').toLowerCase() : 'other';
+      db.entries.push({ id:uid(), date, category, item, qty, unit, cost, days, notes:get('notes'), source:get('source') || 'csv' });
+      added++;
+    });
+    save(); renderAll();
+    toast(`Imported ${added} row${added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped}` : ''}`);
+  };
+  reader.readAsText(file);
+}
+
+/* ================= CLOUD SYNC (Google Sheets) ================= */
+const CLOUD_KEY = 'pantryLedger.cloud';
+
+function loadCloud(){
+  const blank = { url:'', token:'', dirty:false, initialized:false };
+  try { return { ...blank, ...(JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}) }; }
+  catch(err){ return blank; }
+}
+
+let cloud = loadCloud();
+let pulled = false;     // true once this session has downloaded from the sheet
+let busy = false;       // an upload is in progress
+let again = false;      // another upload was requested while busy
+let editVersion = 0;    // increments on every local edit
+let pushTimer;
+
+const cloudReady = () => !!(cloud.url && cloud.token);
+const persistCloud = () => localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud));
+const timeNow = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+function setStatus(msg, state){
+  const el = $('syncStatus');
+  if(el) el.textContent = msg;
+  const pill = $('syncPill');
+  const labels = { off:'Local only', busy:'Syncing…', ok:'Synced', err:'Sync failed' };
+  if(pill){
+    pill.textContent = labels[state] || 'Local only';
+    pill.className = 'sync-pill' + (state && state !== 'off' ? ' ' + state : '');
+    pill.title = msg;
+  }
+}
+
+async function fetchRemote(){
+  const res = await fetch(`${cloud.url}?token=${encodeURIComponent(cloud.token)}`);
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || 'Could not read sheet');
+  return data;
+}
+
+function queuePush(){
+  if(!cloudReady()) return;
+  editVersion++;
+  cloud.dirty = true;
+  persistCloud();
+  clearTimeout(pushTimer);
+  setStatus('Unsaved changes…', 'busy');
+  pushTimer = setTimeout(pushNow, 800);
+}
+
+async function pushNow(){
+  if(!cloudReady()) return;
+  if(!pulled) return pullNow();       // never upload before downloading the sheet
+  if(busy){ again = true; return; }
+  busy = true;
+  const version = editVersion;
+  setStatus('Saving to Google Sheets…', 'busy');
+  try {
+    const res = await fetch(cloud.url, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ token:cloud.token, entries:db.entries, settings:db.settings })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || 'Save rejected');
+    if(version === editVersion) cloud.dirty = false;   // no edits happened mid-upload
+    cloud.initialized = true;
+    persistCloud();
+    setStatus(cloud.dirty ? 'Unsaved changes…' : 'Synced ' + timeNow(), cloud.dirty ? 'busy' : 'ok');
+  } catch(err){
+    cloud.dirty = true;
+    persistCloud();
+    setStatus('Sync failed, will retry on the next change: ' + err.message, 'err');
+  } finally {
+    busy = false;
+    if(again){ again = false; pushNow(); }
+  }
+}
+
+async function pullNow(){
+  if(!cloudReady()) return;
+  setStatus('Loading from Google Sheets…', 'busy');
+  try {
+    const data = await fetchRemote();
+    pulled = true;
+    if(cloud.dirty) return pushNow();   // local unsaved edits win over the sheet
+
+    // First connection: a browser with data but an empty sheet uploads its data.
+    if(!data.entries.length && !cloud.initialized && db.entries.length){
+      cloud.dirty = true;
+      persistCloud();
+      return pushNow();
+    }
+
+    db.entries = data.entries;
+    if(data.settings && Object.keys(data.settings.categories || {}).length){
+      db.settings = { ...db.settings, ...data.settings };
+    }
+    cloud.initialized = true;
+    persistCloud();
+    localStorage.setItem(KEY, JSON.stringify(db));
+    applyTheme();
+    renderAll();
+    setStatus('Synced ' + timeNow(), 'ok');
+  } catch(err){
+    setStatus('Sync failed: ' + err.message, 'err');
+  }
+}
+
+function initCloud(){
+  $('syncUrl').value = cloud.url;
+  $('syncToken').value = cloud.token;
+  if(cloudReady()) pullNow();
+  else setStatus('Not connected. Data is stored only in this browser.', 'off');
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', e => {
+  if(e.target.id === 'modal') { closeForm(); return; }
+  const t = e.target.closest('[data-act]');
+  if(!t || t.disabled) return;
+  const id = t.dataset.id;
+  switch(t.dataset.act){
+    case 'tab': setTab(t.dataset.tab); break;
+    case 'dark': toggleDark(); break;
+    case 'add': openForm(); break;
+    case 'edit': openForm(id); break;
+    case 'delete': removeEntry(id); break;
+    case 'close': closeForm(); break;
+    case 'sort': sortBy(t.dataset.key); break;
+    case 'clearfilters': clearFilters(); break;
+    case 'delcat': deleteCategory(t.dataset.name); break;
+    case 'export': exportCSV(); break;
+    case 'import': $('csvFile').click(); break;
+    case 'clearall': clearAll(); break;
+  }
+});
+
+document.addEventListener('change', e => {
+  if(e.target.matches('[data-color]')){
+    db.settings.categories[e.target.dataset.color] = e.target.value;
+    save(); renderAll();
+  }
+});
+
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeForm(); });
+
+// Refresh from the sheet when the user returns to the tab, or every minute,
+// but never while a purchase form is open (so an edit cannot be lost mid-typing).
+const formOpen = () => $('modal').classList.contains('open');
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && cloudReady() && !formOpen()) pullNow();
+});
+setInterval(() => {
+  if(!document.hidden && cloudReady() && !formOpen() && !busy) pullNow();
+}, 60000);
+
+$('search').addEventListener('input', e => { ui.search = e.target.value; renderTable(); });
+$('fCat').addEventListener('change', e => { ui.cat = e.target.value; renderTable(); });
+$('fFrom').addEventListener('change', e => { ui.from = e.target.value; renderTable(); });
+$('fTo').addEventListener('change', e => { ui.to = e.target.value; renderTable(); });
+$('currency').addEventListener('change', e => {
+  db.settings.currency = e.target.value.trim() || '$';
+  save(); renderAll(); toast('Currency updated');
+});
+$('darkSetting').addEventListener('change', e => toggleDark(e.target.checked));
+$('catForm').addEventListener('submit', e => {
+  e.preventDefault();
+  addCategory($('newCat').value);
+  $('newCat').value = '';
+});
+$('csvFile').addEventListener('change', e => { importCSV(e.target.files[0]); e.target.value = ''; });
+$('deleteBtn').addEventListener('click', () => {
+  const id = $('f_id').value;
+  closeForm();
+  removeEntry(id);
+});
+$('entryForm').addEventListener('input', updatePreview);
+$('entryForm').addEventListener('change', updatePreview);
+$('entryForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = readForm();
+  const errs = validate(v);
+  ['date','category','item','qty','cost','days'].forEach(k => $('e_' + k).textContent = errs[k] || '');
+  if(Object.keys(errs).length){ toast('Please fix the highlighted fields'); return; }
+  const record = { date:v.date, category:v.category, item:v.item, qty:v.qty, unit:v.unit, cost:v.cost, days:v.days, notes:v.notes };
+  if(v.id){
+    const target = db.entries.find(x => x.id === v.id);
+    if(target) Object.assign(target, record);
+    else db.entries.push({ id:uid(), ...record, source:'manual' });
+  } else {
+    db.entries.push({ id:uid(), ...record, source:'manual' });
+  }
+  save(); closeForm(); renderAll();
+  toast(v.id ? 'Purchase updated' : 'Purchase added');
+});
+
+$('syncSaveBtn').addEventListener('click', () => {
+  const url = $('syncUrl').value.trim();
+  const token = $('syncToken').value.trim();
+  if(!url || !token){ toast('Enter both the URL and the token'); return; }
+  // A new connection starts fresh: the sheet decides what the browser shows.
+  cloud = { url, token, dirty:false, initialized:false };
+  pulled = false;
+  persistCloud();
+  pullNow();
+  toast('Connected');
+});
+$('syncNowBtn').addEventListener('click', () => {
+  if(!cloudReady()){ toast('Connect to a sheet first'); return; }
+  pullNow();
+});
+$('syncOffBtn').addEventListener('click', () => {
+  cloud = { url:'', token:'', dirty:false, initialized:false };
+  pulled = false;
+  localStorage.removeItem(CLOUD_KEY);
+  $('syncUrl').value = '';
+  $('syncToken').value = '';
+  setStatus('Not connected. Data is stored only in this browser.', 'off');
+  toast('Disconnected from Google Sheets');
+});
+
+/* ================= INIT ================= */
+try {
+  load();
+  applyTheme();
+  renderAll();
+  initCloud();
+} catch(err) {
+  const box = $('errorBox');
+  box.style.display = 'block';
+  box.textContent = 'Something went wrong while starting the app:\n' + (err && err.message ? err.message : err);
+  console.error(err);
+}
+</script>
+</body>
+</html>
