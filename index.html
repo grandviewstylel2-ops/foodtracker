@@ -30,6 +30,7 @@
     --shadow:0 2px 18px rgba(0,0,0,.35); --radius:16px;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html{background:var(--dark-olive)}
   body{
     margin:0;min-height:100vh;
@@ -45,6 +46,7 @@
   p{margin:0}
   .muted{color:var(--muted)}
   .small{font-size:.85rem}
+  .clickable{cursor:pointer}
 
   /* Top bar (solid Dark Olive, sits over the background) */
   .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 28px;background:var(--dark-olive);border-bottom:1px solid var(--border)}
@@ -101,15 +103,31 @@
   .donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
   .legend{list-style:none;padding:0;margin:0;flex:1;min-width:160px}
   .legend li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:.95rem}
+  .legend li.clickable:hover{color:var(--gold)}
   .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
   .legend .amt{margin-left:auto;color:var(--muted)}
   .chart{width:100%;height:auto}
   .axis{font-family:Montserrat,system-ui,sans-serif;font-size:12px;fill:var(--muted)}
+  .donut-circle.clickable:hover{opacity:.8}
 
   /* Segmented toggle */
   .seg-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px}
   .seg-toggle button{border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem;font-weight:600}
   .seg-toggle button.on{background:var(--gold);color:var(--dark-olive)}
+
+  /* Category sections (dashboard, grouped by category) */
+  .cat-section{margin-bottom:26px}
+  .cat-section:last-child{margin-bottom:0}
+  .grp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .grp-head h4{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;font-weight:700;color:var(--gold)}
+  .grp-head .muted{margin-left:auto;font-size:.85rem}
+
+  /* Breadcrumbs (By item tab) */
+  .crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+  .crumbs button{border:0;background:none;color:var(--gold);cursor:pointer;font:inherit;font-weight:600;padding:2px 4px;border-radius:6px}
+  .crumbs button:hover{text-decoration:underline}
+  .crumbs strong{color:var(--champagne)}
+  .single{display:block;max-width:760px}
 
   /* Calendar */
   .cal-scroll{overflow-x:auto}
@@ -129,6 +147,27 @@
   .cal-more{font-size:.68rem;color:var(--muted)}
   .cal-day{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
   .cal-day h4{margin:0 0 8px}
+
+  /* Week view: weekdays and weekend side by side */
+  .wk-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr);gap:16px;align-items:start}
+  .wk-label{font-family:Montserrat,system-ui,sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:600;margin-bottom:8px}
+  .wk-grid{display:grid;gap:8px}
+  .wk-5{grid-template-columns:repeat(5,minmax(0,1fr));min-width:600px}
+  .wk-2{grid-template-columns:repeat(2,minmax(0,1fr));min-width:240px}
+  .wk-day{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:200px}
+  .wk-block.weekend .wk-day{background:rgba(102,115,74,.28)}
+  .wk-day.today{border-color:var(--gold)}
+  .wk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+  .wk-dow{display:block;font-family:Montserrat,system-ui,sans-serif;font-size:.68rem;text-transform:uppercase;color:var(--muted);letter-spacing:.08em;font-weight:600}
+  .wk-head strong{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.4rem;color:var(--gold);line-height:1}
+  .wk-head .small{font-size:.7rem}
+  .wk-list{display:flex;flex-direction:column;gap:6px;flex:1}
+  .wk-item{border:0;text-align:left;cursor:pointer;font:inherit;color:var(--champagne);padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--c) 24%,transparent);display:flex;flex-direction:column;min-width:0}
+  .wk-name{font-weight:600;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wk-meta{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wk-add{align-self:stretch}
+  .pur-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  @media(max-width:900px){.wk-wrap{grid-template-columns:1fr}}
 
   /* Rings */
   .rings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px;justify-items:center}
@@ -194,12 +233,22 @@
   .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
   .settings-grid .card{margin-bottom:0}
   .cat-list{list-style:none;padding:0;margin:0 0 14px}
-  .cat-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .cat-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
   .cat-list li:last-child{border-bottom:0}
   .cat-list .name{flex:1}
   .cat-list input[type=color]{width:38px;height:30px}
   .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
   .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+  .cat-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+  .cat-tile{text-align:left;cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:0;overflow:hidden;color:var(--champagne);font:inherit;transition:transform .2s,border-color .2s}
+  .cat-tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .cat-band{height:8px;background:var(--c)}
+  .cat-body{padding:14px 16px}
+  .cat-body h4{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;font-weight:700}
+  .cat-body small{color:var(--muted);display:block;margin-top:4px}
+  .cat-list .iname{flex:1;min-width:0}
+  .cat-add-row{display:flex;gap:10px;flex-wrap:wrap;width:100%;margin-top:10px}
+  .cat-add-row input,.cat-add-row select{flex:1;min-width:180px;width:auto}
 
   /* Modal */
   .modal-back{position:fixed;inset:0;background:rgba(10,14,7,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
@@ -252,26 +301,31 @@
   <section id="view-dashboard" class="view active">
     <div class="cards" id="cards"></div>
     <div class="charts">
-      <div class="card"><h3>Spending by item</h3><div id="donut"></div></div>
+      <div class="card" id="donutCard"></div>
       <div class="card" id="monthCard"></div>
     </div>
-        <div class="card" id="leftCard"></div>
+    <div class="card" id="leftCard"></div>
   </section>
 
-  <!-- Purchases table -->
+  <!-- Purchases: list or calendar -->
   <section id="view-purchases" class="view">
-    <div class="toolbar">
+    <div class="pur-top" id="purToggle"></div>
+    <div class="toolbar" id="toolbar">
       <input type="search" id="search" placeholder="Search items, notes…">
       <select id="fCat"></select>
       <label>From<input type="date" id="fFrom"></label>
       <label>To<input type="date" id="fTo"></label>
       <button class="btn ghost" data-act="clearfilters">Clear filters</button>
     </div>
-    <div class="card table-card"><div class="table-scroll" id="tableWrap"></div></div>
+    <div class="card table-card" id="tableCard"><div class="table-scroll" id="tableWrap"></div></div>
+    <div class="card" id="purCal" hidden></div>
   </section>
 
-  <!-- By item -->
-  <section id="view-grouped" class="view"><div class="groups" id="groups"></div></section>
+  <!-- By item: category > item > purchases -->
+  <section id="view-grouped" class="view">
+    <div id="grpCrumbs"></div>
+    <div id="groups" class="groups"></div>
+  </section>
 
   <!-- Settings -->
   <section id="view-settings" class="view">
@@ -283,10 +337,10 @@
         </label>
       </div>
 
-      <div class="card">
-        <h3>Items</h3>
-        <p class="muted small" style="margin-bottom:10px">Items are created when you log a purchase. Set their colour here, or delete an item and all its purchases.</p>
-        <ul class="cat-list" id="catList"></ul>
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>Categories</h3><button class="btn primary small-btn" data-act="newcat">+ New category</button></div>
+        <p class="muted small" style="margin-bottom:14px">Group your items, for example Food, Transport or Personal care. Click a category to add, remove or edit its items.</p>
+        <div class="cat-gallery" id="catGallery"></div>
       </div>
 
       <div class="card">
@@ -322,7 +376,7 @@
   </section>
 </main>
 
-<!-- Add / edit modal -->
+<!-- Add / edit purchase modal -->
 <div class="modal-back" id="modal">
   <div class="modal card" role="dialog" aria-modal="true">
     <div class="modal-head">
@@ -335,6 +389,7 @@
         <label class="field">Date<input type="date" id="f_date"><span class="err" id="e_date"></span></label>
         <label class="field">Unit<select id="f_unit"></select></label>
         <label class="field full">Item name<input id="f_item" list="itemList" placeholder="e.g. Mango" maxlength="60" autocomplete="off"><span class="err" id="e_item"></span></label>
+        <label class="field">Category<select id="f_cat"></select></label>
         <label class="field">Quantity<input type="number" id="f_qty" step="any" min="0" placeholder="e.g. 10"><span class="err" id="e_qty"></span></label>
         <label class="field">Total cost<input type="number" id="f_cost" step="any" min="0" placeholder="0"><span class="err" id="e_cost"></span></label>
         <label class="field">Days it lasts<input type="number" id="f_days" step="1" min="1" placeholder="e.g. 4"><span class="err" id="e_days"></span></label>
@@ -352,6 +407,29 @@
   </div>
 </div>
 
+<!-- Category modal -->
+<div class="modal-back" id="catModal">
+  <div class="modal card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="catTitle">Category</h2>
+      <button class="icon-btn" data-act="catclose" aria-label="Close">✕</button>
+    </div>
+    <input type="hidden" id="c_id">
+    <div class="form-grid">
+      <label class="field">Name<input id="c_name" maxlength="40" placeholder="e.g. Food"></label>
+      <label class="field">Colour<input type="color" id="c_color"></label>
+    </div>
+    <p class="err" id="c_err"></p>
+    <div class="form-foot">
+      <button type="button" class="btn danger" id="c_delete" data-act="catdelete" hidden>Delete category</button>
+      <div class="right"><button type="button" class="btn primary" data-act="catsave">Save category</button></div>
+    </div>
+    <h3 style="margin-top:22px">Items in this category</h3>
+    <ul class="cat-list" id="c_items"></ul>
+    <div id="c_add"></div>
+  </div>
+</div>
+
 <datalist id="itemList"></datalist>
 <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 <div class="toast" id="toast"></div>
@@ -363,6 +441,7 @@ const DAY = 864e5;
 const UNITS = ['pcs','kg','g','bag','box','pack','cup','other','l','unit','roll','bottle'];
 // Chart and item colours drawn from the SMP palette
 const PALETTE = ['#D4AF61','#66734A','#8A9A74','#E6D6B8','#B08945','#B7C3A1','#D9D6C8','#A7843F','#7C8F5E','#C9B68A','#5E6B47'];
+const UNCAT_COLOR = '#8A9A74';
 // Seed data from the notebook: [item, cost, qty, unit, daysLasts]
 // Coffee "60 pcs" is a placeholder. Change the unit once you confirm cups, grams, or servings.
 const SEED = [
@@ -380,7 +459,10 @@ const SEED = [
 /* ================= STATE ================= */
 let db;
 const ui = { tab:'dashboard', search:'', cat:'', from:'', to:'', sortKey:'date', sortDir:-1,
-  barMode:'bars', leftMode:'rings', calMonth:null, calDay:null };
+  barMode:'bars', leftMode:'rings', calMonth:null, calDay:null,
+  spendingMode:'item', donutCat:null,            // donut: 'item' or 'category'; donutCat = drilled category id ('' = Uncategorised)
+  grpCat:null, grpItem:null,                     // By item: category id and item key (null = not chosen)
+  purView:'list', pcScope:'month', pcAnchor:null, pcDay:null };  // Purchases: list/calendar, month/week, anchor date, selected day
 
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
@@ -390,7 +472,9 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const todayStr = () => ymd(new Date());
 const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const mondayOf = s => { const d = parseD(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 const fmtDate = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const fmtShort = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const money = n => db.settings.currency + Number(n || 0).toLocaleString(undefined,{maximumFractionDigits:2});
 const unitCost = e => e.qty > 0 ? e.cost / e.qty : 0;
 const dayCost = e => e.days > 0 ? e.cost / e.days : 0;
@@ -429,6 +513,29 @@ function getItems(){
   });
 }
 const findLatest = name => { const k = norm(name); if(!k) return null; const it = getItems().find(x => x.key === k); return it ? it.latest : null; };
+const entriesByDate = () => { const m = {}; db.entries.forEach(e => { (m[e.date] = m[e.date] || []).push(e); }); return m; };
+
+/* Category grouping helpers */
+function catOfKey(key){ const id = catalog().itemCat[key]; return catById(id) ? id : ''; }
+function groupMeta(id){
+  const c = id ? catById(id) : null;
+  return c ? { id:c.id, name:c.name, color:c.color } : { id:'', name:'Uncategorised', color:UNCAT_COLOR };
+}
+// Splits items into category groups. Named categories A to Z, Uncategorised last. Keeps the input order inside each group.
+function groupBy(items){
+  const map = new Map();
+  items.forEach(it => {
+    const id = catOfKey(it.key);
+    if(!map.has(id)) map.set(id, []);
+    map.get(id).push(it);
+  });
+  return [...map.entries()]
+    .map(([id, list]) => ({ meta:groupMeta(id), items:list }))
+    .sort((a, b) => !a.meta.id ? 1 : !b.meta.id ? -1 : byText(a.meta.name, b.meta.name));
+}
+function grpHead(meta, text){
+  return `<div class="grp-head"><span class="dot" style="background:${meta.color}"></span><h4>${esc(meta.name)}</h4><span class="muted">${text}</span></div>`;
+}
 
 /* ================= LOCAL STORAGE ================= */
 function normalizeColors(){
@@ -438,6 +545,7 @@ function normalizeColors(){
 }
 
 function save(){
+  db.entries.forEach(e => { e.category = catNameOf(norm(e.item)); });
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
   catch(err){ toast('Could not save. Export a CSV backup.'); }
   queuePush();
@@ -449,7 +557,7 @@ function load(){
   if(parsed && Array.isArray(parsed.entries) && parsed.settings){
     db = parsed; normalizeColors(); return;
   }
-  db = { entries:[], settings:{ currency:'$', categories:{} } };
+  db = { entries:[], settings:{ currency:'$', categories:{}, catalog:{ cats:[], itemCat:{}, items:[] } } };
   // Seed only standalone browsers. A cloud-connected browser downloads the sheet instead.
   if(cloudReady()){ localStorage.setItem(KEY, JSON.stringify(db)); return; }
   const today = todayStr();
@@ -492,7 +600,7 @@ function setTab(name){
 function renderAll(){
   renderDashboard();
   renderFilters();
-  renderTable();
+  renderPurchases();
   renderGroups();
   renderSettings();
 }
@@ -504,7 +612,7 @@ function ringHtml(it){
   // Full ring when due today or overdue, otherwise the share of days left
   const frac = r <= 0 ? 1 : (e.days > 0 ? Math.min(1, r / e.days) : 0);
 
-   let color = '#B7C3A1', flash = '';                             // 3+ days: Light Sage (green)
+  let color = '#B7C3A1', flash = '';                             // 3+ days: Light Sage (green)
   if(r < 0){ color = '#d64541'; flash = ' flash'; }              // overdue: flashing red
   else if(r === 0){ color = '#7a1212'; }                         // 0 days: dark red
   else if(r <= 2){ color = '#d64541'; }                          // 1-2 days: red
@@ -538,15 +646,16 @@ function renderDashboard(){
     <div class="stat"><span class="label">Top item</span><strong>${top ? esc(top.name) : '—'}</strong><small>${top ? money(top.total) + ' total' : 'No data yet'}</small></div>
     <div class="stat"><span class="label">Running out soon</span><strong>${soon.length}</strong><small>${soon.length ? 'Within 2 days' : 'All stocked'}</small></div>`;
 
-  $('donut').innerHTML = donutChart(items.map(it => [it.name, it.total]));
+  renderDonut();
   renderMonth();
   renderLeft();
 }
 
-/* Time left card: rings or running-out list, chosen with the toggle */
+/* Time left card: rings or running-out list, grouped by category */
 function renderLeft(){
   const items = getItems();
-  const soon = items.filter(it => remaining(it.latest) <= 2).sort((a, b) => remaining(a.latest) - remaining(b.latest));
+  const byRem = (a, b) => remaining(a.latest) - remaining(b.latest);
+  const soon = items.filter(it => remaining(it.latest) <= 2).sort(byRem);
   const mode = ui.leftMode;
   const toggle = `<div class="seg-toggle">
     <button class="${mode === 'rings' ? 'on' : ''}" data-act="leftmode" data-mode="rings">Rings</button>
@@ -555,14 +664,18 @@ function renderLeft(){
   let body;
   if(mode === 'rings'){
     body = items.length
-      ? `<div class="rings-grid">${items.slice().sort((a, b) => remaining(a.latest) - remaining(b.latest)).map(ringHtml).join('')}</div>`
+      ? groupBy(items.slice().sort(byRem)).map(g => `<div class="cat-section">
+          ${grpHead(g.meta, `${g.items.length} item${g.items.length > 1 ? 's' : ''} · ${money(sum(g.items, i => i.total))} spent`)}
+          <div class="rings-grid">${g.items.map(ringHtml).join('')}</div></div>`).join('')
       : `<p class="muted">Log a purchase to see how long each item lasts.</p>`;
   } else if(!db.entries.length){
     body = emptyState('No purchases yet', 'Start by logging what you bought today.');
   } else if(soon.length){
-    body = `<ul class="glist">${soon.map(it =>
-      `<li><div><strong>${esc(it.name)}</strong><small>${it.latest.qty} ${esc(it.latest.unit)} · bought ${fmtDate(it.latest.date)}</small></div>
-        <div class="gright">${remBadge(it.latest)}<button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">Restock</button></div></li>`).join('')}</ul>`;
+    body = groupBy(soon).map(g => `<div class="cat-section">
+        ${grpHead(g.meta, `${g.items.length} running out`)}
+        <ul class="glist">${g.items.map(it =>
+          `<li><div><strong>${esc(it.name)}</strong><small>${it.latest.qty} ${esc(it.latest.unit)} · bought ${fmtDate(it.latest.date)}</small></div>
+            <div class="gright">${remBadge(it.latest)}<button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">Restock</button></div></li>`).join('')}</ul></div>`).join('');
   } else {
     body = `<p class="muted">Nothing is running out in the next two days. 🎉</p>`;
   }
@@ -570,22 +683,51 @@ function renderLeft(){
   $('leftCard').innerHTML = `<div class="card-head"><h3>${mode === 'rings' ? 'Time left' : 'Running out soon'}</h3>${toggle}</div>${body}`;
 }
 
-function donutChart(pairs){
-  const items = pairs.filter(([,v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const total = sum(items, x => x[1]);
+/* Spending card: by item or by category. In category mode, a click drills into that category's items. */
+function renderDonut(){
+  if(ui.donutCat !== null && ui.donutCat !== '' && !catById(ui.donutCat)) ui.donutCat = null;
+  const mode = ui.spendingMode;
+  const items = getItems();
+  const toggle = `<div class="seg-toggle">
+    <button class="${mode === 'item' ? 'on' : ''}" data-act="spendmode" data-mode="item">Item</button>
+    <button class="${mode === 'category' ? 'on' : ''}" data-act="spendmode" data-mode="category">Category</button></div>`;
+
+  let title, body;
+  if(mode === 'item'){
+    title = 'Spending by item';
+    body = donutChart(items.map(it => ({ name:it.name, v:it.total, color:catColor(it.name) })));
+  } else if(ui.donutCat === null){
+    title = 'Spending by category';
+    body = donutChart(groupBy(items).map(g => ({
+      name:g.meta.name, v:sum(g.items, i => i.total), color:g.meta.color, act:'donutcat', id:g.meta.id })));
+  } else {
+    const meta = groupMeta(ui.donutCat);
+    title = meta.name;
+    const list = items.filter(it => catOfKey(it.key) === ui.donutCat);
+    body = `<p style="margin-bottom:12px"><button class="btn small-btn" data-act="donutback">‹ All categories</button></p>`
+      + donutChart(list.map(it => ({ name:it.name, v:it.total, color:catColor(it.name) })));
+  }
+  $('donutCard').innerHTML = `<div class="card-head"><h3>${title}</h3>${toggle}</div>${body}`;
+}
+
+// list entries: { name, v, color, act?, id? }. Entries with act are clickable.
+function donutChart(list){
+  const items = list.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const total = sum(items, x => x.v);
   if(!total) return `<p class="muted">No spending to show yet.</p>`;
   const r = 70, c = 2 * Math.PI * r;
+  const hook = x => x.act ? ` class="clickable" data-act="${x.act}" data-id="${esc(x.id)}"` : '';
   let offset = 0;
-  const arcs = items.map(([name, v]) => {
-    const len = (v / total) * c;
-    const arc = `<circle cx="90" cy="90" r="${r}" fill="none" stroke-width="26" stroke="${catColor(name)}"
+  const arcs = items.map(x => {
+    const len = (x.v / total) * c;
+    const arc = `<circle${hook(x)} cx="90" cy="90" r="${r}" fill="none" stroke-width="26" stroke="${x.color}"
       stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 90 90)">
-      <title>${esc(name)}: ${money(v)}</title></circle>`;
+      <title>${esc(x.name)}: ${money(x.v)}</title></circle>`;
     offset += len;
     return arc;
   }).join('');
-  const legend = items.map(([name, v]) =>
-    `<li><span class="dot" style="background:${catColor(name)}"></span>${esc(name)}<span class="amt">${Math.round(v / total * 100)}%</span></li>`).join('');
+  const legend = items.map(x =>
+    `<li${hook(x)}><span class="dot" style="background:${x.color}"></span>${esc(x.name)}<span class="amt">${Math.round(x.v / total * 100)}%</span></li>`).join('');
   return `<div class="donut-wrap">
     <svg viewBox="0 0 180 180" width="170" height="170" style="flex-shrink:0">
       <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(230,214,184,.12)" stroke-width="26"/>
@@ -629,13 +771,13 @@ function barChart(){
   return svg + `</svg>`;
 }
 
+/* Dashboard mini calendar (Sunday start) */
 function calendarHtml(){
   if(!ui.calMonth){ const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
   const first = ui.calMonth, y = first.getFullYear(), m = first.getMonth();
   const daysIn = new Date(y, m + 1, 0).getDate();
   const lead = first.getDay();
-  const byDate = {};
-  db.entries.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const byDate = entriesByDate();
   const today = todayStr();
 
   let cells = '';
@@ -653,16 +795,7 @@ function calendarHtml(){
   }
 
   let detail = `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`;
-  if(ui.calDay){
-    const list = byDate[ui.calDay] || [];
-    detail = `<div class="cal-day">
-      <h4>${fmtDate(ui.calDay)} · ${list.length ? money(sum(list, e => e.cost)) : 'no purchases'}</h4>
-      ${list.length
-        ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${e.qty} ${esc(e.unit)} · lasts ${e.days} d</small></div>
-            <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
-        : `<p class="muted small">No purchases this day. <button class="btn small-btn" data-act="addon" data-date="${ui.calDay}">Add one</button></p>`}
-    </div>`;
-  }
+  if(ui.calDay) detail = dayDetail(ui.calDay, byDate);
 
   const label = first.toLocaleDateString(undefined, {month:'long', year:'numeric'});
   return `<div class="cal-head">
@@ -677,6 +810,98 @@ function calendarHtml(){
     ${detail}`;
 }
 
+// Shared day panel used by the calendars
+function dayDetail(key, byDate){
+  const list = byDate[key] || [];
+  return `<div class="cal-day">
+    <h4>${fmtDate(key)} · ${list.length ? money(sum(list, e => e.cost)) : 'no purchases'}</h4>
+    ${list.length
+      ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${e.qty} ${esc(e.unit)} · lasts ${e.days} d</small></div>
+          <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
+      : `<p class="muted small">No purchases this day. <button class="btn small-btn" data-act="addon" data-date="${key}">Add one</button></p>`}
+  </div>`;
+}
+
+/* Purchases tab: List or Calendar. Calendar has Month and Week (Monday start). */
+function renderPurchases(){
+  const v = ui.purView;
+  const scopeToggle = v === 'calendar' ? `<div class="seg-toggle">
+    <button class="${ui.pcScope === 'month' ? 'on' : ''}" data-act="purscope" data-mode="month">Month</button>
+    <button class="${ui.pcScope === 'week' ? 'on' : ''}" data-act="purscope" data-mode="week">Week</button></div>` : '';
+  $('purToggle').innerHTML = `<div class="seg-toggle">
+    <button class="${v === 'list' ? 'on' : ''}" data-act="purview" data-mode="list">List</button>
+    <button class="${v === 'calendar' ? 'on' : ''}" data-act="purview" data-mode="calendar">Calendar</button></div>${scopeToggle}`;
+  $('toolbar').hidden = v !== 'list';
+  $('tableCard').hidden = v !== 'list';
+  $('purCal').hidden = v !== 'calendar';
+  if(v === 'list') renderTable(); else renderPurCal();
+}
+
+function shiftPur(dir){
+  const a = parseD(ui.pcAnchor || todayStr());
+  ui.pcAnchor = ui.pcScope === 'month'
+    ? ymd(new Date(a.getFullYear(), a.getMonth() + dir, 1))
+    : addDays(ui.pcAnchor || todayStr(), 7 * dir);
+  ui.pcDay = null;
+  renderPurCal();
+}
+
+function renderPurCal(){
+  if(!ui.pcAnchor) ui.pcAnchor = todayStr();
+  const today = todayStr(), byDate = entriesByDate(), a = parseD(ui.pcAnchor);
+  const dow = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let label, body;
+
+  if(ui.pcScope === 'month'){
+    const first = new Date(a.getFullYear(), a.getMonth(), 1), y = first.getFullYear(), m = first.getMonth();
+    const daysIn = new Date(y, m + 1, 0).getDate();
+    const lead = (first.getDay() + 6) % 7;             // Monday first
+    label = first.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+    let cells = '';
+    for(let i = 0; i < lead; i++) cells += `<div class="cal-cell blank"></div>`;
+    for(let d = 1; d <= daysIn; d++){
+      const key = `${y}-${pad(m + 1)}-${pad(d)}`;
+      const list = byDate[key] || [];
+      const total = sum(list, e => e.cost);
+      const chips = list.slice(0, 3).map(e =>
+        `<button class="cal-chip" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="${esc(e.item)} · ${money(e.cost)}">${esc(e.item)}</button>`).join('');
+      const more = list.length > 3 ? `<span class="cal-more">+${list.length - 3} more</span>` : '';
+      cells += `<div class="cal-cell${key === today ? ' today' : ''}${ui.pcDay === key ? ' picked' : ''}" data-act="pcday" data-date="${key}">
+        <div class="cal-top"><span class="cal-num">${d}</span>${total ? `<span class="cal-sum">${money(total)}</span>` : ''}</div>
+        ${chips}${more}</div>`;
+    }
+    const detail = ui.pcDay ? dayDetail(ui.pcDay, byDate)
+      : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`;
+    body = `<div class="cal-scroll"><div class="cal-grid">${dow.map(d => `<div class="cal-dow">${d}</div>`).join('')}${cells}</div></div>${detail}`;
+  } else {
+    const monday = mondayOf(ui.pcAnchor);
+    const days = [0,1,2,3,4,5,6].map(i => addDays(monday, i));
+    label = `${fmtShort(monday)} – ${fmtDate(days[6])}`;
+    const col = ds => {
+      const list = byDate[ds] || [], d = parseD(ds), total = sum(list, e => e.cost);
+      return `<div class="wk-day${ds === today ? ' today' : ''}">
+        <div class="wk-head"><div><span class="wk-dow">${d.toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${d.getDate()}</strong></div>
+          <span class="muted small">${total ? money(total) : ''}</span></div>
+        <div class="wk-list">${list.length ? list.map(e => `<button class="wk-item" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="Edit">
+            <span class="wk-name">${esc(e.item)}</span><span class="wk-meta">${e.qty} ${esc(e.unit)} · ${money(e.cost)}</span></button>`).join('')
+          : `<p class="muted small">Nothing bought</p>`}</div>
+        <button class="btn small-btn wk-add" data-act="addon" data-date="${ds}">+ Add</button>
+      </div>`;
+    };
+    body = `<div class="cal-scroll"><div class="wk-wrap">
+      <div class="wk-block"><div class="wk-label">Weekdays</div><div class="wk-grid wk-5">${days.slice(0, 5).map(col).join('')}</div></div>
+      <div class="wk-block weekend"><div class="wk-label">Weekend</div><div class="wk-grid wk-2">${days.slice(5).map(col).join('')}</div></div>
+    </div></div>`;
+  }
+
+  $('purCal').innerHTML = `<div class="cal-head">
+      <button class="icon-btn" data-act="pcprev" aria-label="Previous">‹</button>
+      <strong>${label}</strong>
+      <button class="btn small-btn" data-act="pctoday">Today</button>
+      <button class="icon-btn" data-act="pcnext" aria-label="Next">›</button>
+    </div>${body}`;
+}
+
 function renderFilters(){
   const items = getItems().sort((a, b) => byText(a.name, b.name));
   const fCat = $('fCat');
@@ -687,7 +912,10 @@ function renderFilters(){
   $('fFrom').value = ui.from;
   $('fTo').value = ui.to;
   $('search').value = ui.search;
-  $('itemList').innerHTML = items.map(it => `<option value="${esc(it.name)}">`).join('');
+  // Suggestions in the purchase form include items created in categories but not yet purchased
+  $('itemList').innerHTML = knownItems().map(it => `<option value="${esc(it.name)}">`).join('');
+  $('f_cat').innerHTML = `<option value="">Uncategorised</option>` +
+    catalog().cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   const fu = $('f_unit');
   if(!fu.options.length) fu.innerHTML = UNITS.map(u => `<option>${u}</option>`).join('');
 }
@@ -753,48 +981,106 @@ function renderTable(){
   </table>`;
 }
 
+/* By item tab: level 0 categories, level 1 items in a category, level 2 purchases of one item */
 function renderGroups(){
-  const el = $('groups');
-  if(!db.entries.length){
-    el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyState('Nothing grouped yet', 'Add purchases and they will be grouped by item here.')}</div>`;
+  const el = $('groups'), crumbs = $('grpCrumbs');
+  const cat = catalog();
+  const items = knownItems();
+  if(ui.grpCat !== null && ui.grpCat !== '' && !catById(ui.grpCat)){ ui.grpCat = null; ui.grpItem = null; }
+  if(ui.grpItem && !items.some(x => x.key === ui.grpItem)) ui.grpItem = null;
+  const level = ui.grpCat === null ? 0 : ui.grpItem === null ? 1 : 2;
+  const meta = ui.grpCat === null ? null : groupMeta(ui.grpCat);
+  const cur = ui.grpItem ? items.find(x => x.key === ui.grpItem) : null;
+
+  crumbs.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb">${
+    level === 0 ? '<strong>Categories</strong>' : '<button data-act="grpnav" data-level="0">Categories</button>'}${
+    level >= 1 ? `<span>›</span>${level === 1 ? `<strong>${esc(meta.name)}</strong>` : `<button data-act="grpnav" data-level="1">${esc(meta.name)}</button>`}` : ''}${
+    level === 2 ? `<span>›</span><strong>${esc(cur.name)}</strong>` : ''}</nav>`;
+
+  if(level === 0){
+    if(!db.entries.length && !cat.cats.length){
+      el.className = '';
+      el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyState('Nothing grouped yet', 'Add purchases and they will be grouped by category here.')}</div>`;
+      return;
+    }
+    const groups = cat.cats.slice().sort((a, b) => byText(a.name, b.name))
+      .map(c => ({ meta:groupMeta(c.id), items:items.filter(it => catOfKey(it.key) === c.id) }));
+    const loose = items.filter(it => !catOfKey(it.key));
+    if(loose.length) groups.push({ meta:groupMeta(''), items:loose });
+    el.className = 'cat-gallery';
+    el.innerHTML = groups.length
+      ? groups.map(g => `<button type="button" class="cat-tile" data-act="grpcat" data-id="${esc(g.meta.id)}">
+          <div class="cat-band" style="--c:${g.meta.color}"></div>
+          <div class="cat-body"><h4>${esc(g.meta.name)}</h4><small>${g.items.length} item${g.items.length === 1 ? '' : 's'} · ${money(sum(g.items, i => i.total))}</small></div></button>`).join('')
+      : `<p class="muted">No categories yet. Create one in Settings to start grouping your items.</p>`;
     return;
   }
-  el.innerHTML = getItems().sort((a, b) => byText(a.name, b.name)).map(it => {
-    const list = it.entries.slice().sort((a, b) => b.date.localeCompare(a.date));
-    return `<div class="card group">
-      <div class="group-head">
-        <span class="tag big" style="--c:${catColor(it.name)}">${esc(it.name)}</span>
-        <button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">+ Restock</button>
-      </div>
-      <p class="muted small" style="margin-bottom:10px">${list.length} purchase${list.length > 1 ? 's' : ''} · ${money(it.total)} total · ${remBadge(it.latest)}</p>
-      <ul class="glist">${list.map(e => `
-        <li>
-          <div><strong>${e.qty} ${esc(e.unit)}</strong><small>lasts ${e.days} d · ${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
-          <div class="gright"><span>${money(e.cost)}</span><button class="icon-btn" data-act="edit" data-id="${e.id}" title="Edit">✎</button></div>
-        </li>`).join('')}
-      </ul>
-    </div>`;
-  }).join('');
+
+  if(level === 1){
+    const list = items.filter(it => catOfKey(it.key) === ui.grpCat).sort((a, b) => byText(a.name, b.name));
+    el.className = 'groups';
+    el.innerHTML = list.length ? list.map(it => `<div class="card group">
+        <div class="group-head"><span class="tag big" style="--c:${catColor(it.name)}">${esc(it.name)}</span></div>
+        <p class="muted small" style="margin-bottom:12px">${it.count
+          ? `${it.count} purchase${it.count > 1 ? 's' : ''} · ${money(it.total)} total · ${remBadge(it.latest)}`
+          : 'No purchases yet'}</p>
+        <div class="btn-row" style="margin:0">
+          <button class="btn small-btn" data-act="grpitem" data-key="${esc(it.key)}">View purchases</button>
+          <button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">+ Restock</button>
+        </div>
+      </div>`).join('')
+      : `<div class="card" style="grid-column:1/-1"><p class="muted">No items in ${esc(meta.name)} yet. Add them from Settings › Categories.</p></div>`;
+    return;
+  }
+
+  // Level 2: purchases for one item
+  el.className = 'single';
+  const list = db.entries.filter(e => norm(e.item) === cur.key).sort((a, b) => b.date.localeCompare(a.date));
+  el.innerHTML = `<div class="card group">
+    <div class="group-head">
+      <span class="tag big" style="--c:${catColor(cur.name)}">${esc(cur.name)}</span>
+      <button class="btn small-btn" data-act="restock" data-item="${esc(cur.name)}">+ Restock</button>
+    </div>
+    ${list.length
+      ? `<p class="muted small" style="margin-bottom:10px">${list.length} purchase${list.length > 1 ? 's' : ''} · ${money(cur.total)} total · ${remBadge(cur.latest)}</p>
+         <ul class="glist">${list.map(e => `
+          <li>
+            <div><strong>${e.qty} ${esc(e.unit)}</strong><small>lasts ${e.days} d · ${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
+            <div class="gright"><span>${money(e.cost)}</span><button class="icon-btn" data-act="edit" data-id="${e.id}" title="Edit">✎</button></div>
+          </li>`).join('')}
+         </ul>`
+      : `<p class="muted">No purchases yet. Tap Restock to log the first one.</p>`}
+  </div>`;
 }
 
 function renderSettings(){
   $('currency').value = db.settings.currency;
-  const items = getItems().sort((a, b) => byText(a.name, b.name));
-  $('catList').innerHTML = items.length ? items.map(it => `<li>
-      <span class="dot" style="background:${catColor(it.name)}"></span>
-      <span class="name">${esc(it.name)} <span class="muted small">${it.entries.length} purchase${it.entries.length > 1 ? 's' : ''}</span></span>
-      <input type="color" value="${catColor(it.name)}" data-color="${esc(it.key)}" title="Colour">
-      <button class="icon-btn danger" title="Delete item and its purchases" data-act="delitem" data-item="${esc(it.key)}">🗑</button>
-    </li>`).join('') : `<li class="muted small">No items yet.</li>`;
+  const cat = catalog();
+  const items = knownItems();
+  const tiles = cat.cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => {
+    const its = items.filter(it => cat.itemCat[it.key] === c.id);
+    return tileHtml(c.id, c.name, c.color, its.length, sum(its, it => it.total));
+  });
+  const loose = items.filter(it => !cat.itemCat[it.key]);
+  if(loose.length) tiles.push(tileHtml('', 'Uncategorised', UNCAT_COLOR, loose.length, sum(loose, it => it.total)));
+  $('catGallery').innerHTML = tiles.length
+    ? tiles.join('')
+    : `<p class="muted">No categories yet. Create one to start grouping your items.</p>`;
 }
 
 /* ================= ITEM ACTIONS ================= */
 function deleteItem(key){
-  const it = getItems().find(x => x.key === key);
+  const it = knownItems().find(x => x.key === key);
   if(!it) return;
-  if(!confirm(`Delete "${it.name}" and all ${it.entries.length} of its purchases?`)) return;
+  const msg = it.count
+    ? `Delete "${it.name}" and all ${it.count} of its purchases?`
+    : `Remove "${it.name}" from the list?`;
+  if(!confirm(msg)) return;
   db.entries = db.entries.filter(e => norm(e.item) !== key);
   delete db.settings.categories[key];
+  const cat = catalog();
+  delete cat.itemCat[key];
+  cat.items = cat.items.filter(n => norm(n) !== key);
   save(); renderAll(); toast('Item deleted');
 }
 
@@ -802,7 +1088,160 @@ function clearAll(){
   if(!confirm('Delete ALL purchases and items? Export a CSV first if you want a backup.')) return;
   db.entries = [];
   db.settings.categories = {};
+  db.settings.catalog = { cats:[], itemCat:{}, items:[] };
   save(); renderAll(); toast('All data cleared');
+}
+
+/* ================= CATEGORIES ================= */
+// Each item belongs to at most one category. Stored in db.settings.catalog and synced to the Settings sheet.
+function catalog(){
+  const c = db.settings.catalog || (db.settings.catalog = {});
+  if(!Array.isArray(c.cats)) c.cats = [];
+  if(!c.itemCat || typeof c.itemCat !== 'object') c.itemCat = {};
+  if(!Array.isArray(c.items)) c.items = [];
+  return c;
+}
+const catById = id => catalog().cats.find(c => c.id === id) || null;
+const catNameOf = key => { const c = catById(catalog().itemCat[key]); return c ? c.name : 'Uncategorised'; };
+function setItemCat(key, catId){
+  const c = catalog();
+  if(catId && catById(catId)) c.itemCat[key] = catId;
+  else delete c.itemCat[key];
+}
+
+// Items from purchases plus items created in categories but not yet purchased
+function knownItems(){
+  const map = new Map();
+  getItems().forEach(it => map.set(it.key, { key:it.key, name:it.name, count:it.entries.length, total:it.total, latest:it.latest }));
+  catalog().items.forEach(n => {
+    const k = norm(n);
+    if(k && !map.has(k)) map.set(k, { key:k, name:String(n).trim(), count:0, total:0, latest:null });
+  });
+  return [...map.values()].sort((a, b) => byText(a.name, b.name));
+}
+
+function createItem(){
+  const id = $('c_id').value;
+  const name = ($('c_new').value || '').trim();
+  if(!id){ toast('Save the category first'); return; }
+  if(!name){ toast('Type an item name first'); return; }
+  const cat = catalog();
+  const key = norm(name);
+  if(!knownItems().some(it => it.key === key)) cat.items.push(name);
+  cat.itemCat[key] = id;
+  save(); renderAll(); renderCatItems();
+  toast(`Added ${name}`);
+}
+
+function tileHtml(id, name, color, count, total){
+  const inner = `<div class="cat-band" style="--c:${color}"></div>
+    <div class="cat-body"><h4>${esc(name)}</h4><small>${count} item${count === 1 ? '' : 's'} · ${money(total)}</small></div>`;
+  return id
+    ? `<button type="button" class="cat-tile" data-act="opencat" data-id="${esc(id)}">${inner}</button>`
+    : `<div class="cat-tile" style="cursor:default">${inner}</div>`;
+}
+
+function openCatModal(id){
+  const c = id ? catById(id) : null;
+  $('c_id').value = c ? c.id : '';
+  $('c_name').value = c ? c.name : '';
+  $('c_color').value = c ? c.color : PALETTE[catalog().cats.length % PALETTE.length];
+  $('c_delete').hidden = !c;
+  $('c_err').textContent = '';
+  $('catTitle').textContent = c ? c.name : 'New category';
+  $('catModal').classList.add('open');        // open first so a render problem cannot hide it
+  try { renderCatItems(); }
+  catch(err){ console.error(err); toast('Could not load category items: ' + err.message); }
+  setTimeout(() => $('c_name').focus(), 50);
+}
+function closeCat(){ $('catModal').classList.remove('open'); }
+
+function renderCatItems(){
+  const id = $('c_id').value;
+  const cat = catalog();
+  const all = knownItems();
+  const mine = id ? all.filter(it => cat.itemCat[it.key] === id) : [];
+  const others = all.filter(it => cat.itemCat[it.key] !== id);
+
+  $('c_items').innerHTML = !id
+    ? `<li class="muted small">Save the category first, then add items to it.</li>`
+    : mine.length ? mine.map(it => `<li>
+        <input type="color" class="icolor" value="${catColor(it.name)}" title="Item colour">
+        <input class="iname" value="${esc(it.name)}" maxlength="60" title="Item name">
+        <span class="muted small">${it.count ? it.count + ' purchase' + (it.count > 1 ? 's' : '') : 'no purchases yet'}</span>
+        <button class="btn small-btn" data-act="itemsave" data-item="${esc(it.key)}">Save</button>
+        <button class="btn small-btn" data-act="itemremove" data-item="${esc(it.key)}">Remove</button>
+        <button class="icon-btn danger" title="Delete item and all its purchases" data-act="itemdel" data-item="${esc(it.key)}">🗑</button>
+      </li>`).join('')
+    : `<li class="muted small">No items in this category yet.</li>`;
+
+  $('c_add').innerHTML = !id ? '' : `
+    <div class="cat-add-row">
+      <input id="c_new" maxlength="60" placeholder="New item name, e.g. Mango">
+      <button type="button" class="btn primary" data-act="itemnew">+ Create item</button>
+    </div>
+    ${others.length ? `<div class="cat-add-row">
+      <select id="c_pick">${others.map(it =>
+        `<option value="${esc(it.key)}">${esc(it.name)}${cat.itemCat[it.key] ? ' (' + esc(catNameOf(it.key)) + ')' : ''}</option>`).join('')}</select>
+      <button type="button" class="btn" data-act="itemadd">+ Add existing</button>
+    </div>` : ''}`;
+}
+
+function saveCategory(){
+  const id = $('c_id').value;
+  const name = $('c_name').value.trim();
+  const cat = catalog();
+  if(!name){ $('c_err').textContent = 'Give the category a name'; return; }
+  if(cat.cats.some(c => c.id !== id && norm(c.name) === norm(name))){
+    $('c_err').textContent = 'A category with that name already exists'; return;
+  }
+  $('c_err').textContent = '';
+  if(id){
+    const c = catById(id);
+    if(c){ c.name = name; c.color = $('c_color').value; }
+  } else {
+    const nid = uid();
+    cat.cats.push({ id:nid, name, color:$('c_color').value });
+    $('c_id').value = nid;
+  }
+  $('c_delete').hidden = false;
+  $('catTitle').textContent = name;
+  save(); renderAll(); renderCatItems();
+  toast('Category saved');
+}
+
+function deleteCategory(){
+  const id = $('c_id').value;
+  const c = catById(id);
+  if(!c) return;
+  const cat = catalog();
+  const n = Object.values(cat.itemCat).filter(v => v === id).length;
+  if(!confirm(`Delete category "${c.name}"? Its ${n} item${n === 1 ? '' : 's'} will become Uncategorised. Purchases are kept.`)) return;
+  cat.cats = cat.cats.filter(x => x.id !== id);
+  Object.keys(cat.itemCat).forEach(k => { if(cat.itemCat[k] === id) delete cat.itemCat[k]; });
+  save(); closeCat(); renderAll(); toast('Category deleted');
+}
+
+// Renames an item across all its purchases and applies a new colour
+function saveItem(oldKey, newName, color){
+  newName = newName.trim();
+  if(!newName){ toast('Item name cannot be empty'); return; }
+  const newKey = norm(newName);
+  const cat = catalog();
+  if(newKey !== oldKey){
+    const clash = knownItems().some(it => it.key === newKey);
+    if(clash && !confirm(`"${newName}" already exists. Merge these into it?`)) return;
+    db.entries.forEach(e => { if(norm(e.item) === oldKey) e.item = newName; });
+    const oldCat = cat.itemCat[oldKey];
+    delete cat.itemCat[oldKey];
+    if(oldCat && !cat.itemCat[newKey]) cat.itemCat[newKey] = oldCat;
+    cat.items = cat.items.filter(n => norm(n) !== oldKey);
+    if(!cat.items.some(n => norm(n) === newKey)) cat.items.push(newName);
+    delete db.settings.categories[oldKey];
+  }
+  db.settings.categories[newKey] = color;
+  save(); renderAll(); renderCatItems();
+  toast('Item saved');
 }
 
 /* ================= ADD / EDIT / DELETE ================= */
@@ -817,6 +1256,7 @@ function openForm(id, pre = {}){
   $('f_id').value = e ? e.id : '';
   $('f_date').value = e ? e.date : (pre.date || todayStr());
   $('f_item').value = e ? e.item : (pre.item || '');
+  $('f_cat').value = catalog().itemCat[norm(e ? e.item : pre.item)] || '';
   $('f_qty').value = e ? e.qty : '';
   const unitSrc = e || last;
   $('f_unit').value = unitSrc ? (UNITS.includes(unitSrc.unit) ? unitSrc.unit : 'other') : 'pcs';
@@ -884,7 +1324,7 @@ function csvCell(v){
 function exportCSV(){
   const head = ['date','category','item','quantity','unit','total_cost','days_lasts','notes','source'];
   const lines = [head.join(','), ...db.entries.map(e =>
-    [e.date, e.item, e.item, e.qty, e.unit, e.cost, e.days, e.notes || '', e.source || ''].map(csvCell).join(','))];
+    [e.date, catNameOf(norm(e.item)), e.item, e.qty, e.unit, e.cost, e.days, e.notes || '', e.source || ''].map(csvCell).join(','))];
   const blob = new Blob([lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1055,7 +1495,7 @@ function initCloud(){
 
 /* ================= EVENTS ================= */
 document.addEventListener('click', e => {
-  if(e.target.id === 'modal') { closeForm(); return; }
+  if(e.target.classList && e.target.classList.contains('modal-back')) { closeForm(); closeCat(); return; }
   const t = e.target.closest('[data-act]');
   if(!t || t.disabled) return;
   const id = t.dataset.id;
@@ -1084,21 +1524,52 @@ document.addEventListener('click', e => {
       renderMonth();
       break;
     }
+    // Dashboard spending card
+    case 'spendmode': ui.spendingMode = t.dataset.mode; ui.donutCat = null; renderDonut(); break;
+    case 'donutcat': ui.donutCat = t.dataset.id; renderDonut(); break;
+    case 'donutback': ui.donutCat = null; renderDonut(); break;
+    // Purchases tab
+    case 'purview': ui.purView = t.dataset.mode; renderPurchases(); break;
+    case 'purscope': ui.pcScope = t.dataset.mode; ui.pcDay = null; renderPurchases(); break;
+    case 'pcprev': shiftPur(-1); break;
+    case 'pcnext': shiftPur(1); break;
+    case 'pctoday': ui.pcAnchor = todayStr(); ui.pcDay = null; renderPurCal(); break;
+    case 'pcday': { const key = t.dataset.date; ui.pcDay = ui.pcDay === key ? null : key; renderPurCal(); break; }
+    // By item tab
+    case 'grpnav': { if(+t.dataset.level === 0) ui.grpCat = null; ui.grpItem = null; renderGroups(); break; }
+    case 'grpcat': ui.grpCat = t.dataset.id; ui.grpItem = null; renderGroups(); break;
+    case 'grpitem': ui.grpItem = t.dataset.key; renderGroups(); break;
+    // Categories
+    case 'opencat': openCatModal(t.dataset.id); break;
+    case 'newcat': openCatModal(''); break;
+    case 'catclose': closeCat(); break;
+    case 'catsave': saveCategory(); break;
+    case 'catdelete': deleteCategory(); break;
+    case 'itemnew': createItem(); break;
+    case 'itemadd': {
+      const pick = $('c_pick');
+      if(pick){ setItemCat(pick.value, $('c_id').value); save(); renderAll(); renderCatItems(); }
+      break;
+    }
+    case 'itemremove': setItemCat(t.dataset.item, ''); save(); renderAll(); renderCatItems(); break;
+    case 'itemsave': {
+      const row = t.closest('li');
+      saveItem(t.dataset.item, row.querySelector('.iname').value, row.querySelector('.icolor').value);
+      break;
+    }
+    case 'itemdel': deleteItem(t.dataset.item); renderCatItems(); break;
   }
 });
 
-document.addEventListener('change', e => {
-  if(e.target.matches('[data-color]')){
-    db.settings.categories[e.target.dataset.color] = e.target.value;
-    save(); renderAll();
-  }
+// Pressing Enter in the new item box creates the item
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target && e.target.id === 'c_new'){ e.preventDefault(); createItem(); return; }
+  if(e.key === 'Escape'){ closeForm(); closeCat(); }
 });
-
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeForm(); });
 
 // Refresh from the sheet when the user returns to the tab, or every minute,
-// but never while a purchase form is open (so an edit cannot be lost mid-typing).
-const formOpen = () => $('modal').classList.contains('open');
+// but never while a purchase form or category form is open (so an edit cannot be lost mid-typing).
+const formOpen = () => $('modal').classList.contains('open') || $('catModal').classList.contains('open');
 document.addEventListener('visibilitychange', () => {
   if(!document.hidden && cloudReady() && !formOpen()) pullNow();
 });
@@ -1121,8 +1592,11 @@ $('deleteBtn').addEventListener('click', () => {
   removeEntry(id);
 });
 $('entryForm').addEventListener('input', e => {
-  // While adding (not editing), a known item name fills in its unit and days automatically
+  // While adding (not editing), a known item name fills in its unit, days and category automatically
   if(e.target.id === 'f_item' && !$('f_id').value){
+    const key = norm($('f_item').value);
+    const mapped = catalog().itemCat[key];
+    if(mapped) $('f_cat').value = mapped;
     const last = findLatest($('f_item').value);
     if(last){
       $('f_unit').value = UNITS.includes(last.unit) ? last.unit : 'other';
@@ -1147,6 +1621,7 @@ $('entryForm').addEventListener('submit', e => {
   } else {
     db.entries.push({ id:uid(), ...record, source:'manual' });
   }
+  setItemCat(norm(v.item), $('f_cat').value);
   save(); closeForm(); renderAll();
   toast(v.id ? 'Purchase updated' : restocking ? `Restocked ${v.item}` : 'Purchase added');
 });
