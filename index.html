@@ -255,8 +255,7 @@
       <div class="card"><h3>Spending by item</h3><div id="donut"></div></div>
       <div class="card" id="monthCard"></div>
     </div>
-    <div class="card"><h3>Time left</h3><div id="rings"></div></div>
-    <div class="card"><h3>Running out soon</h3><div id="soon"></div></div>
+        <div class="card" id="leftCard"></div>
   </section>
 
   <!-- Purchases table -->
@@ -381,7 +380,7 @@ const SEED = [
 /* ================= STATE ================= */
 let db;
 const ui = { tab:'dashboard', search:'', cat:'', from:'', to:'', sortKey:'date', sortDir:-1,
-  barMode:'bars', calMonth:null, calDay:null };
+  barMode:'bars', leftMode:'rings', calMonth:null, calDay:null };
 
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
@@ -505,10 +504,10 @@ function ringHtml(it){
   // Full ring when due today or overdue, otherwise the share of days left
   const frac = r <= 0 ? 1 : (e.days > 0 ? Math.min(1, r / e.days) : 0);
 
-  let color = 'var(--green)', flash = '';
-  if(r < 0){ color = 'var(--ring-red)'; flash = ' flash'; }      // overdue: flashing red
-  else if(r === 0){ color = 'var(--ring-dark-red)'; }            // 0 days: dark red
-  else if(r <= 2){ color = 'var(--ring-red)'; }                  // 1-2 days: red
+   let color = '#B7C3A1', flash = '';                             // 3+ days: Light Sage (green)
+  if(r < 0){ color = '#d64541'; flash = ' flash'; }              // overdue: flashing red
+  else if(r === 0){ color = '#7a1212'; }                         // 0 days: dark red
+  else if(r <= 2){ color = '#d64541'; }                          // 1-2 days: red
 
   const num = r < 0 ? -r : r;
   const label = r < 0 ? 'days over' : r === 1 ? 'day left' : 'days left';
@@ -531,7 +530,7 @@ function renderDashboard(){
   const monthTotal = sum(thisMonth, e => e.cost);
   const avgDay = E.length ? sum(E, dayCost) / E.length : 0;
   const top = items.slice().sort((a, b) => b.total - a.total)[0];
-  const soon = items.filter(it => remaining(it.latest) <= 2).sort((a, b) => remaining(a.latest) - remaining(b.latest));
+  const soon = items.filter(it => remaining(it.latest) <= 2);
 
   $('cards').innerHTML = `
     <div class="stat"><span class="label">Spent this month</span><strong>${money(monthTotal)}</strong><small>${thisMonth.length} purchases</small></div>
@@ -541,20 +540,34 @@ function renderDashboard(){
 
   $('donut').innerHTML = donutChart(items.map(it => [it.name, it.total]));
   renderMonth();
+  renderLeft();
+}
 
-  $('rings').innerHTML = items.length
-    ? `<div class="rings-grid">${items.slice().sort((a, b) => remaining(a.latest) - remaining(b.latest)).map(ringHtml).join('')}</div>`
-    : `<p class="muted">Log a purchase to see how long each item lasts.</p>`;
+/* Time left card: rings or running-out list, chosen with the toggle */
+function renderLeft(){
+  const items = getItems();
+  const soon = items.filter(it => remaining(it.latest) <= 2).sort((a, b) => remaining(a.latest) - remaining(b.latest));
+  const mode = ui.leftMode;
+  const toggle = `<div class="seg-toggle">
+    <button class="${mode === 'rings' ? 'on' : ''}" data-act="leftmode" data-mode="rings">Rings</button>
+    <button class="${mode === 'soon' ? 'on' : ''}" data-act="leftmode" data-mode="soon">List</button></div>`;
 
-  if(!E.length){
-    $('soon').innerHTML = emptyState('No purchases yet', 'Start by logging what you bought today.');
+  let body;
+  if(mode === 'rings'){
+    body = items.length
+      ? `<div class="rings-grid">${items.slice().sort((a, b) => remaining(a.latest) - remaining(b.latest)).map(ringHtml).join('')}</div>`
+      : `<p class="muted">Log a purchase to see how long each item lasts.</p>`;
+  } else if(!db.entries.length){
+    body = emptyState('No purchases yet', 'Start by logging what you bought today.');
   } else if(soon.length){
-    $('soon').innerHTML = `<ul class="glist">${soon.map(it =>
+    body = `<ul class="glist">${soon.map(it =>
       `<li><div><strong>${esc(it.name)}</strong><small>${it.latest.qty} ${esc(it.latest.unit)} · bought ${fmtDate(it.latest.date)}</small></div>
         <div class="gright">${remBadge(it.latest)}<button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">Restock</button></div></li>`).join('')}</ul>`;
   } else {
-    $('soon').innerHTML = `<p class="muted">Nothing is running out in the next two days. 🎉</p>`;
+    body = `<p class="muted">Nothing is running out in the next two days. 🎉</p>`;
   }
+
+  $('leftCard').innerHTML = `<div class="card-head"><h3>${mode === 'rings' ? 'Time left' : 'Running out soon'}</h3>${toggle}</div>${body}`;
 }
 
 function donutChart(pairs){
@@ -1061,6 +1074,7 @@ document.addEventListener('click', e => {
     case 'import': $('csvFile').click(); break;
     case 'clearall': clearAll(); break;
     case 'barmode': ui.barMode = t.dataset.mode; renderMonth(); break;
+    case 'leftmode': ui.leftMode = t.dataset.mode; renderLeft(); break;
     case 'calprev': ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() - 1, 1); renderMonth(); break;
     case 'calnext': ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + 1, 1); renderMonth(); break;
     case 'caltoday': { const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); renderMonth(); break; }
