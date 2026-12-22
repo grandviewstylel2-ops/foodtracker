@@ -1049,13 +1049,19 @@ function upcomingEvents(days){
   const t = todayStr(), lim = addDays(t, days), ev = [];
   getItems().forEach(it => {
     if(it.sub) return;
-    if(it.recur){ if(it.recur.nextDue) ev.push({date:it.recur.nextDue, name:it.name, type:'Recurring', amount:it.recur.cost}); return; }
+    if(it.recur){
+      if(it.recur.nextDue && it.recur.nextDue >= t && it.recur.nextDue <= lim)
+        ev.push({date:it.recur.nextDue, name:it.name, type:'Recurring', amount:it.recur.cost});
+      return;
+    }
     const st = regStatus(it);
-    if(st && st.state === 'est') ev.push({date:st.date, name:it.name, type:'Run out', amount:it.lastReg.cost});
+    if(st && st.state === 'est' && st.date >= t && st.date <= lim)
+      ev.push({date:st.date, name:it.name, type:'Run out', amount:it.lastReg.cost});
   });
-  subList().forEach(k => subSchedule(k).filter(o => !o.paid).forEach(o =>
-    ev.push({date:o.date, name:nameOfKey(k), type:'Subscription', amount:Number(subOf(k).amount) || 0})));
-  return ev.filter(x => x.date <= lim).sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
+  subList().forEach(k => subSchedule(k)
+    .filter(o => !o.paid && !o.skipped && o.date >= t && o.date <= lim)
+    .forEach(o => ev.push({date:o.date, name:nameOfKey(k), type:'Subscription', amount:Number(subOf(k).amount) || 0})));
+  return ev.sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
 }
 function priceChanges(){
   return getItems().filter(it => !it.sub && !it.recur).map(it => {
@@ -1083,9 +1089,16 @@ function catalog(){
   if(!Array.isArray(c.items)) c.items = [];
   return c;
 }
-const catById = id => catalog().cats.find(c => c.id === id) || null;
-const catNameOf = key => { const c = catById(catalog().itemCat[key]); return c ? c.name : 'Uncategorised'; };
-const catOfKey = key => { const id = catalog().itemCat[key]; return catById(id) ? id : ''; };
+const catById = id => {
+  if(id === SUBS_ID) return SUBS_META;
+  return catalog().cats.find(c => c.id === id) || null;
+};
+const catOfKey = key => {
+  if(subOf(key)) return SUBS_ID;
+  const id = catalog().itemCat[key];
+  return catById(id) ? id : '';
+};
+const catNameOf = key => groupMeta(catOfKey(key)).name;
 function groupMeta(id){
   if(id === SUBS_ID) return SUBS_META;
   const c = id ? catById(id) : null;
@@ -1778,11 +1791,23 @@ function renderTable(){
 }
 
 /* By Category tab */
+/* By Category tab */
+function groupItems(){
+  const map = new Map(getItems().map(it => [it.key, it]));
+  knownItems().forEach(k => {
+    if(!map.has(k.key)) map.set(k.key, { key:k.key, name:k.name, count:0, total:0, entries:[], regEntries:[], lastReg:null, recur:null, sub:k.sub, avgDays:null });
+  });
+  return [...map.values()];
+}
 function renderGroups(){
   const el = $('groups'), crumbs = $('grpCrumbs');
   const cat = catalog();
-  const items = getItems();
-  if(ui.grpCat !== null && ui.grpCat !== '' && ui.grpCat !== SUBS_ID && !catById(ui.grpCat)){ ui.grpCat = null; ui.grpItem = null; }
+  const items = groupItems();
+  const shown = cat.cats.filter(c => norm(c.name) !== 'subscriptions');
+  const shownIds = new Set(shown.map(c => c.id));
+  const isLoose = it => !it.sub && !shownIds.has(catOfKey(it.key));
+  const validCat = v => v === null || v === SUBS_ID || v === NONE || shownIds.has(v);
+  if(!validCat(ui.grpCat)){ ui.grpCat = null; ui.grpItem = null; }
   if(ui.grpItem && !items.some(x => x.key === ui.grpItem)) ui.grpItem = null;
 
   if(ui.grpCat === SUBS_ID){
@@ -1794,6 +1819,7 @@ function renderGroups(){
   const level = ui.grpCat === null ? 0 : ui.grpItem === null ? 1 : 2;
   const meta = ui.grpCat === null ? null : groupMeta(ui.grpCat);
   const cur = ui.grpItem ? items.find(x => x.key === ui.grpItem) : null;
+  const inCat = it => ui.grpCat === NONE ? isLoose(it) : catOfKey(it.key) === ui.grpCat;
 
   crumbs.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb">${
     level === 0 ? '<strong>Categories</strong>' : '<button data-act="grpnav" data-level="0">Categories</button>'}${
@@ -1801,47 +1827,47 @@ function renderGroups(){
     level === 2 ? `<span>›</span><strong>${esc(cur.name)}</strong>` : ''}</nav>`;
 
   if(level === 0){
-    if(!db.entries.length && !cat.cats.length && !subList().length){
-      el.className = '';
-      el.innerHTML = `<div class="card" style="grid-column:1/-1">${emptyState('Nothing grouped yet', 'Add purchases and they will be grouped by category here.')}</div>`;
-      return;
-    }
-    const groups = cat.cats.slice().sort((a, b) => byText(a.name, b.name))
-      .map(c => ({ meta:groupMeta(c.id), items:items.filter(it => catOfKey(it.key) === c.id && !it.sub) }));
-    const loose = items.filter(it => !catOfKey(it.key) && !it.sub);
-    if(loose.length) groups.push({ meta:groupMeta(''), items:loose });
+    const loose = items.filter(isLoose).sort((a, b) => byText(a.name, b.name));
     const subs = subList();
     const subTotal = sum(subs, k => (Number(subOf(k).amount) || 0) * perMonthFactor(subOf(k)));
-    el.className = 'cat-gallery';
-    el.innerHTML = `<button type="button" class="cat-tile" data-act="grpcat" data-id="${SUBS_ID}">
-          <div class="cat-band" style="--c:${SUBS_META.color}"></div>
-          <div class="cat-body"><h4>Subscriptions</h4><small>${plural(subs.length, 'subscription')} · ${money(subTotal)} / month</small></div></button>`
-      + (groups.length ? groups.map(g => `<button type="button" class="cat-tile" data-act="grpcat" data-id="${esc(g.meta.id)}">
-          <div class="cat-band" style="--c:${g.meta.color}"></div>
-          <div class="cat-body"><h4>${esc(g.meta.name)}</h4><small>${plural(g.items.length, 'item')} · ${money(sum(g.items, i => i.total))}</small></div></button>`).join('')
-        : `<p class="muted" style="grid-column:1/-1">No categories yet. Create one in Settings to start grouping your items.</p>`);
+    const catTile = (id, name, color, small, drop) => `<button type="button" class="cat-tile" data-act="grpcat" data-id="${esc(id)}"${drop ? ` data-drop="itemcat" data-cat="${esc(id)}"` : ''}>
+      <div class="cat-band" style="--c:${color}"></div><div class="cat-body"><h4>${esc(name)}</h4><small>${small}</small></div></button>`;
+    el.className = '';
+    el.innerHTML = `
+      <p class="muted small" style="margin-bottom:12px">Drag an uncategorised item onto a category to file it there.</p>
+      <div class="cat-gallery">
+        ${catTile(SUBS_ID, 'Subscriptions', SUBS_META.color, `${plural(subs.length, 'subscription')} · ${money(subTotal)} / month`, false)}
+        ${shown.slice().sort((a, b) => byText(a.name, b.name)).map(c => {
+          const its = items.filter(it => !it.sub && catOfKey(it.key) === c.id);
+          return catTile(c.id, c.name, c.color, `${plural(its.length, 'item')} · ${money(sum(its, i => i.total))}`, true);
+        }).join('')}
+        ${catTile(NONE, 'Uncategorised', UNCAT_COLOR, plural(loose.length, 'item'), true)}
+      </div>
+      <h3 style="margin-top:22px">Uncategorised items</h3>
+      ${loose.length
+        ? `<div class="gallery-zone">${loose.map(it => `<div class="drag-card" draggable="true" data-drag="item" data-id="${esc(it.key)}" data-act="grpuncat" data-key="${esc(it.key)}">
+            <div><strong>${esc(it.name)}</strong><small class="muted small">${it.count ? plural(it.count, 'purchase') : 'No purchases yet'}</small></div></div>`).join('')}</div>`
+        : `<p class="muted small">Everything is categorised.</p>`}`;
     return;
   }
 
   if(level === 1){
-    const list = items.filter(it => catOfKey(it.key) === ui.grpCat && !it.sub).sort((a, b) => byText(a.name, b.name));
-    el.className = 'groups';
-    el.innerHTML = list.length ? list.map(it => {
-      const bought = `${plural(it.count, 'purchase')} · ${money(it.total)} total`;
-      const action = it.recur
-        ? `<button class="btn small-btn" data-act="recurpay" data-item="${esc(it.name)}">Log payment</button>`
-        : `<button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">+ Restock</button>`;
-      return `<div class="card group">
-        <div class="group-head"><span class="tag big" style="--c:${catColor(it.name)}">${esc(it.name)}</span>${it.recur ? '<span class="src">recurring</span>' : ''}</div>
-        <p class="muted small" style="margin-bottom:8px">${bought}</p>
-        <p style="margin-bottom:12px">${it.recur ? (it.recur.nextDue ? leftBadge(daysTo(it.recur.nextDue)) : '<span class="muted small">No next date set</span>') : statusBadge(it)}</p>
-        <div class="btn-row" style="margin:0">
-          <button class="btn small-btn" data-act="grpitem" data-key="${esc(it.key)}">View purchases</button>
-          ${action}
-        </div>
-      </div>`;
-    }).join('')
-      : `<div class="card" style="grid-column:1/-1"><p class="muted">No items in ${esc(meta.name)} yet. Add them from Settings › Categories.</p></div>`;
+    const list = items.filter(it => !it.sub && inCat(it)).sort((a, b) => byText(a.name, b.name));
+    const targets = [
+      ...shown.filter(c => c.id !== ui.grpCat).map(c => ({ id:c.id, name:c.name })),
+      ...(ui.grpCat !== NONE ? [{ id:NONE, name:'Uncategorised' }] : [])
+    ];
+    el.className = '';
+    el.innerHTML = `
+      <p class="muted small" style="margin-bottom:10px">Drag an item onto another category to move it. Click an item to see its purchases.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px">
+        ${targets.map(t => `<div class="drop-zone" data-drop="itemcat" data-cat="${esc(t.id)}"><span class="small">Move to ${esc(t.name)}</span></div>`).join('')}
+      </div>
+      ${list.length
+        ? `<div class="gallery-zone">${list.map(it => `<div class="drag-card" draggable="true" data-drag="item" data-id="${esc(it.key)}" data-act="grpitem" data-key="${esc(it.key)}">
+            <div><strong>${esc(it.name)}</strong><small class="muted small">${it.count ? plural(it.count, 'purchase') + ' · ' + money(it.total) : 'No purchases yet'}</small></div>
+            ${statusBadge(it)}</div>`).join('')}</div>`
+        : `<p class="muted">No items in ${esc(meta.name)} yet.</p>`}`;
     return;
   }
 
@@ -1873,7 +1899,6 @@ function renderGroups(){
       : `<p class="muted">No purchases yet. Tap Restock to log the first one.</p>`}
   </div>`;
 }
-
 /* Subscriptions view inside By Category */
 function shiftSubs(dir){
   const a = parseD(ui.subAnchor || thisMonthStart());
@@ -2092,14 +2117,13 @@ function tileUpcoming(){
   if(ui.tileView === 'week'){
     const t = todayStr(), days = [0,1,2,3,4,5,6].map(i => addDays(t, i));
     const cols = days.map((d, i) => {
-      const list = ev.filter(x => x.date === d || (i === 0 && x.date < t));
+      const list = ev.filter(x => x.date === d);
       return `<div class="wk-day${i === 0 ? ' today' : ''}">
         <div class="wk-head"><div><span class="wk-dow">${i === 0 ? 'Today' : parseD(d).toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${parseD(d).getDate()}</strong></div></div>
-        <div class="wk-list">${list.length ? list.map(x => `<div class="wk-item" style="--c:${catColor(x.name)}"><span class="wk-name">${esc(x.name)}</span>
-          <span class="wk-meta">${x.type} · ${x.date < t ? `overdue ${daysBetween(x.date, t)}d` : x.date === t ? 'today' : `in ${daysTo(x.date)}d`}</span></div>`).join('') : '<p class="muted small">Nothing</p>'}</div>
+        <div class="wk-list">${list.length ? list.map(x => `<div class="wk-item" style="--c:${catColor(x.name)}"><span class="wk-name">${esc(x.name)}</span><span class="wk-meta">${x.type} · ${money(x.amount)}</span></div>`).join('') : '<p class="muted small">Nothing</p>'}</div>
       </div>`;
     }).join('');
-    return `<p class="muted small" style="margin-bottom:12px">The next 7 days, starting today.</p><div class="cal-scroll"><div class="wk-grid wk-7">${cols}</div></div>`;
+    return `<p class="muted small" style="margin-bottom:12px">Today and the next 6 days. Overdue payments are not counted here. Use Subscriptions › View overdue payments.</p><div class="cal-scroll"><div class="wk-grid wk-7">${cols}</div></div>`;
   }
   if(!ev.length) return empty('Nothing due in the next 7 days.');
   const t = todayStr();
@@ -2212,8 +2236,8 @@ function renderCatGallery(){
     return tileHtml(c.id, c.name, c.color, its.length, sum(its, it => it.total));
   });
   const loose = items.filter(it => !cat.itemCat[it.key]);
-  if(loose.length) tiles.push(tileHtml('', 'Uncategorised', UNCAT_COLOR, loose.length, sum(loose, it => it.total)));
-  $('catGallery').innerHTML = tiles.length ? tiles.join('') : `<p class="muted">No categories yet. Create one to start grouping your items.</p>`;
+  tiles.push(tileHtml(NONE, 'Uncategorised', UNCAT_COLOR, loose.length, sum(loose, it => it.total)));
+  $('catGallery').innerHTML = tiles.join('');
 }
 function tileHtml(id, name, color, count, total){
   const inner = `<div class="cat-band" style="--c:${color}"></div>
@@ -2520,42 +2544,35 @@ function applyDrop(z){
 function dropAllowed(z){
   if(!drag) return false;
   const k = z.dataset.drop;
+  if(k === 'itemcat') return drag.kind === 'item';
   return (k === 'tileslot' || k === 'tilegallery') ? drag.kind === 'tile'
     : (k === 'secslot' || k === 'secgallery') ? drag.kind === 'section' : false;
 }
-function wireDnD(){
-  document.addEventListener('dragstart', e => {
-    const el = e.target.closest && e.target.closest('[data-drag]');
-    if(!el) return;
-    drag = { kind:el.dataset.drag, id:el.dataset.id, from:el.dataset.from, row:el.dataset.row, slot:el.dataset.slot };
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', el.dataset.id || 'item');
-    el.classList.add('dragging');
-  });
-  document.addEventListener('dragend', () => {
-    drag = null;
-    document.querySelectorAll('.dragging,.drop-over').forEach(x => x.classList.remove('dragging', 'drop-over'));
-  });
-  document.addEventListener('dragover', e => {
-    const z = e.target.closest && e.target.closest('[data-drop]');
-    if(!z || !dropAllowed(z)) return;
-    e.preventDefault();
-    z.classList.add('drop-over');
-  });
-  document.addEventListener('dragleave', e => {
-    const z = e.target.closest && e.target.closest('[data-drop]');
-    if(z && !z.contains(e.relatedTarget)) z.classList.remove('drop-over');
-  });
-  document.addEventListener('drop', e => {
-    const z = e.target.closest && e.target.closest('[data-drop]');
-    if(!z || !drag) return;
-    e.preventDefault();
-    z.classList.remove('drop-over');
-    if(dropAllowed(z)) applyDrop(z);
-    drag = null;
-  });
+function applyDrop(z){
+  const d = drag; if(!d) return;
+  const kind = z.dataset.drop;
+  if(kind === 'itemcat' && d.kind === 'item'){
+    setItemCat(d.id, z.dataset.cat === NONE ? '' : z.dataset.cat);
+    save(); renderAll(); toast('Item moved');
+    return;
+  }
+  if(kind === 'tileslot' && d.kind === 'tile'){
+    const col = Number(z.dataset.col);
+    if(d.from === 'slot' && Number(d.slot) === col) return;
+    const T = L().tiles;
+    if(d.from === 'slot') T[Number(d.slot)] = T[col] || null;
+    setTileSlot(col, d.id);
+  } else if(kind === 'tilegallery' && d.kind === 'tile'){
+    if(d.from === 'slot') L().tiles[Number(d.slot)] = null;
+  } else if(kind === 'secslot' && d.kind === 'section'){
+    const ri = Number(z.dataset.row), si = Number(z.dataset.slot);
+    if(d.from === 'slot' && Number(d.row) === ri && Number(d.slot) === si) return;
+    placeSectionAt(d.id, ri, si, d.from === 'slot' ? Number(d.row) : undefined, d.from === 'slot' ? Number(d.slot) : undefined);
+  } else if(kind === 'secgallery' && d.kind === 'section'){
+    if(d.from === 'slot') L().rows[Number(d.row)].ids[Number(d.slot)] = null;
+  } else return;
+  layoutChanged();
 }
-
 /* ================= ITEM ACTIONS ================= */
 function deleteItem(key){
   const it = knownItems().find(x => x.key === key);
@@ -3394,7 +3411,11 @@ document.addEventListener('click', e => {
     case 'rsclear': if(confirm('Empty the cart?')){ saveCart([]); renderRestock(); } break;
 
     // Categories
-    case 'opencat': openCatModal(id); break;
+   case 'opencat':
+  if(id === NONE){ ui.grpCat = NONE; ui.grpItem = null; setTab('grouped'); renderGroups(); }
+  else openCatModal(id);
+  break;
+case 'grpuncat': ui.grpCat = NONE; ui.grpItem = t.dataset.key; renderGroups(); break;
     case 'newcat': openCatModal(''); break;
     case 'catclose': closeCat(); break;
     case 'catsave': saveCategory(); break;
