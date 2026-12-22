@@ -16,7 +16,6 @@
     --dark-olive:#1B2413; --forest:#28351B; --olive:#3D4B2B;
     --gold:#D4AF61; --antique:#B08945; --champagne:#E6D6B8; --ivory:#F5F3EA;
     --stone:#4A4F43; --sand:#D9D6C8; --sage:#8A9A74; --light-sage:#B7C3A1; --moss:#66734A;
-
     --bg:var(--dark-olive);
     --surface:rgba(40,53,27,.9);
     --surface2:rgba(27,36,19,.75);
@@ -46,7 +45,6 @@
   p{margin:0}
   .muted{color:var(--muted)}
   .small{font-size:.85rem}
-  .clickable{cursor:pointer}
 
   /* Top bar */
   .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 28px;background:var(--dark-olive);border-bottom:1px solid var(--border)}
@@ -89,7 +87,7 @@
   input[type=checkbox]{width:auto;accent-color:#D4AF61;padding:0}
   label.field{display:flex;flex-direction:column;gap:6px;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
   .check{display:flex;align-items:center;gap:8px;font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;color:var(--champagne);cursor:pointer}
-  .err{color:var(--bad);font-size:.8rem;min-height:1em}
+  .err{color:var(--bad);font-size:.8rem;min-height:1em;display:block}
 
   /* Layout */
   main{padding:28px;max-width:1280px;margin:0 auto}
@@ -101,14 +99,15 @@
   .card-head h3{margin:0}
 
   /* Tiles */
-  .stat{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;transition:transform .2s;min-width:0;height:100%}
+  .stat{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;transition:transform .2s,border-color .2s;min-width:0;height:100%}
   .stat:hover{transform:translateY(-2px)}
+  .stat.clickable{cursor:pointer}
+  .stat.clickable:hover{border-color:var(--gold)}
   .stat .label{font-family:Montserrat,system-ui,sans-serif;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
   .stat.has-move .label{padding-right:62px;display:block}
   .stat strong{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:600;color:var(--gold);margin:8px 0 4px;line-height:1.1;overflow-wrap:anywhere}
   .stat.neg strong{color:var(--bad)}
   .stat small{color:var(--muted);display:block}
-  .stat .seg-toggle{margin-top:8px}
   .tile-move{position:absolute;top:8px;right:8px;display:flex;gap:2px}
   .tile-move .icon-btn{padding:4px 7px;font-size:.8rem}
   .dash-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:22px}
@@ -119,7 +118,6 @@
   .sec-row.full{grid-template-columns:minmax(0,1fr)}
   .sec-row > div:empty{display:none}
   .dash-sec{margin-bottom:0;min-width:0}
-  .sec-val{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:600;color:var(--gold);line-height:1.1;margin-bottom:6px}
 
   .donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
   .legend{list-style:none;padding:0;margin:0;flex:1;min-width:160px}
@@ -128,8 +126,10 @@
   .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
   .legend .amt{margin-left:auto;color:var(--muted)}
   .chart{width:100%;height:auto}
+  .chart rect.hit{cursor:pointer}
+  .chart rect.hit:hover{opacity:.8}
   .axis{font-family:Montserrat,system-ui,sans-serif;font-size:12px;fill:var(--muted)}
-  .donut-circle.clickable:hover{opacity:.8}
+  .more-row{margin-top:10px}
 
   /* Segmented toggle */
   .seg-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px;flex-wrap:wrap}
@@ -164,11 +164,11 @@
   .cal-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.78rem}
   .cal-num{font-weight:700;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem}
   .cal-cell.today .cal-num{background:var(--gold);color:var(--dark-olive);border-radius:999px;padding:0 6px}
-  .cal-sum{color:var(--muted);font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal-chip{--c:#8A9A74;border:0;text-align:left;font:inherit;font-size:.7rem;font-weight:600;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--champagne);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-  .cal-chip.outline{background:transparent;border:1px dashed var(--c);color:var(--champagne)}
+  .cal-chip.outline{background:transparent;border:1px dashed var(--c)}
   .cal-chip.overdue{border:1px solid #D64541;color:#F0A09B}
   .cal-more{font-size:.68rem;color:var(--muted)}
+  .cal-foot{margin-top:auto;font-size:.7rem;color:var(--gold);font-weight:600;border-top:1px solid var(--border);padding-top:3px}
   .cal-day{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
   .cal-day h4{margin:0 0 8px}
 
@@ -178,6 +178,7 @@
   .wk-grid{display:grid;gap:8px}
   .wk-5{grid-template-columns:repeat(5,minmax(0,1fr));min-width:600px}
   .wk-2{grid-template-columns:repeat(2,minmax(0,1fr));min-width:240px}
+  .wk-7{grid-template-columns:repeat(7,minmax(0,1fr));min-width:820px}
   .wk-day{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:200px}
   .wk-block.weekend .wk-day{background:rgba(102,115,74,.28)}
   .wk-day.today{border-color:var(--gold)}
@@ -219,6 +220,8 @@
   .table-card{padding:0;overflow:hidden}
   .table-scroll{overflow-x:auto}
   table{width:100%;border-collapse:collapse;min-width:1040px;font-size:.95rem}
+  table.mini{min-width:0;font-size:.9rem}
+  table.mini td,table.mini th{padding:9px 10px}
   th{text-align:left;font-family:Montserrat,system-ui,sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);padding:14px 16px;border-bottom:1px solid var(--border);background:var(--dark-olive);white-space:nowrap;font-weight:700}
   th.sortable{cursor:pointer;user-select:none}
   th.sortable:hover{color:var(--champagne)}
@@ -227,8 +230,16 @@
   tbody tr:hover{background:rgba(212,175,97,.06)}
   tbody tr:last-child td{border-bottom:0}
   td.right{text-align:right;white-space:nowrap}
+  td.total-row{font-weight:700;color:var(--gold)}
   .note{font-size:.82rem;color:var(--muted);margin-top:2px}
   .src{font-family:Montserrat,system-ui,sans-serif;font-size:.65rem;margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+  /* List rows */
+  .glist{list-style:none;padding:0;margin:0}
+  .glist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--border)}
+  .glist li:last-child{border-bottom:0}
+  .glist small{display:block;color:var(--muted)}
+  .gright{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:600}
 
   /* Tags and badges */
   .tag{--c:#8A9A74;display:inline-block;padding:4px 11px;border-radius:999px;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem;font-weight:600;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--champagne);white-space:nowrap}
@@ -242,14 +253,7 @@
   .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
   .group{margin-bottom:0}
   .group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap}
-  .glist{list-style:none;padding:0;margin:0}
-  .glist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--border)}
-  .glist li:last-child{border-bottom:0}
-  .glist small{display:block;color:var(--muted)}
-  .gright{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:600}
   .bar-h{display:grid;grid-template-columns:44px 1fr 90px;gap:10px;align-items:center;margin:9px 0;font-size:.9rem}
-  .bar-h .track{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
-  .bar-h .fill{height:100%;background:var(--gold);border-radius:999px}
 
   /* Empty states */
   .empty{text-align:center;padding:48px 20px;color:var(--muted)}
@@ -264,7 +268,6 @@
   .cat-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
   .cat-list li:last-child{border-bottom:0}
   .cat-list .name{flex:1}
-  .cat-list input[type=color]{width:38px;height:30px}
   .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
   .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
   .cat-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
@@ -274,12 +277,12 @@
   .cat-body{padding:14px 16px}
   .cat-body h4{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;font-weight:700}
   .cat-body small{color:var(--muted);display:block;margin-top:4px}
+  .cat-body .glist li{font-size:.85rem}
   .cat-list .iname{flex:1;min-width:0}
   .cat-add-row{display:flex;gap:10px;flex-wrap:wrap;width:100%;margin-top:10px;align-items:flex-end}
   .cat-add-row input,.cat-add-row select{flex:1;min-width:150px;width:auto}
-  .sub-row{display:grid;grid-template-columns:minmax(120px,1.4fr) 90px 110px minmax(140px,1fr) auto;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--border)}
-  .sub-row strong{align-self:center}
-  @media(max-width:760px){.sub-row{grid-template-columns:1fr 1fr}}
+  .sub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border)}
+  .sub-row:last-child{border-bottom:0}
   .up-down{display:inline-flex;gap:2px}
   .panel-bar{display:flex;justify-content:flex-end;margin:-8px -8px 4px 0}
   .col-sel{width:auto;min-width:150px}
@@ -300,11 +303,12 @@
   .modal-back{position:fixed;inset:0;background:rgba(10,14,7,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
   .modal-back.open{display:flex;animation:fade .2s}
   .modal{width:min(640px,100%);max-height:92vh;overflow-y:auto;margin:0;background:var(--forest)}
-  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal.wide{width:min(960px,100%)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
   .form-grid .full{grid-column:1/-1}
   .flag-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}
-  .hint{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:.92rem;color:var(--muted);margin-top:14px;line-height:1.7}
+  .hint{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:.92rem;color:var(--muted);margin-top:14px;line-height:1.7}
   .hint strong{color:var(--gold)}
   .form-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
   .form-foot .right{display:flex;gap:10px;margin-left:auto}
@@ -366,7 +370,7 @@
 
   <!-- All tiles -->
   <section id="view-tiles" class="view">
-    <p class="muted small" style="margin-bottom:14px">Every tile, two per row. Use the arrows in a tile's top-right corner to move it up or down. The order here is also the order of the list in Settings › Dashboard tiles.</p>
+    <p class="muted small" style="margin-bottom:14px">Every tile, two per row. Use the arrows in a tile's top-right corner to move it up or down. Tiles with a click action open a panel with the details.</p>
     <div class="tile-page" id="tilePage"></div>
   </section>
 
@@ -380,6 +384,7 @@
         <option value="reg">Regular</option>
         <option value="oneoff">One-off</option>
         <option value="sub">Subscription payment</option>
+        <option value="recur">Recurring</option>
       </select>
       <select id="fCat"></select>
       <label>From<input type="date" id="fFrom"></label>
@@ -414,7 +419,7 @@
 
       <div class="card" style="grid-column:1/-1">
         <div class="card-head"><h3>Dashboard tiles</h3><span class="muted small">Top row, 4 columns</span></div>
-        <p class="muted small" style="margin-bottom:12px">Choose the tile for each column of the top row. A tile can only sit in one column. Putting a tile in a column that is taken moves the tile already there out of the row.</p>
+        <p class="muted small" style="margin-bottom:12px">Choose the tile for each column of the top row. A tile can only sit in one column.</p>
         <div class="slot-grid" id="slotGrid"></div>
         <p class="muted small" style="margin-bottom:6px">All tiles</p>
         <ul class="cat-list" id="tileList"></ul>
@@ -428,33 +433,42 @@
             <button class="btn small-btn" data-act="rowadd" data-type="half">+ Half and half row</button>
           </div>
         </div>
-        <p class="muted small" style="margin-bottom:12px">Sections are Time left / running out soon, Spending by item / category, and Spending by month / calendar. A full width row holds 1 section, and a half and half row holds 2. Use ▲ and ▼ to move a section up or down the dashboard.</p>
+        <p class="muted small" style="margin-bottom:12px">Sections are Days left, Spending by item / category, and Spending by month / calendar. Use ▲ and ▼ to move a section up or down the dashboard.</p>
         <div id="rowList"></div>
         <p class="muted small" id="unplacedNote"></p>
       </div>
 
-      <div class="card">
-        <h3>Money</h3>
-        <div id="moneySummary" style="margin-bottom:12px"></div>
-        <div class="cat-add-row">
-          <input id="m_amt" type="number" step="any" min="0" placeholder="Amount added">
-          <input id="m_date" type="date">
-          <input id="m_note" maxlength="60" placeholder="Note (optional)">
-          <button class="btn primary" data-act="addmoney">Add money</button>
-        </div>
-        <ul class="cat-list" id="moneyList" style="margin-top:12px"></ul>
-      </div>
-
       <div class="card" style="grid-column:1/-1">
         <div class="card-head"><h3>Subscriptions</h3></div>
-        <p class="muted small" style="margin-bottom:10px">Each subscription renews on a set day of the month. Logged payments count as paid for that month. A renewal date with no payment logged shows as unpaid, then overdue.</p>
+        <p class="muted small" style="margin-bottom:10px">Each subscription has a person, the account or card charged, and a schedule. Log each payment from the Days left tab or the calendar. A renewal with no payment logged shows as unpaid, then overdue.</p>
         <div id="subsList"></div>
-        <div class="cat-add-row">
-          <input id="s_name" list="itemList" maxlength="60" placeholder="Item name, e.g. ChatGPT">
-          <input id="s_day" type="number" min="1" max="31" step="1" placeholder="Renews on day">
-          <input id="s_amt" type="number" step="any" min="0" placeholder="Usual amount">
-          <select id="s_place"></select>
-          <button class="btn primary" data-act="subadd">+ Add subscription</button>
+        <input type="hidden" id="s_editkey">
+        <div class="form-grid" style="margin-top:14px">
+          <label class="field">Item name<input id="s_name" list="itemList" maxlength="60" placeholder="e.g. ChatGPT"></label>
+          <label class="field">Person<input id="s_person" list="personList" maxlength="30" placeholder="e.g. Me or Eliz"></label>
+          <label class="field">Account / card<input id="s_account" maxlength="40" placeholder="e.g. BDO Visa"></label>
+          <label class="field">Usual amount<input id="s_amt" type="number" step="any" min="0"></label>
+          <label class="field">Frequency
+            <select id="s_freq">
+              <option value="weekly">Weekly</option>
+              <option value="monthly" selected>Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </label>
+          <label class="field">Schedule
+            <select id="s_mode">
+              <option value="on">On day(s)</option>
+              <option value="every">Every X</option>
+            </select>
+          </label>
+          <label class="field" id="s_onWrap">On<input id="s_on" placeholder="Mon, Thu"><span class="muted small" id="s_onHint">Weekdays, e.g. Mon, Thu</span></label>
+          <label class="field" id="s_everyWrap" hidden>Every<input id="s_every" type="number" min="1" step="1" value="1"><span class="muted small" id="s_everyHint">months</span></label>
+          <label class="field">Starts on<input id="s_start" type="date"></label>
+          <div class="muted small full" id="s_summary"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" data-act="subsubmit" id="s_submit">+ Add subscription</button>
+          <button class="btn ghost" data-act="subcancel" id="s_cancel" hidden>Cancel edit</button>
         </div>
       </div>
 
@@ -484,7 +498,7 @@
           <button class="btn" data-act="export">Export CSV</button>
           <button class="btn" data-act="import">Import CSV</button>
         </div>
-        <p class="muted small">Import columns: date, item, quantity, unit, total_cost, days_lasts, notes, one_off, subscription_payment. Rows with one_off or subscription_payment set to true don't need days_lasts.</p>
+        <p class="muted small">Import columns: date, item, quantity, unit, total_cost, ran_out, notes, one_off, subscription_payment, recurring, next_due. Old files with days_lasts still import.</p>
         <div class="btn-row"><button class="btn danger" data-act="clearall">Clear all data</button></div>
       </div>
     </div>
@@ -502,25 +516,42 @@
       <input type="hidden" id="f_id">
       <div class="form-grid">
         <label class="field">Date<input type="date" id="f_date"><span class="err" id="e_date"></span></label>
-        <label class="field">Unit<select id="f_unit"></select></label>
-        <label class="field full">Item name<input id="f_item" list="itemList" placeholder="e.g. Mango" maxlength="60" autocomplete="off"><span class="err" id="e_item"></span></label>
         <label class="field">Category<select id="f_cat"></select></label>
-        <label class="field">Quantity<input type="number" id="f_qty" step="any" min="0" placeholder="e.g. 10"><span class="err" id="e_qty"></span></label>
+        <label class="field full">Item name<input id="f_item" list="itemList" placeholder="e.g. Mango" maxlength="60" autocomplete="off"><span class="err" id="e_item"></span></label>
+        <label class="check full"><input type="checkbox" id="f_noqty"> No quantity or unit (for example rent or a subscription)</label>
+        <div id="qtyWrap" style="display:contents">
+          <label class="field">Quantity<input type="number" id="f_qty" step="any" min="0" placeholder="e.g. 10"><span class="err" id="e_qty"></span></label>
+          <label class="field">Unit<select id="f_unit"></select></label>
+        </div>
         <label class="field">Total cost<input type="number" id="f_cost" step="any" min="0" placeholder="0"><span class="err" id="e_cost"></span></label>
-        <label class="field" id="wrapDays">Days it lasts<input type="number" id="f_days" step="1" min="1" placeholder="e.g. 4"><span class="err" id="e_days"></span></label>
         <label class="field full">Notes (optional)<textarea id="f_notes" rows="2" maxlength="200"></textarea></label>
       </div>
+
       <div class="flag-row">
-        <label class="check"><input type="checkbox" id="f_oneoff"> One-off purchase (not part of a regular cycle)</label>
-        <label class="check"><input type="checkbox" id="f_issub"> This item is a subscription</label>
+        <label class="check"><input type="checkbox" id="f_oneoff"> One-off purchase</label>
+        <label class="check"><input type="checkbox" id="f_subpay"> Subscription payment</label>
+        <label class="check"><input type="checkbox" id="f_recur"> Recurring, not a subscription (rent, rentals)</label>
       </div>
-      <div id="subBox" class="form-grid" hidden style="margin-top:14px">
-        <label class="field">Renews on day (1–31)<input type="number" id="f_subday" min="1" max="31" step="1"><span class="err" id="e_subday"></span></label>
-        <label class="field">Usual amount<input type="number" id="f_subamt" step="any" min="0"><span class="err" id="e_subamt"></span></label>
-        <label class="field">Show ring in<select id="f_subplace"></select></label>
-        <label class="check full"><input type="checkbox" id="f_subpay"> This purchase is a subscription payment</label>
+
+      <div id="recurWrap" class="form-grid" style="margin-top:14px" hidden>
+        <label class="field full">Next due date<input type="date" id="f_nextdue"><span class="err" id="e_nextdue"></span></label>
       </div>
-      <div class="hint" id="preview">Enter quantity, cost and days to see per-unit and per-day figures.</div>
+
+      <div class="hint" id="restockBox" hidden>
+        <div id="restockQ" style="margin-bottom:10px"></div>
+        <div class="form-grid">
+          <label class="field full" id="ranOutWrap">When did you run out?<input type="date" id="f_ranout"><span class="err" id="e_ranout"></span></label>
+          <label class="check full"><input type="checkbox" id="f_notyet"> Not run out yet</label>
+          <label class="field full" id="estWrap" hidden>When do you expect it to run out?<input type="date" id="f_estdate"><span class="muted small">Based on your last purchase of this item.</span><span class="err" id="e_estdate"></span></label>
+        </div>
+      </div>
+
+      <div id="runoutWrap" class="form-grid" style="margin-top:14px" hidden>
+        <label class="field full">Ran out on<input type="date" id="f_runout"><span class="err" id="e_runout"></span></label>
+        <span class="muted small full">Leave empty if it has not run out yet. Days lasted are worked out from this date.</span>
+      </div>
+
+      <div class="hint" id="preview"></div>
       <div class="form-foot">
         <button type="button" class="btn danger" id="deleteBtn" hidden>Delete</button>
         <div class="right">
@@ -529,6 +560,20 @@
         </div>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Tile detail panel -->
+<div class="modal-back" id="tileModal">
+  <div class="modal wide card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="tileTitle">Details</h2>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span id="tileToggle"></span>
+        <button class="icon-btn" data-act="tileclose" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div id="tileBody"></div>
   </div>
 </div>
 
@@ -556,49 +601,54 @@
 </div>
 
 <datalist id="itemList"></datalist>
+<datalist id="personList"><option value="Me"></option><option value="Eliz"></option></datalist>
 <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 <div class="toast" id="toast"></div>
 
 <script>
 /* ================= CONSTANTS ================= */
 const KEY = 'pantryLedger.v2';
-const DAY = 864e5;
 const UNITS = ['pcs','kg','g','bag','box','pack','cup','other','l','unit','roll','bottle'];
 const PALETTE = ['#D4AF61','#66734A','#8A9A74','#E6D6B8','#B08945','#B7C3A1','#D9D6C8','#A7843F','#7C8F5E','#C9B68A','#5E6B47'];
 const UNCAT_COLOR = '#8A9A74';
 const SUBS_ID = '__subs__';
 const SUBS_META = { id:SUBS_ID, name:'Subscriptions', color:'#B08945' };
-const PLACES = [['own','Its own category'],['subs','Subscriptions group'],['both','Both']];
+const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const FREQ_LABEL = { weekly:'week', monthly:'month', yearly:'year' };
+const TOP_N = 10;
+const SOON_DAYS = 3;
+const WIN_BACK = 366, WIN_FWD = 400;
 
-// Tiles: every one can sit in a column of the top row or on the All tiles page
+// Tiles. click:true means the tile opens a detail panel.
 const TILES = [
-  {id:'spent', name:'Spent this month'},
+  {id:'spent', name:'Spent this month', click:true},
   {id:'avgday', name:'Avg cost per day'},
   {id:'top', name:'Top item'},
-  {id:'soon', name:'Running out soon'},
-  {id:'moneyleft', name:'Money left'},
+  {id:'soon', name:'Running out soon', click:true},
   {id:'biggest', name:'Biggest single purchase this month'},
   {id:'commit', name:'Monthly commitments'},
   {id:'ytd', name:'Year to date'},
-  {id:'oneoffshare', name:'One-off share this month'},
-  {id:'oneoffs', name:'One-offs this month'},
+  {id:'oneoffs', name:'One-offs', click:true},
   {id:'projected', name:'Projected month-end spend'},
   {id:'nextrenew', name:'Next renewal'},
-  {id:'allowance', name:'Daily allowance'},
   {id:'vslast', name:'Vs last month'},
-  {id:'upcoming', name:'Upcoming in 7 days'},
-  {id:'shopping', name:'Shopping list'},
-  {id:'pricechange', name:'Price change alert'},
-  {id:'cheapest', name:'Cheapest price'},
-  {id:'weekday', name:'Spending by weekday'},
+  {id:'upcoming', name:'Upcoming in 7 days', click:true},
+  {id:'shopping', name:'Shopping list', click:true},
+  {id:'pricechange', name:'Price change alert', click:true},
+  {id:'cheapest', name:'Cheapest price', click:true},
+  {id:'busiest', name:'Busiest day', click:true},
   {id:'gap', name:'Average gap between purchases'}
 ];
-// Sections: shown below the tile row, in full width or half and half rows
 const SECTIONS = [
-  {id:'time', name:'Time left / running out soon'},
+  {id:'time', name:'Days left'},
   {id:'spending', name:'Spending by item / category'},
   {id:'monthly', name:'Spending by month / calendar'}
 ];
+const TILE_VIEWS = {
+  oneoffs:[['list','List'],['calendar','Calendar']],
+  upcoming:[['list','List'],['week','Week (next 7 days)']],
+  busiest:[['list','List'],['month','Month']]
+};
 const TILE_IDS = TILES.map(t => t.id);
 const SECTION_IDS = SECTIONS.map(s => s.id);
 const tileName = id => (TILES.find(t => t.id === id) || {}).name || id;
@@ -610,7 +660,6 @@ const SETTINGS_PANELS = [
   {id:'cats', sel:'#catGallery'},
   {id:'tiles', sel:'#slotGrid'},
   {id:'sections', sel:'#rowList'},
-  {id:'money', sel:'#moneySummary'},
   {id:'subs', sel:'#subsList'},
   {id:'sync', sel:'#syncUrl'},
   {id:'data', sel:'[data-act="export"]'}
@@ -621,7 +670,7 @@ const PANEL_IDS = SETTINGS_PANELS.map(p => p.id);
 const TAB_IDS = ['dashboard','tiles','purchases','grouped','settings'];
 
 const DEFAULT_LAYOUT = () => ({
-  tiles:['spent','moneyleft',null,null],
+  tiles:['spent','soon','upcoming','shopping'],
   order:TILE_IDS.slice(),
   rows:[{type:'full', ids:['time']}, {type:'half', ids:['spending','monthly']}],
   panels:PANEL_IDS.slice(),
@@ -655,10 +704,8 @@ function normLayout(raw){
       }
       return { type:r.type, ids };
     });
-  // Saved panel order first, then any panel missing from it at the end
   const panels = [...new Set([...(Array.isArray(raw.panels) ? raw.panels : []), ...PANEL_IDS])]
     .filter(id => PANEL_IDS.includes(id));
-  // Saved tab order first, then any tab missing from it at the end
   const tabs = [...new Set([...(Array.isArray(raw.tabs) ? raw.tabs : []), ...TAB_IDS])]
     .filter(id => TAB_IDS.includes(id));
   return { tiles, order, rows, panels, tabs };
@@ -679,12 +726,14 @@ const SEED = [
 
 /* ================= STATE ================= */
 let db;
-const ui = { tab:'dashboard', search:'', cat:'', type:'', from:'', to:'', sortKey:'date', sortDir:-1,
-  barMode:'bars', barScale:'months', leftMode:'rings', calMonth:null, calDay:null,
-  spendingMode:'item', donutCat:null,
-  grpCat:null, grpItem:null, subView:'list', subAnchor:null, subDay:null,
+const ui = {
+  search:'', cat:'', type:'', from:'', to:'', sortKey:'date', sortDir:-1,
+  leftMode:'rings', showAllSpend:false, spendingMode:'item', donutCat:null,
+  barMode:'bars', barScale:'months', barPick:null, calMonth:null, calDay:null,
+  tile:null, tileView:'list', tileAnchor:null, tileDay:null,
   purView:'list', pcScope:'month', pcAnchor:null, pcDay:null,
-  moneyMode:'all' };
+  grpCat:null, grpItem:null, subView:'list', subAnchor:null, subDay:null
+};
 
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
@@ -694,25 +743,38 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const todayStr = () => ymd(new Date());
 const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const addMonths = (s, n) => {
+  const d = parseD(s), day = d.getDate();
+  const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const dim = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(day, dim));
+  return ymd(r);
+};
+const addYears = (s, n) => addMonths(s, 12 * n);
+const stepDate = (freq, start, k) => freq === 'weekly' ? addDays(start, 7 * k) : freq === 'monthly' ? addMonths(start, k) : addYears(start, k);
 const mondayOf = s => { const d = parseD(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 const fmtDate = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const fmtShort = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const monthLabel = (y, m) => new Date(y, m, 1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
-const daysTo = s => Math.round((parseD(s) - parseD(todayStr())) / DAY);
-const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / DAY);
+const daysTo = s => Math.round((parseD(s) - parseD(todayStr())) / 864e5);
+const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
 const money = n => { const v = Number(n || 0); return (v < 0 ? '-' : '') + db.settings.currency + Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2}); };
-const unitCost = e => e.qty > 0 ? e.cost / e.qty : 0;
-const dayCost = e => e.days > 0 ? e.cost / e.days : 0;
-const remaining = e => Math.round((parseD(addDays(e.date, e.days)) - parseD(todayStr())) / DAY);
 const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const norm = s => String(s ?? '').trim().toLowerCase();
-const byText = (a, b) => a.localeCompare(b, undefined, {sensitivity:'base'});
+const byText = (a, b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'});
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const maxStr = (a, b) => a > b ? a : b;
 const thisMonthStart = () => todayStr().slice(0, 8) + '01';
+const byDateAsc = (a, b) => a.date.localeCompare(b.date);
+const byDateDesc = (a, b) => b.date.localeCompare(a.date);
 
-// A regular purchase has a lifespan and is not a one-off or subscription payment
-const isReg = e => !e.oneOff && !e.subPay && e.days > 0;
+// Regular purchases are the ones that track how long they last
+const isReg = e => !e.oneOff && !e.subPay && !e.recurring;
+const unitCost = e => (e.qty > 0) ? e.cost / e.qty : null;
+const qtyLabel = e => e.qty > 0 ? `${e.qty}${e.unit ? ' ' + esc(e.unit) : ''}` : '—';
+const lastedDays = e => (e.runOut && e.runKind && e.runOut > e.date) ? daysBetween(e.date, e.runOut) : null;
+const latestOf = list => { let best = null; list.forEach(e => { if(!best || e.date >= best.date) best = e; }); return best; };
 
 function autoColor(key){
   let h = 0;
@@ -721,119 +783,210 @@ function autoColor(key){
 }
 const catColor = name => db.settings.categories[norm(name)] || autoColor(norm(name));
 
-function latestOf(list){
-  let best = null;
-  list.forEach(e => { if(!best || e.date >= best.date) best = e; });
-  return best;
-}
-
 /* Items: every purchase sharing the same name (ignoring capitals) */
 function getItems(){
   const map = new Map();
   db.entries.forEach(e => {
     const k = norm(e.item);
-    if(!map.has(k)) map.set(k, { key:k, name:e.item, entries:[] });
+    if(!map.has(k)) map.set(k, { key:k, entries:[] });
     map.get(k).entries.push(e);
   });
   return [...map.values()].map(it => {
-    it.latest = latestOf(it.entries);
+    const es = it.entries;
+    it.latest = latestOf(es);
     it.name = it.latest.item;
-    it.total = sum(it.entries, e => e.cost);
-    it.count = it.entries.length;
-    it.regEntries = it.entries.filter(isReg);
+    it.total = sum(es, e => e.cost);
+    it.count = es.length;
+    it.regEntries = es.filter(isReg);
     it.lastReg = latestOf(it.regEntries);
+    it.recur = it.latest.recurring ? it.latest : null;
     it.sub = subOf(it.key);
+    const done = it.regEntries.filter(e => e.runOut && e.runKind === 'actual' && e.runOut > e.date);
+    it.avgDays = done.length ? sum(done, e => daysBetween(e.date, e.runOut)) / done.length : null;
     return it;
   });
 }
-const findLatest = name => { const k = norm(name); if(!k) return null; const it = getItems().find(x => x.key === k); return it ? it.lastReg : null; };
-const entriesByDate = () => { const m = {}; db.entries.forEach(e => { (m[e.date] = m[e.date] || []).push(e); }); return m; };
+const itemOf = key => getItems().find(x => x.key === key) || null;
+const lastRegFor = key => latestOf(db.entries.filter(e => isReg(e) && norm(e.item) === key));
+
+// Stock state for a regular item. est = estimated run-out date, out = out of stock.
+function regStatus(it){
+  const L = it.lastReg; if(!L) return null;
+  if(L.runOut && L.runKind === 'actual') return { state:'out', date:L.runOut };
+  if(L.runOut) return { state:'est', date:L.runOut };
+  if(it.avgDays === null) return { state:'unknown' };
+  return { state:'est', date:addDays(L.date, Math.round(it.avgDays)) };
+}
+
+function leftBadge(r){
+  const cls = r < 0 ? 'red' : r <= SOON_DAYS ? 'amber' : 'green';
+  const text = r < 0 ? `Overdue ${-r}d` : r === 0 ? 'Today' : `${r}d left`;
+  return `<span class="badge ${cls}">${text}</span>`;
+}
+function statusBadge(it){
+  const st = regStatus(it);
+  if(!st) return '<span class="muted small">No purchases</span>';
+  if(st.state === 'out') return '<span class="badge red">Out of stock</span>';
+  if(st.state === 'unknown') return '<span class="muted small">No estimate yet</span>';
+  return leftBadge(daysTo(st.date));
+}
 
 /* Subscriptions */
 const subsMap = () => db.settings.subs;
 const subList = () => Object.keys(subsMap()).sort((a, b) => byText(nameOfKey(a), nameOfKey(b)));
 const subOf = key => subsMap()[key] || null;
 function nameOfKey(key){
-  const it = knownItems().find(x => x.key === key);
-  return it ? it.name : (subsMap()[key] ? subsMap()[key].name : key);
+  const it = itemOf(key);
+  if(it) return it.name;
+  return subsMap()[key] ? subsMap()[key].name : key;
 }
-function renewalDate(y, m, day){
-  const dim = new Date(y, m + 1, 0).getDate();
-  return `${y}-${pad(m + 1)}-${pad(Math.min(day, dim))}`;
+const periodDays = c => (c.freq === 'weekly' ? 7 : c.freq === 'monthly' ? 30 : 365) * (c.mode === 'every' ? (Number(c.every) || 1) : 1);
+const timesPer = c => c.mode === 'on' ? c.on.length : 1;
+function perMonthFactor(c){
+  const n = c.mode === 'every' ? Math.max(1, Number(c.every) || 1) : 1;
+  const per = c.freq === 'weekly' ? 52 / 12 : c.freq === 'monthly' ? 1 : 1 / 12;
+  return timesPer(c) * per / n;
 }
-function paidIn(key, ym){
-  return db.entries.some(e => e.subPay && norm(e.item) === key && e.date.startsWith(ym));
+function schedText(c){
+  if(c.mode === 'every') return `every ${c.every} ${FREQ_LABEL[c.freq]}${c.every > 1 ? 's' : ''}`;
+  const names = c.on.map(v => c.freq === 'weekly' ? WEEKDAYS[v] : c.freq === 'monthly' ? `day ${v}` : v);
+  return `${c.on.length} time${c.on.length > 1 ? 's' : ''} per ${FREQ_LABEL[c.freq]} · on ${names.join(', ')}`;
 }
-// The next renewal still to deal with: this month's if unpaid, otherwise next month's
-function nextDue(key){
-  const cfg = subOf(key); if(!cfg) return null;
-  const now = new Date();
-  let y = now.getFullYear(), m = now.getMonth();
-  if(paidIn(key, `${y}-${pad(m + 1)}`)){ const d = new Date(y, m + 1, 1); y = d.getFullYear(); m = d.getMonth(); }
-  const date = renewalDate(y, m, cfg.day);
-  const r = daysTo(date);
-  return { key, name:nameOfKey(key), date, r, overdue:r < 0, amount:Number(cfg.amount) || 0, place:cfg.place || 'own', day:cfg.day };
+function matchesOn(c, ds){
+  if(c.freq === 'weekly') return c.on.includes((parseD(ds).getDay() + 6) % 7);
+  if(c.freq === 'monthly'){
+    const dt = parseD(ds), dim = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+    return c.on.some(v => v === dt.getDate() || (v > dim && dt.getDate() === dim));
+  }
+  return c.on.includes(ds.slice(5));
 }
-// Renewals for one month, keyed by date. Each has paid / overdue status.
-function subsDueByDay(y, m){
+// Occurrence dates for a subscription between from and to (yyyy-mm-dd strings)
+function occurrences(c, from, to){
+  const out = [], start = c.start || '2000-01-01';
+  if(from > to) return out;
+  if(c.mode === 'every'){
+    const n = Math.max(1, Number(c.every) || 1);
+    for(let k = 0; k < 5000; k++){
+      const d = stepDate(c.freq, start, n * k);
+      if(d > to) break;
+      if(d >= from) out.push(d);
+    }
+    return out;
+  }
+  if(!c.on || !c.on.length) return out;
+  for(let d = maxStr(from, start); d <= to; d = addDays(d, 1)) if(matchesOn(c, d)) out.push(d);
+  return out;
+}
+// Each occurrence with paid status. A payment covers the earliest unpaid occurrence due on or up to 3 days after it.
+function subSchedule(key){
+  const c = subOf(key); if(!c) return [];
+  const t = todayStr();
+  const from = maxStr(c.start || '2000-01-01', addDays(t, -WIN_BACK));
+  const occ = occurrences(c, from, addDays(t, WIN_FWD)).map(date => ({date, paid:false, paidDate:'', payId:''}));
+  db.entries.filter(e => e.subPay && norm(e.item) === key).sort(byDateAsc).forEach(p => {
+    const o = occ.find(x => !x.paid && x.date <= addDays(p.date, 3));
+    if(o){ o.paid = true; o.paidDate = p.date; o.payId = p.id; }
+  });
+  return occ;
+}
+const subDue = key => subSchedule(key).find(o => !o.paid) || null;
+
+// Subscription renewals for one month, keyed by date
+function subsByDay(y, m){
   const ym = `${y}-${pad(m + 1)}`, t = todayStr(), map = {};
-  subList().forEach(key => {
-    const cfg = subOf(key);
-    const date = renewalDate(y, m, cfg.day);
-    const pe = db.entries.find(e => e.subPay && norm(e.item) === key && e.date.startsWith(ym));
-    const name = nameOfKey(key);
-    const r = { key, name, date, amount:Number(cfg.amount) || 0, paid:!!pe, paidDate:pe ? pe.date : null,
-      entryId:pe ? pe.id : null, overdue:!pe && date < t, color:catColor(name) };
-    (map[date] = map[date] || []).push(r);
+  subList().forEach(k => {
+    const c = subOf(k), name = nameOfKey(k);
+    subSchedule(k).filter(o => o.date.startsWith(ym)).forEach(o => {
+      (map[o.date] = map[o.date] || []).push({ key:k, name, amount:Number(c.amount) || 0, paid:o.paid, payId:o.payId, date:o.date, overdue:!o.paid && o.date < t });
+    });
   });
   return map;
 }
-// Caches the month maps for a render pass
-function makeDueOn(){
-  const cache = {};
-  return key => {
-    const ym = key.slice(0, 7);
-    if(!cache[ym]) cache[ym] = subsDueByDay(+ym.slice(0, 4), +ym.slice(5, 7) - 1);
-    return cache[ym][key] || [];
-  };
+
+/* Days left rows */
+function ringRow(name, date, period, meta){ return { name, date, r:daysTo(date), period, ...meta }; }
+function ringItems(){
+  const out = [];
+  getItems().forEach(it => {
+    if(it.sub) return;
+    if(it.recur){
+      if(it.recur.nextDue) out.push(ringRow(it.name, it.recur.nextDue, 30, { kind:'recur', key:it.key, group:catOfKey(it.key), amount:it.recur.cost }));
+      return;
+    }
+    const st = regStatus(it);
+    if(st && st.state === 'est') out.push(ringRow(it.name, st.date, Math.max(1, Math.round(it.avgDays || 30)), { kind:'item', key:it.key, group:catOfKey(it.key), lastDate:it.lastReg.date, qty:it.lastReg.qty, unit:it.lastReg.unit, cost:it.lastReg.cost }));
+  });
+  subList().forEach(k => {
+    const d = subDue(k); if(!d) return;
+    out.push(ringRow(nameOfKey(k), d.date, periodDays(subOf(k)), { kind:'sub', key:k, group:SUBS_ID, amount:Number(subOf(k).amount) || 0 }));
+  });
+  return out;
+}
+function outOfStockItems(){
+  return getItems().filter(it => !it.sub && !it.recur && (regStatus(it) || {}).state === 'out');
+}
+// Shared with the Running out soon and Shopping list tiles
+function soonItems(){
+  return getItems().filter(it => !it.sub && !it.recur)
+    .map(it => ({ it, st:regStatus(it) }))
+    .filter(x => x.st && x.st.state === 'est' && daysTo(x.st.date) <= SOON_DAYS)
+    .sort((a, b) => a.st.date.localeCompare(b.st.date));
+}
+// Upcoming events (run-outs, recurring payments, subscription renewals) up to a number of days ahead
+function upcomingEvents(days){
+  const t = todayStr(), lim = addDays(t, days), ev = [];
+  getItems().forEach(it => {
+    if(it.sub) return;
+    if(it.recur){ if(it.recur.nextDue) ev.push({date:it.recur.nextDue, name:it.name, type:'Recurring', amount:it.recur.cost}); return; }
+    const st = regStatus(it);
+    if(st && st.state === 'est') ev.push({date:st.date, name:it.name, type:'Run out', amount:it.lastReg.cost});
+  });
+  subList().forEach(k => subSchedule(k).filter(o => !o.paid).forEach(o =>
+    ev.push({date:o.date, name:nameOfKey(k), type:'Subscription', amount:Number(subOf(k).amount) || 0})));
+  return ev.filter(x => x.date <= lim).sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
+}
+function priceChanges(){
+  return getItems().filter(it => !it.sub && !it.recur).map(it => {
+    const h = it.regEntries.filter(e => unitCost(e) !== null).sort(byDateAsc);
+    if(h.length < 2) return null;
+    const a = unitCost(h[h.length - 2]), b = unitCost(h[h.length - 1]);
+    return { name:it.name, old:a, now:b, diff:b - a, pct:a ? (b - a) / a * 100 : 0 };
+  }).filter(x => x && Math.abs(x.diff) > 0.005).sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
+}
+function cheapestRows(){
+  return getItems().filter(it => !it.sub && !it.recur).map(it => {
+    const h = it.regEntries.filter(e => unitCost(e) !== null).sort(byDateAsc);
+    if(!h.length) return null;
+    const latest = unitCost(h[h.length - 1]);
+    const low = Math.min(...h.map(unitCost));
+    return { name:it.name, latest, low, isLow: latest <= low * 1.0001 };
+  }).filter(Boolean).sort((a, b) => byText(a.name, b.name));
 }
 
-/* Money */
-function moneyLeft(mode){
-  const log = db.settings.money || [];
-  const spentAll = sum(db.entries, e => e.cost);
-  if(mode === 'current'){
-    if(!log.length) return { value:0, note:'Add money in Settings to start' };
-    const last = log.reduce((a, b) => b.date >= a.date ? b : a);
-    const spent = sum(db.entries.filter(e => e.date >= last.date), e => e.cost);
-    return { value:last.amount - spent, note:`Since ${fmtDate(last.date)} · top-up ${money(last.amount)}` };
-  }
-  const added = sum(log, x => x.amount);
-  return { value:added - spentAll, note:`${money(added)} added · ${money(spentAll)} spent` };
+/* Categories */
+function catalog(){
+  const c = db.settings.catalog || (db.settings.catalog = {});
+  if(!Array.isArray(c.cats)) c.cats = [];
+  if(!c.itemCat || typeof c.itemCat !== 'object') c.itemCat = {};
+  if(!Array.isArray(c.items)) c.items = [];
+  return c;
 }
-
-/* Category grouping */
-function catOfKey(key){ const id = catalog().itemCat[key]; return catById(id) ? id : ''; }
+const catById = id => catalog().cats.find(c => c.id === id) || null;
+const catNameOf = key => { const c = catById(catalog().itemCat[key]); return c ? c.name : 'Uncategorised'; };
+const catOfKey = key => { const id = catalog().itemCat[key]; return catById(id) ? id : ''; };
 function groupMeta(id){
   if(id === SUBS_ID) return SUBS_META;
   const c = id ? catById(id) : null;
   return c ? { id:c.id, name:c.name, color:c.color } : { id:'', name:'Uncategorised', color:UNCAT_COLOR };
 }
-function groupBy(items){
-  const map = new Map();
-  items.forEach(it => {
-    const id = catOfKey(it.key);
-    if(!map.has(id)) map.set(id, []);
-    map.get(id).push(it);
-  });
-  return [...map.entries()]
-    .map(([id, list]) => ({ meta:groupMeta(id), items:list }))
-    .sort((a, b) => !a.meta.id ? 1 : !b.meta.id ? -1 : byText(a.meta.name, b.meta.name));
+function setItemCat(key, catId){
+  const c = catalog();
+  if(catId && catById(catId)) c.itemCat[key] = catId;
+  else delete c.itemCat[key];
 }
-// Ring objects can sit in more than one group (placement "both")
 function groupRings(list){
   const map = new Map();
-  list.forEach(x => x.groups.forEach(g => { if(!map.has(g)) map.set(g, []); map.get(g).push(x); }));
+  list.forEach(x => { if(!map.has(x.group)) map.set(x.group, []); map.get(x.group).push(x); });
   const rank = id => id === '' ? 2 : id === SUBS_ID ? 1 : 0;
   return [...map.entries()]
     .map(([id, arr]) => ({ meta:groupMeta(id), items:arr.sort((a, b) => a.r - b.r) }))
@@ -843,11 +996,49 @@ function grpHead(meta, text){
   return `<div class="grp-head"><span class="dot" style="background:${meta.color}"></span><h4>${esc(meta.name)}</h4><span class="muted">${text}</span></div>`;
 }
 
+/* Items known anywhere (purchases, catalog, subscriptions) */
+function knownItems(){
+  const map = new Map();
+  getItems().forEach(it => map.set(it.key, { key:it.key, name:it.name, count:it.count, total:it.total, sub:it.sub }));
+  catalog().items.forEach(n => {
+    const k = norm(n);
+    if(k && !map.has(k)) map.set(k, { key:k, name:String(n).trim(), count:0, total:0, sub:subOf(k) });
+  });
+  Object.keys(subsMap()).forEach(k => {
+    if(!map.has(k)) map.set(k, { key:k, name:subsMap()[k].name || k, count:0, total:0, sub:subOf(k) });
+  });
+  return [...map.values()].sort((a, b) => byText(a.name, b.name));
+}
+
 /* ================= LOCAL STORAGE ================= */
 function normalizeColors(){
   const out = {};
   Object.entries(db.settings.categories || {}).forEach(([k, v]) => { out[norm(k)] = v; });
   db.settings.categories = out;
+}
+
+// Repairs an entry from storage. Old "days lasted" values become a ran out date.
+function normEntry(e){
+  e.id = String(e.id || uid());
+  e.item = String(e.item || '');
+  e.cost = Number(e.cost) || 0;
+  e.qty = (e.qty === '' || e.qty === null || e.qty === undefined || isNaN(Number(e.qty))) ? null : Number(e.qty);
+  e.unit = e.unit || '';
+  e.notes = e.notes || '';
+  e.source = e.source || 'sheet';
+  e.oneOff = !!e.oneOff; e.subPay = !!e.subPay; e.recurring = !!e.recurring;
+  e.runOut = e.runOut || '';
+  e.nextDue = e.nextDue || '';
+  if(!e.runOut && Number(e.days) > 0 && e.date){ e.runOut = addDays(e.date, Number(e.days)); e.runKind = 'actual'; }
+  e.runKind = !e.runOut ? '' : (e.runKind === 'estimated' ? 'estimated' : 'actual');
+  delete e.days;
+  return e;
+}
+
+// Old subscriptions had only a day of the month. Convert them.
+function legacySub(k, c){
+  return { name:c.name || k, person:'', account:'', amount:Number(c.amount) || 0, freq:'monthly', mode:'on',
+    on:[Number(c.day) || 1], every:1, start:'2000-01-01' };
 }
 
 function ensureSettings(){
@@ -856,13 +1047,10 @@ function ensureSettings(){
   s.categories = s.categories || {};
   catalog();
   if(!s.subs || typeof s.subs !== 'object' || Array.isArray(s.subs)) s.subs = {};
-  if(!Array.isArray(s.money)) s.money = [];
+  Object.keys(s.subs).forEach(k => { const c = s.subs[k]; if(!c || !c.freq) s.subs[k] = legacySub(k, c || {}); });
+  delete s.money;
   s.dash = normLayout(s.dash);
-  db.entries.forEach(e => {
-    e.oneOff = !!e.oneOff;
-    e.subPay = !!e.subPay;
-    e.days = Number(e.days) || 0;
-  });
+  db.entries = db.entries.map(normEntry);
 }
 
 function save(){
@@ -872,41 +1060,35 @@ function save(){
   queuePush();
 }
 
+function newEntry(v){
+  return { id:uid(), date:v.date, item:v.item, qty:v.noQty ? null : v.qty, unit:v.noQty ? '' : v.unit,
+    cost:v.cost, runOut:'', runKind:'', notes:v.notes || '', source:v.source || 'manual',
+    oneOff:!!v.oneOff, subPay:!!v.subPay, recurring:!!v.recurring, nextDue:v.recurring ? v.nextDue : '' };
+}
+
 function load(){
   let parsed = null;
   try { parsed = JSON.parse(localStorage.getItem(KEY)); } catch(err) { parsed = null; }
   if(parsed && Array.isArray(parsed.entries) && parsed.settings){
     db = parsed; normalizeColors(); ensureSettings(); return;
   }
-  db = { entries:[], settings:{ currency:'$', categories:{}, catalog:{ cats:[], itemCat:{}, items:[] }, subs:{}, money:[], dash:DEFAULT_LAYOUT() } };
+  db = { entries:[], settings:{ currency:'$', categories:{}, catalog:{ cats:[], itemCat:{}, items:[] }, subs:{}, dash:DEFAULT_LAYOUT() } };
   if(cloudReady()){ localStorage.setItem(KEY, JSON.stringify(db)); return; }
   const today = todayStr();
-  SEED.forEach(([item,cost,qty,unit,days]) =>
-    db.entries.push({ id:uid(), date:today, category:item, item, qty, unit, cost, days, notes:'', source:'notebook', oneOff:false, subPay:false }));
+  SEED.forEach(([item, cost, qty, unit, days]) => {
+    const e = newEntry({ date:today, item, cost, qty, unit, source:'notebook' });
+    e.runOut = addDays(today, days); e.runKind = 'estimated';
+    db.entries.push(e);
+  });
   save();
 }
 
 /* ================= UI HELPERS ================= */
-function remBadge(e){
-  const r = remaining(e);
-  const cls = r < 0 ? 'red' : r <= 2 ? 'amber' : 'green';
-  const text = r < 0 ? `Overdue ${-r}d` : r === 0 ? 'Runs out today' : `${r}d left`;
-  return `<span class="badge ${cls}">${text}</span>`;
-}
-function dueBadge(r){
-  const cls = r <= 0 ? 'red' : r <= 2 ? 'amber' : 'green';
-  const text = r < 0 ? `Overdue ${-r}d` : r === 0 ? 'Due today' : `Due in ${r}d`;
-  return `<span class="badge ${cls}">${text}</span>`;
-}
-function itemBadge(it){
-  if(it.sub){ const d = nextDue(it.key); return d ? dueBadge(d.r) : ''; }
-  return it.lastReg ? remBadge(it.lastReg) : '<span class="muted small">No regular purchases</span>';
-}
-
 function emptyState(title, text){
   return `<div class="empty"><div class="big-icon">🛒</div><h3>${title}</h3><p>${text}</p>
     <button class="btn primary" data-act="add">Add your first purchase</button></div>`;
 }
+function itemPrice(e){ return e.qty > 0 ? `${money(unitCost(e))} / ${esc(e.unit || 'unit')}` : ''; }
 
 let toastTimer;
 function toast(msg){
@@ -934,83 +1116,21 @@ function renderAll(){
   renderPurchases();
   renderGroups();
   renderSettings();
+  if($('tileModal').classList.contains('open')) renderTileModal();
 }
 
-/* Rings: regular items use their last regular purchase, subscriptions use their renewal date */
-function ringItems(){
-  const out = [];
-  getItems().forEach(it => {
-    if(it.sub || !it.lastReg) return;
-    out.push({ key:it.key, name:it.name, r:remaining(it.lastReg), days:it.lastReg.days, sub:false,
-      e:it.lastReg, groups:[catOfKey(it.key)] });
-  });
-  subList().forEach(key => {
-    const d = nextDue(key); if(!d) return;
-    const groups = d.place === 'both' ? [catOfKey(key), SUBS_ID]
-      : d.place === 'subs' ? [SUBS_ID] : [catOfKey(key)];
-    out.push({ key, name:d.name, r:d.r, days:30, sub:true, date:d.date, amount:d.amount, groups });
-  });
-  return out;
-}
-
-function ringHtml(x){
-  const R = 48, C = 2 * Math.PI * R, r = x.r;
-  const frac = r <= 0 ? 1 : (x.days > 0 ? Math.min(1, r / x.days) : 0);
-  let color = '#B7C3A1', flash = '';
-  if(r < 0){ color = '#d64541'; flash = ' flash'; }
-  else if(r === 0){ color = '#7a1212'; }
-  else if(r <= 2){ color = '#d64541'; }
-  const num = Math.abs(r);
-  let label;
-  if(x.sub) label = r < 0 ? 'days overdue' : r === 0 ? 'due today' : r === 1 ? 'day to renew' : 'days to renew';
-  else label = r < 0 ? 'days over' : r === 1 ? 'day left' : 'days left';
-  const sub = x.sub ? `<div class="small muted">Renews ${fmtShort(x.date)}</div>` : '';
-  const btn = x.sub && r <= 0 ? `<button class="btn small-btn" style="margin-top:6px" data-act="subpay" data-key="${esc(x.key)}">Log expense</button>` : '';
-  return `<div class="ring-item">
-    <div class="ring-wrap">
-      <svg viewBox="0 0 120 120" class="ring${flash}" role="img" aria-label="${esc(x.name)}: ${r < 0 ? 'overdue' : r + ' days'}">
-        <circle cx="60" cy="60" r="${R}" class="ring-track"/>
-        <circle cx="60" cy="60" r="${R}" class="ring-fg" style="stroke:${color};stroke-dasharray:${C};stroke-dashoffset:${C * (1 - frac)}" transform="rotate(-90 60 60)"/>
-      </svg>
-      <div class="ring-center"><strong>${num}</strong><span>${label}</span></div>
-    </div>
-    <div class="ring-name">${esc(x.name)}</div>
-    ${sub}${btn}
-  </div>`;
-}
-
-function rowFor(x){
-  if(x.sub){
-    return `<li><div><strong>${esc(x.name)}</strong><small>Renews ${fmtDate(x.date)} · ${money(x.amount)}</small></div>
-      <div class="gright">${dueBadge(x.r)}<button class="btn small-btn" data-act="subpay" data-key="${esc(x.key)}">Log expense</button></div></li>`;
-  }
-  return `<li><div><strong>${esc(x.name)}</strong><small>${x.e.qty} ${esc(x.e.unit)} · bought ${fmtDate(x.e.date)}</small></div>
-    <div class="gright">${remBadge(x.e)}<button class="btn small-btn" data-act="restock" data-item="${esc(x.name)}">Restock</button></div></li>`;
-}
-
-const priceDelta = it => {
-  const s = it.regEntries.slice().sort((a, b) => b.date.localeCompare(a.date));
-  const lat = unitCost(s[0]), prev = unitCost(s[1]);
-  return prev > 0 ? (lat - prev) / prev * 100 : 0;
-};
-const gapOf = it => {
-  const ds = [...new Set(it.regEntries.map(e => e.date))].sort();
-  if(ds.length < 2) return null;
-  const g = []; for(let i = 1; i < ds.length; i++) g.push(daysBetween(ds[i - 1], ds[i]));
-  return { name:it.name, avg: sum(g, x => x) / g.length };
-};
-
-/* Tile content. Every tile is a headline number. */
+/* Tile values */
 function tileData(id){
   const t = todayStr(), ym = t.slice(0, 7), now = new Date(), y = now.getFullYear(), m = now.getMonth();
   const E = db.entries, thisM = E.filter(e => e.date.startsWith(ym)), spent = sum(thisM, e => e.cost);
-  const S = (label, value, small, cls = '', extra = '') => ({ label, value, small, cls, extra });
+  const S = (label, value, small, cls = '', click = false) => ({ label, value, small, cls, click });
+  const TL = TILES.find(x => x.id === id) || {};
   switch(id){
-    case 'spent': return S('Spent this month', money(spent), plural(thisM.length, 'purchase'));
+    case 'spent': return S('Spent this month', money(spent), plural(thisM.length, 'purchase'), '', TL.click);
     case 'avgday': {
-      const reg = E.filter(isReg);
-      const avg = reg.length ? sum(reg, dayCost) / reg.length : 0;
-      return S('Avg cost per day', money(avg), 'Regular purchases only');
+      const done = E.filter(e => isReg(e) && lastedDays(e) > 0);
+      const avg = done.length ? sum(done, e => e.cost / lastedDays(e)) / done.length : 0;
+      return S('Avg cost per day', money(avg), 'Regular purchases with a run-out date');
     }
     case 'top': {
       const top = getItems().map(it => ({ it, v: sum(it.entries.filter(e => !e.oneOff), e => e.cost) }))
@@ -1018,53 +1138,34 @@ function tileData(id){
       return S('Top item', top ? esc(top.it.name) : '—', top ? money(top.v) + ' total (excl. one-offs)' : 'No data yet');
     }
     case 'soon': {
-      const n = ringItems().filter(x => !x.sub && x.r <= 2).length;
-      return S('Running out soon', n, n ? 'Within 2 days' : 'All stocked');
-    }
-    case 'moneyleft': {
-      const ml = moneyLeft(ui.moneyMode);
-      const toggle = `<div class="seg-toggle sm">
-        <button class="${ui.moneyMode === 'all' ? 'on' : ''}" data-act="moneymode" data-mode="all">All time</button>
-        <button class="${ui.moneyMode === 'current' ? 'on' : ''}" data-act="moneymode" data-mode="current">Current</button></div>`;
-      return S('Money left', money(ml.value), ml.note, ml.value < 0 ? 'neg' : '', toggle);
+      const n = soonItems().length;
+      return S('Running out soon', n, n ? `Within ${SOON_DAYS} days` : 'All stocked', '', TL.click);
     }
     case 'biggest': {
       const b = thisM.filter(e => !e.oneOff).sort((a, c) => c.cost - a.cost)[0];
       return S('Biggest purchase', b ? money(b.cost) : '—', b ? `${esc(b.item)} · ${fmtDate(b.date)}` : 'No purchases this month');
     }
     case 'commit': {
-      const subs = subList().map(k => subOf(k));
-      const tot = sum(subs, s => Number(s.amount) || 0);
-      const share = spent > 0 ? Math.round(tot / spent * 100) : null;
-      return S('Monthly commitments', money(tot),
-        subs.length ? `${plural(subs.length, 'subscription')}${share !== null ? ` · ${share}% of spending` : ''}` : 'No subscriptions set up');
+      const keys = subList(), tot = sum(keys, k => subOf(k).amount * perMonthFactor(subOf(k)) * 0 + (Number(subOf(k).amount) || 0) * perMonthFactor(subOf(k)));
+      return S('Monthly commitments', money(tot), keys.length ? `${plural(keys.length, 'subscription')} per month` : 'No subscriptions set up');
     }
     case 'ytd': {
       const ytd = sum(E.filter(e => e.date.startsWith(t.slice(0, 4))), e => e.cost);
       return S('Year to date', money(ytd), `${money(ytd / (m + 1))} avg per month`);
     }
-    case 'oneoffshare': {
-      const oo = sum(thisM.filter(e => e.oneOff), e => e.cost);
-      return S('One-off share', spent ? Math.round(oo / spent * 100) + '%' : '—', `${money(oo)} of ${money(spent)} this month`);
-    }
     case 'oneoffs': {
-      const list = thisM.filter(e => e.oneOff);
-      return S('One-offs this month', money(sum(list, e => e.cost)), plural(list.length, 'purchase'));
+      const list = thisM.filter(e => e.oneOff), oo = sum(list, e => e.cost);
+      return S('One-offs this month', money(oo), `${spent ? Math.round(oo / spent * 100) : 0}% of spending · ${plural(list.length, 'purchase')}`, '', TL.click);
     }
     case 'projected': {
-      const unpaid = Object.values(subsDueByDay(y, m)).flat().filter(r => !r.paid);
+      const unpaid = Object.values(subsByDay(y, m)).flat().filter(r => !r.paid);
       const proj = spent + sum(unpaid, r => r.amount);
       return S('Projected month-end', money(proj), unpaid.length ? `Includes ${plural(unpaid.length, 'unpaid renewal')}` : 'No unpaid renewals');
     }
     case 'nextrenew': {
-      const d = subList().map(k => nextDue(k)).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
-      return S('Next renewal', d ? esc(d.name) : '—',
-        d ? `${fmtShort(d.date)} · ${d.overdue ? `overdue by ${-d.r}d` : d.r === 0 ? 'today' : `in ${d.r}d`}` : 'No subscriptions');
-    }
-    case 'allowance': {
-      const ml = moneyLeft(ui.moneyMode).value;
-      const left = new Date(y, m + 1, 0).getDate() - now.getDate() + 1;
-      return S('Daily allowance', money(ml / left), `${plural(left, 'day')} left this month`, ml < 0 ? 'neg' : '');
+      const d = subList().map(k => ({ k, o: subDue(k) })).filter(x => x.o).sort((a, b) => a.o.date.localeCompare(b.o.date))[0];
+      return S('Next renewal', d ? esc(nameOfKey(d.k)) : '—',
+        d ? `${fmtShort(d.o.date)} · ${d.o.date < t ? `overdue by ${daysBetween(d.o.date, t)}d` : daysTo(d.o.date) === 0 ? 'today' : `in ${daysTo(d.o.date)}d`}` : 'No subscriptions');
     }
     case 'vslast': {
       const prevDim = new Date(y, m, 0).getDate();
@@ -1077,44 +1178,48 @@ function tileData(id){
         `${money(curMTD)} vs ${money(prevMTD)} by the same day`);
     }
     case 'upcoming': {
-      const n = ringItems().filter(x => x.r <= 7).length;
-      return S('Upcoming in 7 days', n, 'Renewals and run-outs');
+      const n = upcomingEvents(7).length;
+      return S('Upcoming in 7 days', n, 'Run-outs, renewals and recurring payments', '', TL.click);
     }
     case 'shopping': {
-      const n = ringItems().filter(x => !x.sub && x.r <= 3).length;
-      return S('Shopping list', n, 'Regular items due within 3 days');
+      const rows = soonItems();
+      return S('Shopping list', rows.length, `${money(sum(rows, x => x.it.lastReg.cost))} total`, '', TL.click);
     }
     case 'pricechange': {
-      const up = getItems().filter(it => it.regEntries.length >= 2 && priceDelta(it) > 0).length;
-      return S('Price change', up, 'Items costing more per unit than last time');
+      const up = priceChanges().filter(x => x.diff > 0).length;
+      return S('Price change', up, 'Items costing more per unit than last time', '', TL.click);
     }
     case 'cheapest': {
-      const n = getItems().filter(it => it.regEntries.length &&
-        unitCost(it.lastReg) <= Math.min(...it.regEntries.map(unitCost)) * 1.0001).length;
-      return S('Cheapest price', n, 'Items bought at their lowest unit price');
+      const rows = cheapestRows(), n = rows.filter(r => r.isLow).length;
+      return S('Cheapest price', n, `of ${plural(rows.length, 'item')} at their lowest price`, '', TL.click);
     }
-    case 'weekday': {
-      const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], tot = [0,0,0,0,0,0,0];
-      db.entries.forEach(e => { tot[(parseD(e.date).getDay() + 6) % 7] += e.cost; });
-      const idx = tot.indexOf(Math.max(...tot));
-      return S('Busiest weekday', db.entries.length ? names[idx] : '—', db.entries.length ? money(tot[idx]) + ' all time' : 'No spending yet');
+    case 'busiest': {
+      const totals = {};
+      E.forEach(e => { totals[e.date] = (totals[e.date] || 0) + e.cost; });
+      const best = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+      return S('Busiest day', best ? money(best[1]) : '—', best ? fmtDate(best[0]) : 'No spending yet', '', TL.click);
     }
     case 'gap': {
-      const best = getItems().map(gapOf).filter(Boolean).sort((a, b) => a.avg - b.avg)[0];
+      const best = getItems().filter(it => it.regEntries.length > 1).map(it => {
+        const ds = [...new Set(it.regEntries.map(e => e.date))].sort();
+        const g = []; for(let i = 1; i < ds.length; i++) g.push(daysBetween(ds[i - 1], ds[i]));
+        return { name:it.name, avg: sum(g, x => x) / g.length };
+      }).sort((a, b) => a.avg - b.avg)[0];
       return S('Most frequent', best ? esc(best.name) : '—', best ? `Bought every ~${Math.round(best.avg)} days` : 'Needs repeat purchases');
     }
   }
   return S(id, '', '');
 }
 
-// One tile. withMove adds the up/down arrows used on the All tiles page.
 function tileCard(id, withMove){
   const d = tileData(id);
   const mv = withMove ? `<div class="tile-move">
       <button class="icon-btn" data-act="tilemove" data-id="${id}" data-dir="-1" title="Move up">▲</button>
       <button class="icon-btn" data-act="tilemove" data-id="${id}" data-dir="1" title="Move down">▼</button>
     </div>` : '';
-  return `<div class="stat ${d.cls || ''}${withMove ? ' has-move' : ''}">${mv}<span class="label">${d.label}</span><strong>${d.value}</strong><small>${d.small}</small>${d.extra || ''}</div>`;
+  const cls = `stat ${d.cls || ''}${withMove ? ' has-move' : ''}${d.click ? ' clickable' : ''}`;
+  const act = d.click ? ` data-act="tile" data-id="${id}"` : '';
+  return `<div class="${cls}"${act}>${mv}<span class="label">${d.label}</span><strong>${d.value}</strong><small>${d.small}</small></div>`;
 }
 
 function renderDashboard(){
@@ -1122,9 +1227,7 @@ function renderDashboard(){
   const hasTiles = L.tiles.some(Boolean);
   const hasRows = L.rows.some(r => r.ids.some(Boolean));
   let html = '';
-  if(hasTiles){
-    html += `<div class="dash-tiles">${L.tiles.map(id => id ? tileCard(id, false) : '<div></div>').join('')}</div>`;
-  }
+  if(hasTiles) html += `<div class="dash-tiles">${L.tiles.map(id => id ? tileCard(id, false) : '<div></div>').join('')}</div>`;
   L.rows.forEach(r => {
     if(!r.ids.some(Boolean)) return;
     html += `<div class="sec-row ${r.type}">${r.ids.map(id => id ? `<div class="card dash-sec" id="p-${id}"></div>` : '<div></div>').join('')}</div>`;
@@ -1134,19 +1237,16 @@ function renderDashboard(){
     : `<div class="card"><p class="muted">Nothing is on the dashboard yet. Choose tiles and sections in Settings.</p></div>`;
   L.rows.forEach(r => r.ids.forEach(id => { if(id) renderSection(id); }));
 }
-
 function renderSection(id){
   if(id === 'time') renderLeft();
   else if(id === 'spending') renderDonut();
   else if(id === 'monthly') renderMonth();
 }
-
-/* All tiles page: every tile, two per row, with move arrows */
 function renderTilePage(){
   $('tilePage').innerHTML = db.settings.dash.order.map(id => tileCard(id, true)).join('');
 }
 
-/* Time left section: rings or running-out list, grouped by category */
+/* Days left section: rings or running-out list, grouped by category */
 function renderLeft(){
   const el = $('p-time'); if(!el) return;
   const mode = ui.leftMode;
@@ -1154,22 +1254,63 @@ function renderLeft(){
     <button class="${mode === 'rings' ? 'on' : ''}" data-act="leftmode" data-mode="rings">Rings</button>
     <button class="${mode === 'soon' ? 'on' : ''}" data-act="leftmode" data-mode="soon">List</button></div>`;
   const all = ringItems();
+  const oos = outOfStockItems();
+  const oosHtml = oos.length ? `<div class="cat-section"><div class="grp-head"><h4>Out of stock</h4><span class="muted">${oos.length}</span></div>
+    <ul class="glist">${oos.map(it => `<li><div><strong>${esc(it.name)}</strong><small>Out since ${fmtDate(it.lastReg.runOut)}</small></div>
+      <div class="gright"><span class="badge red">Out of stock</span><button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">Restock</button></div></li>`).join('')}</ul></div>` : '';
+  const unknown = getItems().filter(it => !it.sub && !it.recur && (regStatus(it) || {}).state === 'unknown').length;
+  const note = unknown ? `<p class="muted small" style="margin-top:14px">${plural(unknown, 'item')} with no estimate yet. Restock to set one.</p>` : '';
   let body;
   if(mode === 'rings'){
     body = all.length
-      ? groupRings(all).map(g => `<div class="cat-section">
-          ${grpHead(g.meta, plural(g.items.length, 'item'))}
+      ? groupRings(all).map(g => `<div class="cat-section">${grpHead(g.meta, plural(g.items.length, 'item'))}
           <div class="rings-grid">${g.items.map(ringHtml).join('')}</div></div>`).join('')
-      : `<p class="muted">Log a purchase or add a subscription to see time left.</p>`;
+      : `<p class="muted">Log a purchase, a recurring payment or a subscription to see days left.</p>`;
   } else {
-    const soon = all.filter(x => x.r <= 2);
+    const soon = all.filter(x => x.r <= SOON_DAYS);
     body = soon.length
-      ? groupRings(soon).map(g => `<div class="cat-section">
-          ${grpHead(g.meta, `${g.items.length} due`)}
+      ? groupRings(soon).map(g => `<div class="cat-section">${grpHead(g.meta, `${g.items.length} due`)}
           <ul class="glist">${g.items.map(rowFor).join('')}</ul></div>`).join('')
-      : `<p class="muted">Nothing is running out or due in the next two days. 🎉</p>`;
+      : `<p class="muted">Nothing is running out or due in the next ${SOON_DAYS} days. 🎉</p>`;
   }
-  el.innerHTML = `<div class="card-head"><h3>${mode === 'rings' ? 'Time left' : 'Running out soon'}</h3>${toggle}</div>${body}`;
+  el.innerHTML = `<div class="card-head"><h3>Days left</h3>${toggle}</div>${body}${oosHtml}${note}`;
+}
+
+function actionBtn(x){
+  if(x.kind === 'item') return `<button class="btn small-btn" data-act="restock" data-item="${esc(x.name)}">Restock</button>`;
+  if(x.kind === 'recur') return `<button class="btn small-btn" data-act="recurpay" data-item="${esc(x.name)}">Log payment</button>`;
+  return `<button class="btn small-btn" data-act="subpay" data-key="${esc(x.key)}" data-date="${todayStr()}">Log payment</button>`;
+}
+function ringHtml(x){
+  const R = 48, C = 2 * Math.PI * R, r = x.r;
+  const frac = r <= 0 ? 1 : Math.min(1, r / x.period);
+  let color = '#B7C3A1', flash = '';
+  if(r < 0){ color = '#d64541'; flash = ' flash'; }
+  else if(r === 0) color = '#7a1212';
+  else if(r <= SOON_DAYS) color = '#d64541';
+  const word = x.kind === 'item' ? 'left' : 'to pay';
+  const label = r < 0 ? 'days overdue' : r === 0 ? 'due today' : `${r === 1 ? 'day' : 'days'} ${word}`;
+  const sub = x.kind === 'item' ? `<div class="small muted">Bought ${fmtShort(x.lastDate)}</div>`
+    : `<div class="small muted">${x.kind === 'sub' ? 'Renews' : 'Due'} ${fmtShort(x.date)}</div>`;
+  return `<div class="ring-item">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 120 120" class="ring${flash}" role="img" aria-label="${esc(x.name)}: ${r < 0 ? 'overdue' : r + ' days'}">
+        <circle cx="60" cy="60" r="${R}" class="ring-track"/>
+        <circle cx="60" cy="60" r="${R}" class="ring-fg" style="stroke:${color};stroke-dasharray:${C};stroke-dashoffset:${C * (1 - frac)}" transform="rotate(-90 60 60)"/>
+      </svg>
+      <div class="ring-center"><strong>${Math.abs(r)}</strong><span>${label}</span></div>
+    </div>
+    <div class="ring-name">${esc(x.name)}</div>
+    ${sub}
+    <div style="margin-top:6px">${actionBtn(x)}</div>
+  </div>`;
+}
+function rowFor(x){
+  const amt = x.kind === 'item' ? '' : ` · ${money(x.amount)}`;
+  const sub = x.kind === 'item' ? `${x.qty > 0 ? x.qty + ' ' + esc(x.unit) + ' · ' : ''}bought ${fmtDate(x.lastDate)}`
+    : `${x.kind === 'sub' ? 'Renews' : 'Due'} ${fmtDate(x.date)}${amt}`;
+  return `<li><div><strong>${esc(x.name)}</strong><small>${sub}</small></div>
+    <div class="gright">${leftBadge(x.r)}${actionBtn(x)}</div></li>`;
 }
 
 /* Spending section: by item or by category */
@@ -1187,8 +1328,8 @@ function renderDonut(){
     body = donutChart(items.map(it => ({ name:it.name, v:it.total, color:catColor(it.name) })));
   } else if(ui.donutCat === null){
     title = 'Spending by category';
-    body = donutChart(groupBy(items).map(g => ({
-      name:g.meta.name, v:sum(g.items, i => i.total), color:g.meta.color, act:'donutcat', id:g.meta.id })));
+    const groups = groupBy(items);
+    body = donutChart(groups.map(g => ({ name:g.meta.name, v:sum(g.items, i => i.total), color:g.meta.color, act:'donutcat', id:g.meta.id })));
   } else {
     const meta = groupMeta(ui.donutCat);
     title = meta.name;
@@ -1197,6 +1338,16 @@ function renderDonut(){
       + donutChart(list.map(it => ({ name:it.name, v:it.total, color:catColor(it.name) })));
   }
   el.innerHTML = `<div class="card-head"><h3>${title}</h3>${toggle}</div>${body}`;
+}
+function groupBy(items){
+  const map = new Map();
+  items.forEach(it => {
+    const id = catOfKey(it.key);
+    if(!map.has(id)) map.set(id, []);
+    map.get(id).push(it);
+  });
+  return [...map.entries()].map(([id, list]) => ({ meta:groupMeta(id), items:list }))
+    .sort((a, b) => !a.meta.id ? 1 : !b.meta.id ? -1 : byText(a.meta.name, b.meta.name));
 }
 
 function donutChart(list){
@@ -1214,8 +1365,11 @@ function donutChart(list){
     offset += len;
     return arc;
   }).join('');
-  const legend = items.map(x =>
-    `<li${hook(x)}><span class="dot" style="background:${x.color}"></span>${esc(x.name)}<span class="amt">${Math.round(x.v / total * 100)}%</span></li>`).join('');
+  const shown = ui.showAllSpend ? items : items.slice(0, TOP_N);
+  const legend = shown.map(x =>
+    `<li${hook(x)}><span class="dot" style="background:${x.color}"></span>${esc(x.name)}<span class="amt">${money(x.v)} · ${Math.round(x.v / total * 100)}%</span></li>`).join('');
+  const more = items.length > TOP_N
+    ? `<div class="more-row"><button class="btn small-btn" data-act="spendmore">${ui.showAllSpend ? 'See less' : `See more (${items.length - TOP_N} more)`}</button></div>` : '';
   return `<div class="donut-wrap">
     <svg viewBox="0 0 180 180" width="170" height="170" style="flex-shrink:0">
       <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(230,214,184,.12)" stroke-width="26"/>
@@ -1223,7 +1377,7 @@ function donutChart(list){
       <text x="90" y="86" text-anchor="middle" style="fill:var(--muted);font-size:11px;font-family:Montserrat,sans-serif">Total</text>
       <text x="90" y="104" text-anchor="middle" style="fill:var(--gold);font-size:15px;font-weight:600;font-family:'Cormorant Garamond',serif">${money(total)}</text>
     </svg>
-    <ul class="legend">${legend}</ul>
+    <div style="flex:1;min-width:200px"><ul class="legend">${legend}</ul>${more}</div>
   </div>`;
 }
 
@@ -1243,24 +1397,35 @@ function renderMonth(){
 }
 
 function barsBody(){
+  const bars = [];
   if(ui.barScale === 'weeks'){
-    const start = mondayOf(todayStr());
-    const bars = [];
+    const mon = mondayOf(todayStr());
     for(let i = 7; i >= 0; i--){
-      const s = addDays(start, -7 * i), e = addDays(s, 6);
-      bars.push({ label:fmtShort(s), total: sum(db.entries.filter(x => x.date >= s && x.date <= e), x => x.cost) });
+      const s = addDays(mon, -7 * i);
+      bars.push({ label:fmtShort(s), start:s, end:addDays(s, 6) });
     }
-    return barSvg(bars, 'Weekly spending');
+  } else {
+    const n = new Date();
+    for(let i = 5; i >= 0; i--){
+      const d = new Date(n.getFullYear(), n.getMonth() - i, 1);
+      bars.push({ label:d.toLocaleDateString(undefined,{month:'short'}), start:ymd(d), end:ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)) });
+    }
   }
-  const now = new Date(), bars = [];
-  for(let i = 5; i >= 0; i--){
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-    bars.push({ label:d.toLocaleDateString(undefined,{month:'short'}), total: sum(db.entries.filter(e => e.date.startsWith(key)), e => e.cost) });
+  bars.forEach(b => { b.total = sum(db.entries.filter(x => x.date >= b.start && x.date <= b.end), x => x.cost); });
+  const svg = barSvg(bars, ui.barScale === 'weeks' ? 'Weekly spending' : 'Monthly spending');
+  let pick = '';
+  if(ui.barPick){
+    const p = ui.barPick;
+    const list = db.entries.filter(x => x.date >= p.start && x.date <= p.end).sort(byDateDesc);
+    pick = `<div class="card" style="margin:16px 0 0;background:var(--surface2)">
+      <div class="card-head"><h4>Expenses · ${esc(p.label)} · ${money(sum(list, e => e.cost))}</h4><button class="btn small-btn" data-act="barclear">Close</button></div>
+      ${list.length ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${fmtDate(e.date)} · ${qtyLabel(e)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
+        <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
+        : `<p class="muted small">No expenses in this period.</p>`}
+    </div>`;
   }
-  return barSvg(bars, 'Monthly spending');
+  return svg + pick;
 }
-
 function barSvg(bars, label){
   const n = bars.length, max = Math.max(...bars.map(b => b.total), 1);
   const W = 600, H = 230, padX = 30, bw = (W - padX * 2) / n;
@@ -1268,88 +1433,79 @@ function barSvg(bars, label){
   bars.forEach((b, i) => {
     const h = (b.total / max) * (H - padX - 30);
     const x = padX + i * bw + bw * 0.2, w = bw * 0.6, y = H - padX - h;
-    svg += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h, 0)}" rx="8" fill="var(--gold)">
-      <title>${money(b.total)}</title></rect>
+    svg += `<rect class="hit" data-act="barpick" data-start="${b.start}" data-end="${b.end}" data-label="${esc(b.label)}" x="${x}" y="${y}" width="${w}" height="${Math.max(h, 0)}" rx="8" fill="var(--gold)">
+      <title>${money(b.total)} · click to see expenses</title></rect>
       <text class="axis" x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${esc(b.label)}</text>
       ${b.total ? `<text class="axis" x="${x + w / 2}" y="${y - 7}" text-anchor="middle" style="fill:var(--champagne)">${money(b.total)}</text>` : ''}`;
   });
   return svg + `</svg>`;
 }
 
-/* One cell per day. Purchases are filled chips, renewals are outlined chips. */
-function calCells(y, m, o){
-  const byDate = entriesByDate(), today = todayStr();
-  const dim = new Date(y, m + 1, 0).getDate();
-  const first = new Date(y, m, 1);
+/* Generic month grid. o.chips(key) -> html strings, o.foot(key) -> html, o.detail(key) -> html */
+function monthGrid(y, m, o){
+  const today = todayStr(), dim = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1);
   const lead = o.mondayFirst ? (first.getDay() + 6) % 7 : first.getDay();
   let cells = '';
   for(let i = 0; i < lead; i++) cells += `<div class="cal-cell blank"></div>`;
   for(let d = 1; d <= dim; d++){
     const key = `${y}-${pad(m + 1)}-${pad(d)}`;
-    const list = o.purchases ? (byDate[key] || []) : [];
-    const due = dueList(key, o);
-    const total = sum(list, e => e.cost);
-    const chips = [...due.map(renewChip), ...list.map(purChip)];
+    const chips = o.chips ? o.chips(key) : [];
     const more = chips.length > 3 ? `<span class="cal-more">+${chips.length - 3} more</span>` : '';
+    const foot = o.foot ? o.foot(key) : '';
     cells += `<div class="cal-cell${key === today ? ' today' : ''}${o.picked === key ? ' picked' : ''}" data-act="${o.act}" data-date="${key}">
-      <div class="cal-top"><span class="cal-num">${d}</span>${total ? `<span class="cal-sum">${money(total)}</span>` : ''}</div>
-      ${chips.slice(0, 3).join('')}${more}</div>`;
+      <div class="cal-top"><span class="cal-num">${d}</span></div>
+      ${chips.slice(0, 3).join('')}${more}${foot ? `<div class="cal-foot">${foot}</div>` : ''}</div>`;
   }
-  const dow = o.mondayFirst ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dow = o.mondayFirst ? WEEKDAYS : ['Sun', ...WEEKDAYS.slice(0, 6)];
   return `<div class="cal-scroll"><div class="cal-grid">${dow.map(d => `<div class="cal-dow">${d}</div>`).join('')}${cells}</div></div>`;
 }
-function dueList(key, o){
-  const arr = o.dueOn(key);
-  if(o.renewals === 'none') return [];
-  return o.renewals === 'unpaid' ? arr.filter(r => !r.paid) : arr;
-}
-function renewChip(r){
-  if(r.paid) return `<button class="cal-chip" style="--c:${r.color}" data-act="edit" data-id="${r.entryId}" title="Paid">${esc(r.name)}</button>`;
-  const col = r.overdue ? '#D64541' : r.color;
-  return `<button class="cal-chip outline${r.overdue ? ' overdue' : ''}" style="--c:${col}" data-act="subpay" data-key="${esc(r.key)}" data-date="${r.date}"
-    title="${r.overdue ? 'Missed renewal' : 'Renewal'} · ${money(r.amount)}">${esc(r.name)}</button>`;
-}
-function purChip(e){
-  return `<button class="cal-chip" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="${esc(e.item)} · ${money(e.cost)}">${esc(e.item)}</button>`;
-}
-
-function dayDetail(key, dueOn, renewals, showPurchases = true){
-  const list = showPurchases ? (entriesByDate()[key] || []) : [];
-  const due = dueOn(key).filter(r => renewals === 'all' || !r.paid);
-  const total = sum(list, e => e.cost);
-  const dueHtml = due.length ? `<ul class="glist" style="margin-bottom:10px">${due.map(r => `<li>
-      <div><strong>${esc(r.name)}</strong><small>Subscription renewal · ${money(r.amount)}${r.paid ? ' · paid' : ''}</small></div>
-      <div class="gright">${r.paid ? '<span class="badge green">Paid</span>'
-        : `<span class="badge ${r.overdue ? 'red' : 'amber'}">${r.overdue ? 'Missed' : 'Due'}</span>
-           <button class="btn small-btn" data-act="subpay" data-key="${esc(r.key)}" data-date="${key}">Log expense</button>`}</div></li>`).join('')}</ul>` : '';
-  const purHtml = showPurchases
-    ? (list.length
-      ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${e.qty} ${esc(e.unit)} · ${e.oneOff ? 'one-off' : e.subPay ? 'subscription' : 'lasts ' + e.days + ' d'}</small></div>
-          <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
-      : `<p class="muted small">No purchases this day. <button class="btn small-btn" data-act="addon" data-date="${key}">Add one</button></p>`)
-    : '';
-  return `<div class="cal-day">
-    <h4>${fmtDate(key)}${showPurchases ? ' · ' + (list.length ? money(total) : 'no purchases') : ''}</h4>
-    ${dueHtml}${purHtml}
-  </div>`;
-}
+const purChip = e => `<button class="cal-chip" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="${esc(e.item)} · ${money(e.cost)}">${esc(e.item)}</button>`;
+const subChip = s => s.paid
+  ? `<button class="cal-chip" style="--c:${catColor(s.name)}" data-act="edit" data-id="${s.payId}" title="Paid">✓ ${esc(s.name)}</button>`
+  : `<button class="cal-chip outline${s.overdue ? ' overdue' : ''}" style="--c:${s.overdue ? '#D64541' : catColor(s.name)}" data-act="subpay" data-key="${esc(s.key)}" data-date="${s.date}" title="${s.overdue ? 'Missed' : 'Due'} · ${money(s.amount)}">${esc(s.name)}</button>`;
 
 function calendarHtml(){
   if(!ui.calMonth){ const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
-  const first = ui.calMonth, y = first.getFullYear(), m = first.getMonth();
-  const dueOn = makeDueOn();
-  const detail = ui.calDay ? dayDetail(ui.calDay, dueOn, 'unpaid') : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`;
+  const y = ui.calMonth.getFullYear(), m = ui.calMonth.getMonth();
+  const byDay = entriesByDate(), subDay = subsByDay(y, m);
+  const grid = monthGrid(y, m, {
+    act:'calday', picked:ui.calDay,
+    chips:key => [...(subDay[key] || []).map(subChip), ...(byDay[key] || []).map(purChip)]
+  });
+  const detail = ui.calDay ? dayDetail(ui.calDay, true) : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`;
   return `<div class="cal-head">
       <button class="icon-btn" data-act="calprev" aria-label="Previous month">‹</button>
       <strong>${monthLabel(y, m)}</strong>
       <button class="btn small-btn" data-act="caltoday">Today</button>
       <button class="icon-btn" data-act="calnext" aria-label="Next month">›</button>
-    </div>
-    ${calCells(y, m, { mondayFirst:false, purchases:true, renewals:'unpaid', act:'calday', picked:ui.calDay, dueOn })}
-    ${detail}`;
+    </div>${grid}${detail}`;
+}
+function entriesByDate(){
+  const m = {};
+  db.entries.forEach(e => { (m[e.date] = m[e.date] || []).push(e); });
+  return m;
+}
+// One day's purchases and renewals
+function dayDetail(key, showSubs){
+  const list = (entriesByDate()[key] || []).sort((a, b) => a.item.localeCompare(b.item));
+  const subs = showSubs ? (subsByDay(parseD(key).getFullYear(), parseD(key).getMonth())[key] || []) : [];
+  const total = sum(list, e => e.cost);
+  const subHtml = subs.length ? `<ul class="glist" style="margin-bottom:10px">${subs.map(s => `<li>
+      <div><strong>${esc(s.name)}</strong><small>Subscription · ${money(s.amount)}${s.paid ? ' · paid' : ''}</small></div>
+      <div class="gright">${s.paid ? '<span class="badge green">Paid</span>'
+        : `<span class="badge ${s.overdue ? 'red' : 'amber'}">${s.overdue ? 'Missed' : 'Due'}</span>
+           <button class="btn small-btn" data-act="subpay" data-key="${esc(s.key)}" data-date="${key}">Log payment</button>`}</div></li>`).join('')}</ul>` : '';
+  const purHtml = list.length
+    ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${qtyLabel(e)} · ${e.oneOff ? 'one-off' : e.subPay ? 'subscription' : e.recurring ? 'recurring' : lastedDays(e) !== null ? 'lasted ' + lastedDays(e) + ' d' : 'in use'}</small></div>
+        <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
+    : `<p class="muted small">No purchases this day. <button class="btn small-btn" data-act="addon" data-date="${key}">Add one</button></p>`;
+  return `<div class="cal-day">
+    <h4>${fmtDate(key)}${list.length ? ' · ' + money(total) : ''}</h4>
+    ${subHtml}${purHtml}
+  </div>`;
 }
 
-/* Purchases tab: List or Calendar (Month / Week) */
+/* Purchases tab: list or calendar (month / week) */
 function renderPurchases(){
   const v = ui.purView;
   const scopeToggle = v === 'calendar' ? `<div class="seg-toggle">
@@ -1375,41 +1531,42 @@ function shiftPur(dir){
 
 function renderPurCal(){
   if(!ui.pcAnchor) ui.pcAnchor = todayStr();
-  const today = todayStr(), dueOn = makeDueOn(), a = parseD(ui.pcAnchor);
+  const today = todayStr(), a = parseD(ui.pcAnchor);
   let label, body;
-
   if(ui.pcScope === 'month'){
     const y = a.getFullYear(), m = a.getMonth();
     label = monthLabel(y, m);
-    const detail = ui.pcDay ? dayDetail(ui.pcDay, dueOn, 'unpaid')
-      : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`;
-    body = calCells(y, m, { mondayFirst:true, purchases:true, renewals:'unpaid', act:'pcday', picked:ui.pcDay, dueOn }) + detail;
+    const byDay = entriesByDate(), subDay = subsByDay(y, m);
+    body = monthGrid(y, m, {
+      mondayFirst:true, act:'pcday', picked:ui.pcDay,
+      chips:key => [...(subDay[key] || []).map(subChip), ...(byDay[key] || []).map(purChip)]
+    }) + (ui.pcDay ? dayDetail(ui.pcDay, true) : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`);
   } else {
     const monday = mondayOf(ui.pcAnchor);
     const days = [0,1,2,3,4,5,6].map(i => addDays(monday, i));
     label = `${fmtShort(monday)} – ${fmtDate(days[6])}`;
+    const byDay = entriesByDate(), subsWeek = {};
+    [...new Set(days.map(d => d.slice(0, 7)))].forEach(ym => {
+      const dt = parseD(ym + '-01');
+      Object.entries(subsByDay(dt.getFullYear(), dt.getMonth())).forEach(([k, v]) => { subsWeek[k] = v; });
+    });
     const col = ds => {
-      const list = entriesByDate()[ds] || [], d = parseD(ds), total = sum(list, e => e.cost);
-      const due = dueOn(ds).filter(r => !r.paid);
+      const list = byDay[ds] || [], d = parseD(ds), total = sum(list, e => e.cost);
       const items = [
-        ...due.map(r => `<button class="wk-item outline${r.overdue ? ' overdue' : ''}" style="--c:${r.overdue ? '#D64541' : r.color}" data-act="subpay" data-key="${esc(r.key)}" data-date="${ds}">
-          <span class="wk-name">${esc(r.name)}</span><span class="wk-meta">Renewal · ${money(r.amount)}${r.overdue ? ' · missed' : ''}</span></button>`),
-        ...list.map(e => `<button class="wk-item" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="Edit">
-          <span class="wk-name">${esc(e.item)}</span><span class="wk-meta">${e.qty} ${esc(e.unit)} · ${money(e.cost)}</span></button>`)
+        ...(subsWeek[ds] || []).map(s => `<button class="wk-item${s.paid ? '' : ' outline'}${s.overdue ? ' overdue' : ''}" style="--c:${s.overdue ? '#D64541' : catColor(s.name)}" ${s.paid ? `data-act="edit" data-id="${s.payId}"` : `data-act="subpay" data-key="${esc(s.key)}" data-date="${ds}"`}>
+          <span class="wk-name">${esc(s.name)}</span><span class="wk-meta">Subscription · ${money(s.amount)}${s.paid ? ' · paid' : ''}</span></button>`),
+        ...list.map(e => `<button class="wk-item" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}">
+          <span class="wk-name">${esc(e.item)}</span><span class="wk-meta">${qtyLabel(e)} · ${money(e.cost)}</span></button>`)
       ];
-      return `<div class="wk-day${ds === today ? ' today' : ''}">
+      return `<div class="wk-day${ds === todayStr() ? ' today' : ''}">
         <div class="wk-head"><div><span class="wk-dow">${d.toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${d.getDate()}</strong></div>
           <span class="muted small">${total ? money(total) : ''}</span></div>
         <div class="wk-list">${items.length ? items.join('') : `<p class="muted small">Nothing bought</p>`}</div>
         <button class="btn small-btn wk-add" data-act="addon" data-date="${ds}">+ Add</button>
       </div>`;
     };
-    body = `<div class="cal-scroll"><div class="wk-wrap">
-      <div class="wk-block"><div class="wk-label">Weekdays</div><div class="wk-grid wk-5">${days.slice(0, 5).map(col).join('')}</div></div>
-      <div class="wk-block weekend"><div class="wk-label">Weekend</div><div class="wk-grid wk-2">${days.slice(5).map(col).join('')}</div></div>
-    </div></div>`;
+    body = `<div class="cal-scroll"><div class="wk-grid wk-7">${days.map(col).join('')}</div></div>`;
   }
-
   $('purCal').innerHTML = `<div class="cal-head">
       <button class="icon-btn" data-act="pcprev" aria-label="Previous">‹</button>
       <strong>${label}</strong>
@@ -1419,22 +1576,20 @@ function renderPurCal(){
 }
 
 function renderFilters(){
-  const items = getItems().sort((a, b) => byText(a.name, b.name));
-  if(ui.cat && !items.some(it => it.key === ui.cat)) ui.cat = '';
+  const items = knownItems();
+  const cat = catalog();
+  if(ui.cat && !getItems().some(it => it.key === ui.cat)) ui.cat = '';
   $('fCat').innerHTML = `<option value="">All items</option>` +
-    items.map(it => `<option value="${esc(it.key)}">${esc(it.name)}</option>`).join('');
+    getItems().sort((a, b) => byText(a.name, b.name)).map(it => `<option value="${esc(it.key)}">${esc(it.name)}</option>`).join('');
   $('fCat').value = ui.cat;
   $('fType').value = ui.type;
   $('fFrom').value = ui.from;
   $('fTo').value = ui.to;
   $('search').value = ui.search;
-  $('itemList').innerHTML = knownItems().map(it => `<option value="${esc(it.name)}">`).join('');
+  $('itemList').innerHTML = items.map(it => `<option value="${esc(it.name)}">`).join('');
   $('f_cat').innerHTML = `<option value="">Uncategorised</option>` +
-    catalog().cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  const fu = $('f_unit');
-  if(!fu.options.length) fu.innerHTML = UNITS.map(u => `<option>${u}</option>`).join('');
-  if(!$('f_subplace').options.length) $('f_subplace').innerHTML = PLACES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-  if(!$('s_place').options.length) $('s_place').innerHTML = PLACES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    cat.cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if(!$('f_unit').options.length) $('f_unit').innerHTML = UNITS.map(u => `<option>${u}</option>`).join('');
 }
 
 function clearFilters(){
@@ -1443,24 +1598,25 @@ function clearFilters(){
   renderTable();
 }
 
+const lastedOrZero = e => lastedDays(e) === null ? 99999 : lastedDays(e);
 function getRows(){
   const q = ui.search.trim().toLowerCase();
+  const typeOk = e => !ui.type || (ui.type === 'oneoff' ? e.oneOff : ui.type === 'sub' ? e.subPay : ui.type === 'recur' ? e.recurring : isReg(e));
   const rows = db.entries.filter(e =>
     (!q || `${e.item} ${e.notes || ''}`.toLowerCase().includes(q)) &&
     (!ui.cat || norm(e.item) === ui.cat) &&
-    (!ui.type || (ui.type === 'oneoff' ? e.oneOff : ui.type === 'sub' ? e.subPay : isReg(e))) &&
+    typeOk(e) &&
     (!ui.from || e.date >= ui.from) &&
     (!ui.to || e.date <= ui.to));
   const getters = {
-    date:e => e.date, item:e => norm(e.item), qty:e => e.qty,
-    cost:e => e.cost, unit:e => unitCost(e), days:e => e.days, perDay:e => dayCost(e),
-    rem:e => isReg(e) ? remaining(e) : 99999
+    date:e => e.date, item:e => norm(e.item), qty:e => e.qty || 0,
+    cost:e => e.cost, unit:e => unitCost(e) || 0, days:lastedOrZero,
+    perDay:e => lastedDays(e) > 0 ? e.cost / lastedDays(e) : 0
   };
   const get = getters[ui.sortKey];
   rows.sort((a, b) => { const x = get(a), y = get(b); return (x > y ? 1 : x < y ? -1 : 0) * ui.sortDir; });
   return rows;
 }
-
 function sortBy(key){
   ui.sortDir = ui.sortKey === key ? -ui.sortDir : (key === 'date' ? -1 : 1);
   ui.sortKey = key;
@@ -1474,22 +1630,32 @@ function renderTable(){
     return;
   }
   const rows = getRows();
-  const latestIds = new Set(getItems().map(it => it.lastReg ? it.lastReg.id : null));
+  const latestIds = new Map(getItems().map(it => [it.key, it]));
   const arrow = k => ui.sortKey === k ? (ui.sortDir > 0 ? ' ▲' : ' ▼') : '';
   const th = (k, label) => `<th class="sortable" data-act="sort" data-key="${k}">${label}${arrow(k)}</th>`;
   const body = rows.length ? rows.map(e => {
-    const reg = isReg(e);
-    const flags = `${e.oneOff ? '<span class="src">one-off</span>' : ''}${e.subPay ? '<span class="src">subscription</span>' : ''}${e.source === 'notebook' ? '<span class="src">notebook</span>' : ''}`;
+    const flags = `${e.oneOff ? '<span class="src">one-off</span>' : ''}${e.subPay ? '<span class="src">subscription</span>' : ''}${e.recurring ? '<span class="src">recurring</span>' : ''}${e.source === 'notebook' ? '<span class="src">notebook</span>' : ''}`;
+    const lasted = lastedDays(e);
+    const it = isReg(e) ? latestIds.get(norm(e.item)) : null;
+    const isLatest = it && it.lastReg && it.lastReg.id === e.id;
+    const canOut = isLatest && (regStatus(it) || {}).state !== 'out';
+    let status;
+    if(e.oneOff) status = '<span class="muted small">One-off</span>';
+    else if(e.subPay) status = '<span class="muted small">Subscription payment</span>';
+    else if(e.recurring) status = `<span class="muted small">Next due ${e.nextDue ? fmtShort(e.nextDue) : '—'}</span>`;
+    else if(isLatest) status = statusBadge(it);
+    else status = '<span class="muted small">Older purchase</span>';
     return `<tr>
       <td>${fmtDate(e.date)}</td>
       <td><span class="tag" style="--c:${catColor(e.item)}">${esc(e.item)}</span>${flags}${e.notes ? `<div class="note">${esc(e.notes)}</div>` : ''}</td>
-      <td>${e.qty} ${esc(e.unit)}</td>
+      <td>${qtyLabel(e)}</td>
       <td><strong>${money(e.cost)}</strong></td>
-      <td>${money(unitCost(e))} / ${esc(e.unit)}</td>
-      <td>${reg ? e.days + ' d' : '<span class="muted small">—</span>'}</td>
-      <td>${reg ? money(dayCost(e)) : '<span class="muted small">—</span>'}</td>
-      <td>${reg && latestIds.has(e.id) ? remBadge(e) : '<span class="muted small">' + (reg ? 'Older purchase' : 'Not in rings') + '</span>'}</td>
+      <td>${itemPrice(e)}</td>
+      <td>${lasted !== null ? lasted + ' d' + (e.runKind === 'estimated' ? ' (est.)' : '') : '<span class="muted small">—</span>'}</td>
+      <td>${lasted > 0 ? money(e.cost / lasted) : '<span class="muted small">—</span>'}</td>
+      <td>${status}</td>
       <td class="right">
+        ${canOut ? `<button class="btn small-btn" data-act="outstock" data-id="${e.id}">Out of stock</button>` : ''}
         <button class="icon-btn" title="Edit" data-act="edit" data-id="${e.id}">✎</button>
         <button class="icon-btn danger" title="Delete" data-act="delete" data-id="${e.id}">🗑</button>
       </td>
@@ -1498,16 +1664,16 @@ function renderTable(){
     : `<tr><td colspan="9" class="empty">No purchases match these filters.</td></tr>`;
 
   wrap.innerHTML = `<table>
-    <thead><tr>${th('date','Date')}${th('item','Item')}${th('qty','Qty')}${th('cost','Total')}${th('unit','Cost / unit')}${th('days','Lasts')}${th('perDay','Cost / day')}${th('rem','Remaining')}<th></th></tr></thead>
+    <thead><tr>${th('date','Date')}${th('item','Item')}${th('qty','Qty')}${th('cost','Total')}${th('unit','Cost / unit')}${th('days','Lasted')}${th('perDay','Cost / day')}<th>Status</th><th></th></tr></thead>
     <tbody>${body}</tbody>
   </table>`;
 }
 
-/* By item tab: categories > items > purchases, plus a Subscriptions view */
+/* By item tab */
 function renderGroups(){
   const el = $('groups'), crumbs = $('grpCrumbs');
   const cat = catalog();
-  const items = knownItems();
+  const items = getItems();
   if(ui.grpCat !== null && ui.grpCat !== '' && ui.grpCat !== SUBS_ID && !catById(ui.grpCat)){ ui.grpCat = null; ui.grpItem = null; }
   if(ui.grpItem && !items.some(x => x.key === ui.grpItem)) ui.grpItem = null;
 
@@ -1534,10 +1700,10 @@ function renderGroups(){
     }
     const groups = cat.cats.slice().sort((a, b) => byText(a.name, b.name))
       .map(c => ({ meta:groupMeta(c.id), items:items.filter(it => catOfKey(it.key) === c.id) }));
-    const loose = items.filter(it => !catOfKey(it.key));
+    const loose = items.filter(it => !catOfKey(it.key) && !it.sub);
     if(loose.length) groups.push({ meta:groupMeta(''), items:loose });
     const subs = subList();
-    const subTotal = sum(subs, k => Number(subOf(k).amount) || 0);
+    const subTotal = sum(subs, k => subOf(k).amount * perMonthFactor(subOf(k)));
     el.className = 'cat-gallery';
     el.innerHTML = `<button type="button" class="cat-tile" data-act="grpcat" data-id="${SUBS_ID}">
           <div class="cat-band" style="--c:${SUBS_META.color}"></div>
@@ -1550,45 +1716,57 @@ function renderGroups(){
   }
 
   if(level === 1){
-    const list = items.filter(it => catOfKey(it.key) === ui.grpCat).sort((a, b) => byText(a.name, b.name));
+    const list = items.filter(it => catOfKey(it.key) === ui.grpCat && !it.sub).sort((a, b) => byText(a.name, b.name));
     el.className = 'groups';
-    el.innerHTML = list.length ? list.map(it => `<div class="card group">
-        <div class="group-head"><span class="tag big" style="--c:${catColor(it.name)}">${esc(it.name)}</span>${it.sub ? '<span class="src">subscription</span>' : ''}</div>
-        <p class="muted small" style="margin-bottom:8px">${it.count
-          ? `${plural(it.count, 'purchase')} · ${money(it.total)} total`
-          : 'No purchases yet'}</p>
-        <p style="margin-bottom:12px">${itemBadge(it)}</p>
+    el.innerHTML = list.length ? list.map(it => {
+      const bought = it.regEntries.length ? `${plural(it.count, 'purchase')} · ${money(it.total)} total` : `${plural(it.count, 'purchase')} · ${money(it.total)} total`;
+      const action = it.recur
+        ? `<button class="btn small-btn" data-act="recurpay" data-item="${esc(it.name)}">Log payment</button>`
+        : `<button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">+ Restock</button>`;
+      return `<div class="card group">
+        <div class="group-head"><span class="tag big" style="--c:${catColor(it.name)}">${esc(it.name)}</span>${it.recur ? '<span class="src">recurring</span>' : ''}</div>
+        <p class="muted small" style="margin-bottom:8px">${bought}</p>
+        <p style="margin-bottom:12px">${it.recur ? (it.recur.nextDue ? leftBadge(daysTo(it.recur.nextDue)) : '<span class="muted small">No next date set</span>') : statusBadge(it)}</p>
         <div class="btn-row" style="margin:0">
           <button class="btn small-btn" data-act="grpitem" data-key="${esc(it.key)}">View purchases</button>
-          <button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">+ Restock</button>
+          ${action}
         </div>
-      </div>`).join('')
+      </div>`;
+    }).join('')
       : `<div class="card" style="grid-column:1/-1"><p class="muted">No items in ${esc(meta.name)} yet. Add them from Settings › Categories.</p></div>`;
     return;
   }
 
   // Level 2: purchases for one item
   el.className = 'single';
-  const list = db.entries.filter(e => norm(e.item) === cur.key).sort((a, b) => b.date.localeCompare(a.date));
+  const list = db.entries.filter(e => norm(e.item) === cur.key).sort(byDateDesc);
+  const latestId = cur.lastReg ? cur.lastReg.id : null;
+  const outBtn = cur.lastReg && (regStatus(cur) || {}).state !== 'out';
   el.innerHTML = `<div class="card group">
     <div class="group-head">
       <span class="tag big" style="--c:${catColor(cur.name)}">${esc(cur.name)}</span>
-      <button class="btn small-btn" data-act="restock" data-item="${esc(cur.name)}">+ Restock</button>
+      ${cur.recur ? `<button class="btn small-btn" data-act="recurpay" data-item="${esc(cur.name)}">Log payment</button>`
+        : `<button class="btn small-btn" data-act="restock" data-item="${esc(cur.name)}">+ Restock</button>`}
     </div>
-    ${cur.sub ? `<p class="muted small" style="margin-bottom:10px">Subscription · renews on day ${cur.sub.day} · usual ${money(cur.sub.amount)}</p>` : ''}
+    ${cur.avgDays !== null ? `<p class="muted small" style="margin-bottom:8px">Average time it lasts: ${Math.round(cur.avgDays)} days</p>` : ''}
     ${list.length
-      ? `<p class="muted small" style="margin-bottom:10px">${plural(list.length, 'purchase')} · ${money(cur.total)} total · ${itemBadge(cur)}</p>
-         <ul class="glist">${list.map(e => `
-          <li>
-            <div><strong>${e.qty} ${esc(e.unit)}</strong><small>${e.oneOff ? 'One-off' : e.subPay ? 'Subscription payment' : 'lasts ' + e.days + ' d'} · ${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
-            <div class="gright"><span>${money(e.cost)}</span><button class="icon-btn" data-act="edit" data-id="${e.id}" title="Edit">✎</button></div>
-          </li>`).join('')}
+      ? `<p class="muted small" style="margin-bottom:10px">${plural(list.length, 'purchase')} · ${money(cur.total)} total</p>
+         <ul class="glist">${list.map(e => {
+           const lasted = lastedDays(e);
+           const kind = e.oneOff ? 'One-off' : e.subPay ? 'Subscription payment' : e.recurring ? `Recurring · next due ${e.nextDue ? fmtShort(e.nextDue) : '—'}`
+             : lasted !== null ? `Lasted ${lasted} days${e.runKind === 'estimated' ? ' (est.)' : ''} · ran out ${fmtShort(e.runOut)}` : 'Still in use';
+           const out = e.id === latestId && outBtn ? `<button class="btn small-btn" data-act="outstock" data-id="${e.id}">Out of stock</button>` : '';
+           return `<li>
+            <div><strong>${qtyLabel(e)}${e.unit && e.qty > 0 ? '' : ''}</strong><small>${kind} · bought ${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
+            <div class="gright"><span>${money(e.cost)}</span><div style="display:flex;gap:6px;align-items:center">${out}<button class="icon-btn" data-act="edit" data-id="${e.id}" title="Edit">✎</button></div></div>
+          </li>`;
+         }).join('')}
          </ul>`
       : `<p class="muted">No purchases yet. Tap Restock to log the first one.</p>`}
   </div>`;
 }
 
-/* Subscriptions view: list (earliest first) or calendar, one month at a time */
+/* Subscriptions view: list or calendar, one month at a time */
 function shiftSubs(dir){
   const a = parseD(ui.subAnchor || thisMonthStart());
   ui.subAnchor = ymd(new Date(a.getFullYear(), a.getMonth() + dir, 1));
@@ -1600,9 +1778,8 @@ function renderSubsView(){
   el.className = 'single';
   const anchor = parseD(ui.subAnchor || thisMonthStart());
   const y = anchor.getFullYear(), m = anchor.getMonth();
-  const dueOn = makeDueOn();
-  const all = Object.values(subsDueByDay(y, m)).flat()
-    .sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
+  const subDay = subsByDay(y, m);
+  const all = Object.values(subDay).flat().sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
   const tog = `<div class="seg-toggle">
     <button class="${ui.subView === 'list' ? 'on' : ''}" data-act="subview" data-mode="list">List</button>
     <button class="${ui.subView === 'calendar' ? 'on' : ''}" data-act="subview" data-mode="calendar">Calendar</button></div>`;
@@ -1612,55 +1789,188 @@ function renderSubsView(){
     <button class="icon-btn" data-act="subnext" aria-label="Next month">›</button></div>`;
   let body;
   if(!subList().length){
-    body = `<p class="muted">No subscriptions yet. Tick "This item is a subscription" in the purchase form, or add one in Settings.</p>`;
+    body = `<p class="muted">No subscriptions yet. Add one in Settings › Subscriptions.</p>`;
   } else if(ui.subView === 'list'){
     body = `<ul class="glist">${all.map(r => `<li>
-        <div><strong>${esc(r.name)}</strong><small>Renews ${fmtDate(r.date)} · ${money(r.amount)}${r.paid ? ` · paid ${fmtDate(r.paidDate)}` : ''}</small></div>
+        <div><strong>${esc(r.name)}</strong><small>${money(r.amount)} · ${fmtDate(r.date)}${r.paid ? ` · paid ${fmtDate(db.entries.find(e => e.id === r.payId).date)}` : ''}</small></div>
         <div class="gright">${r.paid ? '<span class="badge green">Paid</span>'
           : r.overdue ? '<span class="badge red">Unpaid · overdue</span>'
           : '<span class="badge amber">Unpaid · upcoming</span>'}
-          ${r.paid ? '' : `<button class="btn small-btn" data-act="subpay" data-key="${esc(r.key)}" data-date="${r.date}">Log payment</button>`}</div>
+          ${r.paid ? '' : `<button class="btn small-btn" data-act="subpay" data-key="${esc(r.key)}" data-date="${todayStr()}">Log payment</button>`}</div>
       </li>`).join('') || `<li class="muted">No renewals this month.</li>`}</ul>`;
   } else {
-    body = calCells(y, m, { mondayFirst:true, purchases:false, renewals:'all', act:'subday', picked:ui.subDay, dueOn })
-      + (ui.subDay ? dayDetail(ui.subDay, dueOn, 'all', false)
-        : `<p class="muted small" style="margin-top:14px">Tap a day to see its renewals.</p>`);
+    const grid = monthGrid(y, m, { mondayFirst:true, act:'subday', picked:ui.subDay, chips:key => (subDay[key] || []).map(subChip) });
+    body = grid + (ui.subDay ? dayDetail(ui.subDay, true) : `<p class="muted small" style="margin-top:14px">Tap a day to see its renewals.</p>`);
   }
   el.innerHTML = `<div class="card group">
     <div class="group-head"><span class="tag big" style="--c:${SUBS_META.color}">Subscriptions</span>${tog}</div>
     ${nav}${body}</div>`;
 }
 
+/* ================= TILE DETAIL PANEL ================= */
+function openTile(id){
+  const T = TILES.find(t => t.id === id);
+  if(!T || !T.click) return;
+  ui.tile = id; ui.tileView = 'list'; ui.tileAnchor = thisMonthStart(); ui.tileDay = null;
+  renderTileModal();
+  $('tileModal').classList.add('open');
+}
+function renderTileModal(){
+  const id = ui.tile; if(!id) return;
+  $('tileTitle').textContent = tileName(id);
+  const views = TILE_VIEWS[id];
+  $('tileToggle').innerHTML = views ? `<div class="seg-toggle">${views.map(([v, l]) =>
+    `<button class="${ui.tileView === v ? 'on' : ''}" data-act="tileview" data-mode="${v}">${l}</button>`).join('')}</div>` : '';
+  const bodies = {
+    spent:tileSpent, soon:tileSoon, shopping:tileShopping, pricechange:tilePrice, cheapest:tileCheapest,
+    upcoming:tileUpcoming, oneoffs:tileOneoffs, busiest:tileBusiest
+  };
+  $('tileBody').innerHTML = (bodies[id] || (() => ''))();
+}
+function tileMonthNav(){
+  const a = parseD(ui.tileAnchor);
+  return `<div class="cal-head"><button class="icon-btn" data-act="tilemonth" data-dir="-1" aria-label="Previous month">‹</button>
+    <strong>${monthLabel(a.getFullYear(), a.getMonth())}</strong>
+    <button class="btn small-btn" data-act="tiletoday">Today</button>
+    <button class="icon-btn" data-act="tilemonth" data-dir="1" aria-label="Next month">›</button></div>`;
+}
+const empty = msg => `<p class="muted">${msg}</p>`;
+
+function tileSpent(){
+  const ym = todayStr().slice(0, 7);
+  const list = db.entries.filter(e => e.date.startsWith(ym)).sort(byDateAsc);
+  if(!list.length) return empty('No purchases this month yet.');
+  const groups = new Map();
+  list.forEach(e => { const id = catOfKey(norm(e.item)); if(!groups.has(id)) groups.set(id, []); groups.get(id).push(e); });
+  const cards = [...groups.entries()].map(([id, arr]) => {
+    const meta = groupMeta(id);
+    return `<div class="cat-tile" style="cursor:default">
+      <div class="cat-band" style="--c:${meta.color}"></div>
+      <div class="cat-body"><h4>${esc(meta.name)}</h4><small>${plural(arr.length, 'purchase')} · ${money(sum(arr, e => e.cost))}</small>
+        <ul class="glist" style="margin-top:8px">${arr.map(e => `<li><span>${fmtShort(e.date)} · ${esc(e.item)}</span><span>${money(e.cost)}</span></li>`).join('')}</ul>
+      </div></div>`;
+  }).join('');
+  return `<p class="muted small" style="margin-bottom:12px">From the 1st of the month to today, oldest first. Total ${money(sum(list, e => e.cost))}.</p>
+    <div class="cat-gallery">${cards}</div>`;
+}
+function tileSoon(){
+  const rows = soonItems();
+  if(!rows.length) return empty(`Nothing is running out within ${SOON_DAYS} days.`);
+  return `<table class="mini"><thead><tr><th>Item</th><th>Last bought</th><th>Runs out</th><th>Days left</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${esc(x.it.name)}</td><td>${fmtDate(x.it.lastReg.date)}</td><td>${fmtDate(x.st.date)}</td>
+      <td>${leftBadge(daysTo(x.st.date))}</td></tr>`).join('')}</tbody></table>`;
+}
+function tileShopping(){
+  const rows = soonItems();
+  if(!rows.length) return empty(`Nothing is running out within ${SOON_DAYS} days.`);
+  const total = sum(rows, x => x.it.lastReg.cost);
+  return `<table class="mini"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Per unit</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${esc(x.it.name)}</td><td>${qtyLabel(x.it.lastReg)}</td><td>${money(x.it.lastReg.cost)}</td><td>${itemPrice(x.it.lastReg) || '—'}</td></tr>`).join('')}
+    <tr><td class="total-row" colspan="2">Total</td><td class="total-row">${money(total)}</td><td></td></tr></tbody></table>`;
+}
+function tilePrice(){
+  const rows = priceChanges();
+  if(!rows.length) return empty('No price changes yet. You need at least two purchases of an item with a quantity.');
+  return `<table class="mini"><thead><tr><th>Item</th><th>Old price / unit</th><th>New price / unit</th><th>Difference</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${money(r.old)}</td><td>${money(r.now)}</td>
+      <td style="color:${r.diff > 0 ? 'var(--bad)' : 'var(--light-sage)'}">${r.diff > 0 ? '+' : ''}${money(r.diff)} (${r.pct > 0 ? '+' : ''}${r.pct.toFixed(0)}%)</td></tr>`).join('')}</tbody></table>`;
+}
+function tileCheapest(){
+  const rows = cheapestRows();
+  if(!rows.length) return empty('No items with a quantity yet.');
+  return `<table class="mini"><thead><tr><th>Item</th><th>Latest price / unit</th><th>Lowest ever</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${money(r.latest)}</td><td>${money(r.low)}</td>
+      <td>${r.isLow ? '<span class="badge green">Lowest</span>' : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+function tileUpcoming(){
+  const ev = upcomingEvents(7);
+  if(ui.tileView === 'week'){
+    const t = todayStr(), days = [0,1,2,3,4,5,6].map(i => addDays(t, i));
+    const cols = days.map((d, i) => {
+      const list = ev.filter(x => x.date === d || (i === 0 && x.date < t));
+      return `<div class="wk-day${i === 0 ? ' today' : ''}">
+        <div class="wk-head"><div><span class="wk-dow">${i === 0 ? 'Today' : parseD(d).toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${parseD(d).getDate()}</strong></div></div>
+        <div class="wk-list">${list.length ? list.map(x => `<div class="wk-item" style="--c:${catColor(x.name)}"><span class="wk-name">${esc(x.name)}</span>
+          <span class="wk-meta">${x.type} · ${x.date < t ? `overdue ${daysBetween(x.date, t)}d` : x.date === t ? 'today' : `in ${daysTo(x.date)}d`}</span></div>`).join('') : '<p class="muted small">Nothing</p>'}</div>
+      </div>`;
+    }).join('');
+    return `<p class="muted small" style="margin-bottom:12px">The next 7 days, starting today.</p><div class="cal-scroll"><div class="wk-grid wk-7">${cols}</div></div>`;
+  }
+  if(!ev.length) return empty('Nothing due in the next 7 days.');
+  return `${seeTableEvents(ev)}`;
+}
+function seeTableEvents(ev){
+  const t = todayStr();
+  return `<table class="mini"><thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Days left</th><th>Amount</th></tr></thead><tbody>
+    ${ev.map(x => `<tr><td>${fmtDate(x.date)}</td><td>${esc(x.name)}</td><td>${x.type}</td><td>${leftBadge(daysBetween(t, x.date))}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table>`;
+}
+function tileOneoffs(){
+  const list = db.entries.filter(e => e.oneOff);
+  if(ui.tileView === 'calendar'){
+    const a = parseD(ui.tileAnchor), y = a.getFullYear(), m = a.getMonth();
+    const byDay = {};
+    list.forEach(e => { (byDay[e.date] = byDay[e.date] || []).push(e); });
+    const grid = monthGrid(y, m, {
+      act:'tileday', picked:ui.tileDay,
+      chips:key => (byDay[key] || []).map(purChip),
+      foot:key => byDay[key] ? money(sum(byDay[key], e => e.cost)) : ''
+    });
+    const detail = ui.tileDay && byDay[ui.tileDay]
+      ? `<ul class="glist" style="margin-top:12px">${byDay[ui.tileDay].map(e => `<li><div><strong>${esc(e.item)}</strong><small>${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div><span>${money(e.cost)}</span></li>`).join('')}</ul>`
+      : `<p class="muted small" style="margin-top:12px">Tap a day to see its one-offs.</p>`;
+    return tileMonthNav() + grid + detail;
+  }
+  if(!list.length) return empty('No one-off purchases yet.');
+  const sorted = list.slice().sort(byDateDesc);
+  return `<p class="muted small" style="margin-bottom:10px">All one-off purchases · ${money(sum(list, e => e.cost))} total</p>
+    <table class="mini"><thead><tr><th>Date</th><th>Item</th><th>Notes</th><th>Total</th></tr></thead><tbody>
+    ${sorted.map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.item)}</td><td class="muted small">${esc(e.notes)}</td><td>${money(e.cost)}</td></tr>`).join('')}</tbody></table>`;
+}
+function tileBusiest(){
+  const totals = {}, counts = {};
+  db.entries.forEach(e => { totals[e.date] = (totals[e.date] || 0) + e.cost; counts[e.date] = (counts[e.date] || 0) + 1; });
+  if(ui.tileView === 'month'){
+    const a = parseD(ui.tileAnchor), y = a.getFullYear(), m = a.getMonth();
+    const byDay = entriesByDate();
+    const grid = monthGrid(y, m, {
+      act:'tileday', picked:ui.tileDay,
+      foot:key => totals[key] ? money(totals[key]) : ''
+    });
+    const detail = ui.tileDay && byDay[ui.tileDay]
+      ? `<ul class="glist" style="margin-top:12px">${byDay[ui.tileDay].map(e => `<li><div><strong>${esc(e.item)}</strong><small>${qtyLabel(e)}</small></div><span>${money(e.cost)}</span></li>`).join('')}</ul>`
+      : `<p class="muted small" style="margin-top:12px">Tap a day to see what was bought.</p>`;
+    return tileMonthNav() + grid + detail;
+  }
+  const days = Object.keys(totals).sort().reverse();
+  if(!days.length) return empty('No spending yet.');
+  return `<table class="mini"><thead><tr><th>Date</th><th>Purchases</th><th>Total spent</th></tr></thead><tbody>
+    ${days.map(d => `<tr><td>${fmtDate(d)}</td><td>${counts[d]}</td><td>${money(totals[d])}</td></tr>`).join('')}</tbody></table>`;
+}
+
 /* ================= SETTINGS ================= */
 function renderSettings(){
   $('currency').value = db.settings.currency;
   const cat = catalog();
-  const items = knownItems();
+  const items = knownItems().filter(it => !it.sub);
   const tiles = cat.cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => {
     const its = items.filter(it => cat.itemCat[it.key] === c.id);
     return tileHtml(c.id, c.name, c.color, its.length, sum(its, it => it.total));
   });
   const loose = items.filter(it => !cat.itemCat[it.key]);
   if(loose.length) tiles.push(tileHtml('', 'Uncategorised', UNCAT_COLOR, loose.length, sum(loose, it => it.total)));
-  $('catGallery').innerHTML = tiles.length
-    ? tiles.join('')
-    : `<p class="muted">No categories yet. Create one to start grouping your items.</p>`;
+  $('catGallery').innerHTML = tiles.length ? tiles.join('') : `<p class="muted">No categories yet. Create one to start grouping your items.</p>`;
   renderLayoutSettings();
-  renderMoneySettings();
   renderSubsSettings();
   renderSettingsOrder();
+  updateSubSummary();
 }
 
 const slotList = rows => { const out = []; rows.forEach((r, ri) => r.ids.forEach((_, si) => out.push([ri, si]))); return out; };
 
 function renderLayoutSettings(){
   const L = db.settings.dash;
-
-  // Top row: four column slots
   $('slotGrid').innerHTML = L.tiles.map((id, i) =>
     `<div class="slot ${id ? '' : 'empty'}"><span class="muted small">Column ${i + 1}</span><strong>${id ? esc(tileName(id)) : 'Empty'}</strong></div>`).join('');
-
-  // Full tile list in page order, each with a column choice
   $('tileList').innerHTML = L.order.map(id => {
     const col = L.tiles.indexOf(id);
     return `<li><span class="name">${esc(tileName(id))}</span>
@@ -1669,8 +1979,6 @@ function renderLayoutSettings(){
         ${[0,1,2,3].map(c => `<option value="${c}" ${col === c ? 'selected' : ''}>Column ${c + 1}</option>`).join('')}
       </select></li>`;
   }).join('');
-
-  // Section rows
   const flat = slotList(L.rows);
   const opts = sel => `<option value="">Empty</option>` +
     SECTIONS.map(s => `<option value="${s.id}" ${sel === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
@@ -1702,49 +2010,120 @@ function renderLayoutSettings(){
       </div>
     </div>`).join('')
     : `<p class="muted small" style="margin-bottom:12px">No rows yet. Add a row above.</p>`;
-
   const placed = L.rows.flatMap(r => r.ids).filter(Boolean);
   const unplaced = SECTION_IDS.filter(id => !placed.includes(id));
-  $('unplacedNote').textContent = unplaced.length
-    ? `Not on the dashboard: ${unplaced.map(sectionName).join(', ')}.`
-    : 'All sections are on the dashboard.';
+  $('unplacedNote').textContent = unplaced.length ? `Not on the dashboard: ${unplaced.map(sectionName).join(', ')}.` : 'All sections are on the dashboard.';
 }
 
-function renderMoneySettings(){
-  const all = moneyLeft('all'), cur = moneyLeft('current');
-  $('moneySummary').innerHTML = `<p><span class="muted small">All time</span> <strong style="color:${all.value < 0 ? 'var(--bad)' : 'var(--gold)'}">${money(all.value)}</strong></p>
-    <p><span class="muted small">Current</span> <strong style="color:${cur.value < 0 ? 'var(--bad)' : 'var(--gold)'}">${money(cur.value)}</strong> <span class="muted small">${esc(cur.note)}</span></p>`;
-  const log = db.settings.money.slice().sort((a, b) => b.date.localeCompare(a.date));
-  $('moneyList').innerHTML = log.length
-    ? log.map(x => `<li><div class="name"><strong>${money(x.amount)}</strong><small class="muted small"> · ${fmtDate(x.date)}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
-        <button class="icon-btn danger" data-act="delmoney" data-id="${x.id}" title="Delete">🗑</button></li>`).join('')
-    : `<li class="muted small">No money added yet.</li>`;
+function schedFromForm(){
+  const freq = $('s_freq').value, mode = $('s_mode').value;
+  return mode === 'every' ? `every ${$('s_every').value || 1} ${FREQ_LABEL[freq]}s` : `on ${$('s_on').value || '…'}`;
+}
+// On days for the chosen frequency: weekdays, days of the month, or MM-DD dates
+function parseOn(freq, text){
+  const parts = String(text || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+  if(!parts.length) return null;
+  if(freq === 'weekly'){
+    const idx = parts.map(p => WEEKDAYS.findIndex(w => w.toLowerCase() === p.slice(0, 3).toLowerCase()));
+    return idx.some(i => i < 0) ? null : [...new Set(idx)].sort((a, b) => a - b);
+  }
+  if(freq === 'monthly'){
+    const n = parts.map(Number);
+    return n.some(v => !Number.isInteger(v) || v < 1 || v > 31) ? null : [...new Set(n)].sort((a, b) => a - b);
+  }
+  return parts.some(p => !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p)) ? null : [...new Set(parts)].sort();
+}
+function updateSubSummary(){
+  const freq = $('s_freq').value, mode = $('s_mode').value;
+  $('s_onWrap').hidden = mode !== 'on';
+  $('s_everyWrap').hidden = mode !== 'every';
+  $('s_everyHint').textContent = FREQ_LABEL[freq] + 's';
+  $('s_onHint').textContent = freq === 'weekly' ? 'Weekdays, e.g. Mon, Thu' : freq === 'monthly' ? 'Days of the month, e.g. 1, 15' : 'Dates as MM-DD, e.g. 03-01, 09-01';
+  $('s_on').placeholder = freq === 'weekly' ? 'Mon, Thu' : freq === 'monthly' ? '1, 15' : '03-01';
+  const on = mode === 'on' ? parseOn(freq, $('s_on').value) : null;
+  const cfg = { freq, mode, on: on || [], every: Number($('s_every').value) || 1 };
+  const times = mode === 'on' ? (on ? on.length : 0) : 1;
+  $('s_summary').textContent = mode === 'on' && !on
+    ? 'Enter the days in the On field.'
+    : `${times} time${times === 1 ? '' : 's'} per ${FREQ_LABEL[freq]} · ${schedText(cfg)}`;
+}
+function clearSubForm(){
+  ['s_name','s_person','s_account','s_amt','s_on'].forEach(id => $(id).value = '');
+  $('s_every').value = 1;
+  $('s_freq').value = 'monthly'; $('s_mode').value = 'on';
+  $('s_start').value = todayStr();
+  $('s_editkey').value = '';
+  $('s_submit').textContent = '+ Add subscription';
+  $('s_cancel').hidden = true;
+  updateSubSummary();
+}
+function editSub(key){
+  const c = subOf(key); if(!c) return;
+  $('s_name').value = c.name;
+  $('s_person').value = c.person || '';
+  $('s_account').value = c.account || '';
+  $('s_amt').value = c.amount;
+  $('s_freq').value = c.freq;
+  $('s_mode').value = c.mode;
+  $('s_every').value = c.every || 1;
+  $('s_on').value = c.mode === 'on' ? c.on.map(v => c.freq === 'weekly' ? WEEKDAYS[v] : v).join(', ') : '';
+  $('s_start').value = c.start || todayStr();
+  $('s_editkey').value = key;
+  $('s_submit').textContent = 'Save subscription';
+  $('s_cancel').hidden = false;
+  updateSubSummary();
+  $('s_name').focus();
+}
+function saveSubForm(){
+  const name = $('s_name').value.trim();
+  const amount = Number($('s_amt').value);
+  const freq = $('s_freq').value, mode = $('s_mode').value;
+  const every = Number($('s_every').value);
+  const start = $('s_start').value || todayStr();
+  if(!name){ toast('Enter the item name'); return; }
+  if($('s_amt').value.trim() === '' || !(amount >= 0)){ toast('Enter the usual amount'); return; }
+  let on = [];
+  if(mode === 'on'){
+    on = parseOn(freq, $('s_on').value);
+    if(!on){ toast('Check the days in the On field'); return; }
+  } else if(!(Number.isInteger(every) && every >= 1)){ toast('Enter how often, for example 2'); return; }
+  const key = norm(name), editKey = $('s_editkey').value;
+  if(editKey && editKey !== key) delete subsMap()[editKey];
+  subsMap()[key] = { name, person:$('s_person').value.trim(), account:$('s_account').value.trim(), amount, freq, mode,
+    on: mode === 'on' ? on : [], every: mode === 'every' ? every : 1, start };
+  const cat = catalog();
+  if(!knownItems().some(it => it.key === key)) cat.items.push(name);
+  save(); clearSubForm(); renderAll();
+  toast(editKey ? 'Subscription updated' : 'Subscription added');
 }
 
-function placeOptions(sel){
-  return PLACES.map(([v, l]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${l}</option>`).join('');
-}
 function renderSubsSettings(){
   const keys = subList();
   $('subsList').innerHTML = keys.length ? keys.map(k => {
-    const s = subOf(k);
-    return `<div class="sub-row" data-key="${esc(k)}">
-      <strong>${esc(nameOfKey(k))}</strong>
-      <label class="field">Day<input class="s_day" type="number" min="1" max="31" step="1" value="${s.day}"></label>
-      <label class="field">Amount<input class="s_amt" type="number" step="any" min="0" value="${s.amount}"></label>
-      <label class="field">Ring in<select class="s_place">${placeOptions(s.place || 'own')}</select></label>
+    const c = subOf(k), d = subDue(k);
+    const who = [c.person, c.account].filter(Boolean).map(esc).join(' · ');
+    return `<div class="sub-row">
+      <div><strong>${esc(c.name)}</strong><small class="muted small" style="display:block">${who ? who + ' · ' : ''}${money(c.amount)} · ${esc(c.freq)} · ${schedText(c)}</small>
+        <small class="muted small" style="display:block">${d ? `Next: ${fmtDate(d.date)}` : 'No upcoming renewals'}</small></div>
       <div class="btn-row" style="margin:0">
-        <button class="btn small-btn" data-act="subsave" data-key="${esc(k)}">Save</button>
+        <button class="btn small-btn" data-act="subedit" data-key="${esc(k)}">Edit</button>
         <button class="btn small-btn danger" data-act="subremove" data-key="${esc(k)}">Remove</button>
       </div></div>`;
   }).join('') : `<p class="muted small" style="margin-bottom:10px">No subscriptions yet.</p>`;
+}
+
+function tileHtml(id, name, color, count, total){
+  const inner = `<div class="cat-band" style="--c:${color}"></div>
+    <div class="cat-body"><h4>${esc(name)}</h4><small>${plural(count, 'item')} · ${money(total)}</small></div>`;
+  return id
+    ? `<button type="button" class="cat-tile" data-act="opencat" data-id="${esc(id)}">${inner}</button>`
+    : `<div class="cat-tile" style="cursor:default">${inner}</div>`;
 }
 
 /* ================= LAYOUT ACTIONS ================= */
 const L = () => db.settings.dash;
 function layoutChanged(){ save(); renderAll(); }
 
-// Put a tile in a column (0 to 3), or take it off the row (null)
 function setTileCol(id, col){
   const T = L().tiles;
   const cur = T.indexOf(id);
@@ -1752,8 +2131,6 @@ function setTileCol(id, col){
   if(col !== null) T[col] = id;
   layoutChanged();
 }
-
-// Move a tile up or down the All tiles page
 function moveTile(id, dir){
   const o = L().order;
   const i = o.indexOf(id), j = i + dir;
@@ -1761,19 +2138,15 @@ function moveTile(id, dir){
   [o[i], o[j]] = [o[j], o[i]];
   layoutChanged();
 }
-
 function addRow(type){
   L().rows.push({ type, ids: type === 'full' ? [null] : [null, null] });
   layoutChanged();
 }
-
 function removeRow(ri){
   L().rows.splice(ri, 1);
   layoutChanged();
   toast('Row removed');
 }
-
-// Switching type keeps the first section. Going from half to full drops the second one.
 function setRowType(ri, type){
   const r = L().rows[ri]; if(!r) return;
   const before = r.ids.filter(Boolean).length;
@@ -1782,16 +2155,12 @@ function setRowType(ri, type){
   if(type === 'full' && before > 1) toast('Only one section fits a full width row');
   layoutChanged();
 }
-
-// Choose a section for a slot. If it is already placed elsewhere, it moves here.
 function setSlot(ri, si, id){
   const rows = L().rows;
   if(id) rows.forEach(r => r.ids.forEach((x, k) => { if(x === id) r.ids[k] = null; }));
   rows[ri].ids[si] = id || null;
   layoutChanged();
 }
-
-// Swap a section with the slot before or after it, in dashboard order
 function moveSlot(ri, si, dir){
   const rows = L().rows, flat = slotList(rows);
   const p = flat.findIndex(([a, b]) => a === ri && b === si), q = p + dir;
@@ -1802,8 +2171,6 @@ function moveSlot(ri, si, dir){
   rows[rb].ids[sb] = t;
   layoutChanged();
 }
-
-// Move a settings card up or down the Settings tab
 function movePanel(id, dir){
   const p = db.settings.dash.panels;
   const i = p.indexOf(id), j = i + dir;
@@ -1811,7 +2178,8 @@ function movePanel(id, dir){
   [p[i], p[j]] = [p[j], p[i]];
   layoutChanged();
 }
-  // Puts the top navigation tabs in the saved order
+
+// Puts the top navigation tabs in the saved order
 function renderTabs(){
   const nav = document.querySelector('header .tabs');
   if(!nav || !db) return;
@@ -1861,7 +2229,6 @@ function wireTabDrag(){
   });
 }
 
-// Move a dashboard section row up or down
 function moveRow(ri, dir){
   const rows = L().rows;
   const j = ri + dir;
@@ -1869,13 +2236,11 @@ function moveRow(ri, dir){
   [rows[ri], rows[j]] = [rows[j], rows[ri]];
   layoutChanged();
 }
-
 function panelCard(id){
   const p = SETTINGS_PANELS.find(x => x.id === id);
   const el = p ? document.querySelector('#view-settings ' + p.sel) : null;
   return el ? el.closest('.card') : null;
 }
-
 // Puts the Settings cards in the saved order and adds up and down arrows to each
 function renderSettingsOrder(){
   const grid = document.querySelector('#view-settings .settings-grid');
@@ -1897,80 +2262,26 @@ function renderSettingsOrder(){
 function deleteItem(key){
   const it = knownItems().find(x => x.key === key);
   if(!it) return;
-  const msg = it.count
-    ? `Delete "${it.name}" and all ${it.count} of its purchases?`
-    : `Remove "${it.name}" from the list?`;
+  const msg = it.count ? `Delete "${it.name}" and all ${it.count} of its purchases?` : `Remove "${it.name}" from the list?`;
   if(!confirm(msg)) return;
   db.entries = db.entries.filter(e => norm(e.item) !== key);
   delete db.settings.categories[key];
-  delete db.settings.subs[key];
+  delete subsMap()[key];
   const cat = catalog();
   delete cat.itemCat[key];
   cat.items = cat.items.filter(n => norm(n) !== key);
   save(); renderAll(); toast('Item deleted');
 }
-
 function clearAll(){
-  if(!confirm('Delete ALL purchases, items, subscriptions and money entries? Export a CSV first if you want a backup.')) return;
+  if(!confirm('Delete ALL purchases, items and subscriptions? Export a CSV first if you want a backup.')) return;
   db.entries = [];
   db.settings.categories = {};
   db.settings.catalog = { cats:[], itemCat:{}, items:[] };
   db.settings.subs = {};
-  db.settings.money = [];
   save(); renderAll(); toast('All data cleared');
 }
 
 /* ================= CATEGORIES ================= */
-function catalog(){
-  const c = db.settings.catalog || (db.settings.catalog = {});
-  if(!Array.isArray(c.cats)) c.cats = [];
-  if(!c.itemCat || typeof c.itemCat !== 'object') c.itemCat = {};
-  if(!Array.isArray(c.items)) c.items = [];
-  return c;
-}
-const catById = id => catalog().cats.find(c => c.id === id) || null;
-const catNameOf = key => { const c = catById(catalog().itemCat[key]); return c ? c.name : 'Uncategorised'; };
-function setItemCat(key, catId){
-  const c = catalog();
-  if(catId && catById(catId)) c.itemCat[key] = catId;
-  else delete c.itemCat[key];
-}
-
-// Items from purchases, items created in categories, and subscriptions
-function knownItems(){
-  const map = new Map();
-  getItems().forEach(it => map.set(it.key, { key:it.key, name:it.name, count:it.count, total:it.total, latest:it.latest, lastReg:it.lastReg, sub:it.sub }));
-  catalog().items.forEach(n => {
-    const k = norm(n);
-    if(k && !map.has(k)) map.set(k, { key:k, name:String(n).trim(), count:0, total:0, latest:null, lastReg:null, sub:subOf(k) });
-  });
-  Object.keys(subsMap()).forEach(k => {
-    if(!map.has(k)) map.set(k, { key:k, name:subsMap()[k].name || k, count:0, total:0, latest:null, lastReg:null, sub:subOf(k) });
-  });
-  return [...map.values()].sort((a, b) => byText(a.name, b.name));
-}
-
-function createItem(){
-  const id = $('c_id').value;
-  const name = ($('c_new').value || '').trim();
-  if(!id){ toast('Save the category first'); return; }
-  if(!name){ toast('Type an item name first'); return; }
-  const cat = catalog();
-  const key = norm(name);
-  if(!knownItems().some(it => it.key === key)) cat.items.push(name);
-  cat.itemCat[key] = id;
-  save(); renderAll(); renderCatItems();
-  toast(`Added ${name}`);
-}
-
-function tileHtml(id, name, color, count, total){
-  const inner = `<div class="cat-band" style="--c:${color}"></div>
-    <div class="cat-body"><h4>${esc(name)}</h4><small>${plural(count, 'item')} · ${money(total)}</small></div>`;
-  return id
-    ? `<button type="button" class="cat-tile" data-act="opencat" data-id="${esc(id)}">${inner}</button>`
-    : `<div class="cat-tile" style="cursor:default">${inner}</div>`;
-}
-
 function openCatModal(id){
   const c = id ? catById(id) : null;
   $('c_id').value = c ? c.id : '';
@@ -1992,7 +2303,6 @@ function renderCatItems(){
   const all = knownItems();
   const mine = id ? all.filter(it => cat.itemCat[it.key] === id) : [];
   const others = all.filter(it => cat.itemCat[it.key] !== id);
-
   $('c_items').innerHTML = !id
     ? `<li class="muted small">Save the category first, then add items to it.</li>`
     : mine.length ? mine.map(it => `<li>
@@ -2004,7 +2314,6 @@ function renderCatItems(){
         <button class="icon-btn danger" title="Delete item and all its purchases" data-act="itemdel" data-item="${esc(it.key)}">🗑</button>
       </li>`).join('')
     : `<li class="muted small">No items in this category yet.</li>`;
-
   $('c_add').innerHTML = !id ? '' : `
     <div class="cat-add-row">
       <input id="c_new" maxlength="60" placeholder="New item name, e.g. Mango">
@@ -2016,7 +2325,18 @@ function renderCatItems(){
       <button type="button" class="btn" data-act="itemadd">+ Add existing</button>
     </div>` : ''}`;
 }
-
+function createItem(){
+  const id = $('c_id').value;
+  const name = ($('c_new').value || '').trim();
+  if(!id){ toast('Save the category first'); return; }
+  if(!name){ toast('Type an item name first'); return; }
+  const cat = catalog();
+  const key = norm(name);
+  if(!knownItems().some(it => it.key === key)) cat.items.push(name);
+  cat.itemCat[key] = id;
+  save(); renderAll(); renderCatItems();
+  toast(`Added ${name}`);
+}
 function saveCategory(){
   const id = $('c_id').value;
   const name = $('c_name').value.trim();
@@ -2039,7 +2359,6 @@ function saveCategory(){
   save(); renderAll(); renderCatItems();
   toast('Category saved');
 }
-
 function deleteCategory(){
   const id = $('c_id').value;
   const c = catById(id);
@@ -2051,8 +2370,6 @@ function deleteCategory(){
   Object.keys(cat.itemCat).forEach(k => { if(cat.itemCat[k] === id) delete cat.itemCat[k]; });
   save(); closeCat(); renderAll(); toast('Category deleted');
 }
-
-// Renames an item across all its purchases, moves its subscription settings, and applies a colour
 function saveItem(oldKey, newName, color){
   newName = newName.trim();
   if(!newName){ toast('Item name cannot be empty'); return; }
@@ -2078,90 +2395,107 @@ function saveItem(oldKey, newName, color){
   toast('Item saved');
 }
 
-/* ================= ADD / EDIT / DELETE ================= */
+/* ================= PURCHASE FORM ================= */
+const kindOf = v => v.oneOff ? 'oneoff' : v.subPay ? 'sub' : v.recurring ? 'recur' : 'regular';
+
+function readForm(){
+  const num = id => { const s = $(id).value.trim(); return s === '' ? NaN : Number(s); };
+  return {
+    id: $('f_id').value,
+    date: $('f_date').value,
+    item: $('f_item').value.trim(),
+    noQty: $('f_noqty').checked,
+    qty: num('f_qty'),
+    unit: $('f_unit').value,
+    cost: num('f_cost'),
+    notes: $('f_notes').value.trim(),
+    oneOff: $('f_oneoff').checked,
+    subPay: $('f_subpay').checked,
+    recurring: $('f_recur').checked,
+    nextDue: $('f_nextdue').value,
+    runOut: $('f_runout').value,
+    ranOut: $('f_ranout').value,
+    notYet: $('f_notyet').checked,
+    estDate: $('f_estdate').value
+  };
+}
+
+// The previous regular purchase that needs a run-out answer before this new purchase is added
+function restockTarget(){
+  if($('f_id').value) return null;
+  const v = readForm();
+  if(kindOf(v) !== 'regular' || !v.item) return null;
+  const p = lastRegFor(norm(v.item));
+  return p && (!p.runOut || p.runKind === 'estimated') ? p : null;
+}
+
 function openForm(id, pre = {}){
   const e = id ? db.entries.find(x => x.id === id) : null;
   const itemName = e ? e.item : (pre.item || '');
   const key = norm(itemName);
   const sub = subOf(key);
-  const last = e ? null : findLatest(itemName);
+  const prev = e ? null : lastRegFor(key);
   $('entryForm').reset();
   document.querySelectorAll('.err').forEach(s => s.textContent = '');
   renderFilters();
   $('formTitle').textContent = e ? 'Edit purchase'
     : pre.subPay ? `Log ${itemName} payment`
+    : pre.recur ? `Log ${itemName} payment`
     : pre.item ? `Restock ${pre.item}` : 'Add purchase';
   $('deleteBtn').hidden = !e;
   $('f_id').value = e ? e.id : '';
   $('f_date').value = e ? e.date : (pre.date || todayStr());
   $('f_item').value = itemName;
   $('f_cat').value = catalog().itemCat[key] || '';
-  $('f_qty').value = e ? e.qty : '';
-  const unitSrc = e || last;
-  $('f_unit').value = unitSrc ? (UNITS.includes(unitSrc.unit) ? unitSrc.unit : 'other') : 'pcs';
+  $('f_noqty').checked = e ? e.qty === null : !!(prev && prev.qty === null);
+  $('f_qty').value = e && e.qty !== null ? e.qty : '';
+  $('f_unit').value = e ? (e.unit || 'pcs') : (prev && prev.unit ? (UNITS.includes(prev.unit) ? prev.unit : 'other') : 'pcs');
   $('f_cost').value = e ? e.cost : (pre.cost !== undefined ? pre.cost : (sub ? sub.amount : ''));
-  $('f_days').value = e ? (e.days || '') : (last ? last.days : '');
   $('f_notes').value = e ? (e.notes || '') : '';
-  $('f_oneoff').checked = e ? !!e.oneOff : false;
-  $('f_issub').checked = !!sub;
-  $('f_subday').value = sub ? sub.day : '';
-  $('f_subamt').value = sub ? sub.amount : '';
-  $('f_subplace').value = sub ? (sub.place || 'own') : 'own';
-  $('f_subpay').checked = e ? !!e.subPay : ('subPay' in pre ? !!pre.subPay : !!sub);
+  $('f_oneoff').checked = e ? e.oneOff : false;
+  $('f_subpay').checked = e ? e.subPay : !!pre.subPay;
+  $('f_recur').checked = e ? e.recurring : !!pre.recur;
+  $('f_nextdue').value = e ? (e.nextDue || '') : '';
+  $('f_runout').value = e ? (e.runOut || '') : '';
+  $('f_ranout').value = '';
+  $('f_notyet').checked = false;
+  const avgEst = prev ? (itemOf(key) && itemOf(key).avgDays !== null ? addDays(prev.date, Math.round(itemOf(key).avgDays)) : (prev.runOut || '')) : '';
+  $('f_estdate').value = avgEst;
   applyFlags();
-  updatePreview();
+  updateForm();
   $('modal').classList.add('open');
   setTimeout(() => $('f_item').focus(), 50);
 }
-
 function closeForm(){ $('modal').classList.remove('open'); }
 
-// One-off and subscription payment are mutually exclusive. Days only matter for regular purchases.
+// One-off, subscription payment and recurring are mutually exclusive
 function applyFlags(){
-  const oneOff = $('f_oneoff'), issub = $('f_issub'), subpay = $('f_subpay');
-  if(oneOff.checked) subpay.checked = false;
-  if(subpay.checked) oneOff.checked = false;
-  if(!issub.checked) subpay.checked = false;
-  $('subBox').hidden = !issub.checked;
-  $('wrapDays').hidden = oneOff.checked || subpay.checked;
+  const ids = ['f_oneoff','f_subpay','f_recur'];
+  ids.forEach(id => {
+    if($(id).checked) ids.filter(x => x !== id).forEach(x => { $(x).checked = false; });
+  });
 }
 
-function readForm(){
-  const num = id => { const s = $(id).value.trim(); return s === '' ? NaN : Number(s); };
-  const issub = $('f_issub').checked;
-  return {
-    id: $('f_id').value,
-    date: $('f_date').value,
-    item: $('f_item').value.trim(),
-    qty: num('f_qty'),
-    unit: $('f_unit').value,
-    cost: num('f_cost'),
-    days: num('f_days'),
-    notes: $('f_notes').value.trim(),
-    oneOff: $('f_oneoff').checked,
-    issub,
-    subPay: issub && $('f_subpay').checked,
-    subday: num('f_subday'),
-    subamt: num('f_subamt'),
-    subplace: $('f_subplace').value
-  };
-}
-
-function updatePreview(){
-  const v = readForm();
-  const p = $('preview');
-  const prev = !v.id && v.item ? findLatest(v.item) : null;
-  const restockLine = prev
-    ? `<div><strong>Restocking ${esc(prev.item)}</strong> · last bought ${fmtDate(prev.date)} · lasts ${prev.days} d. This resets its timer.</div>` : '';
+function updateForm(){
+  const v = readForm(), kind = kindOf(v);
+  const target = restockTarget();
+  $('qtyWrap').hidden = v.noQty;
+  $('recurWrap').hidden = kind !== 'recur';
+  $('runoutWrap').hidden = !($('f_id').value && kind === 'regular');
+  $('restockBox').hidden = !target;
+  if(target){
+    const days = daysBetween(target.date, todayStr());
+    $('restockQ').innerHTML = `<strong>${days} days</strong> passed since you last purchased this item (${fmtDate(target.date)}). When did you run out?`;
+    $('ranOutWrap').hidden = v.notYet;
+    $('estWrap').hidden = !v.notYet;
+  }
   let line;
-  if(v.oneOff) line = `<div>One-off purchase. Counts in spending only, not in rings or Top item.</div>`;
-  else if(v.subPay) line = `<div>Subscription payment. Counts in spending and marks this month's renewal as paid.</div>`;
-  else if(v.qty > 0 && v.cost >= 0 && Number.isInteger(v.days) && v.days > 0 && v.date)
-    line = `<div><strong>${money(v.cost / v.qty)}</strong> per ${esc(v.unit)} &nbsp;·&nbsp; <strong>${money(v.cost / v.days)}</strong> per day &nbsp;·&nbsp; runs out ${fmtDate(addDays(v.date, v.days))}</div>`;
-  else line = `<div>Enter quantity, cost and days to see per-unit and per-day figures.</div>`;
-  const subLine = v.issub
-    ? `<div>Subscription: renews on day ${Number.isInteger(v.subday) ? v.subday : '?'} · usual ${money(v.subamt || 0)} · ring in ${esc((PLACES.find(p => p[0] === v.subplace) || PLACES[0])[1].toLowerCase())}</div>` : '';
-  p.innerHTML = restockLine + line + subLine;
+  if(kind === 'oneoff') line = 'One-off purchase. Counts in spending only.';
+  else if(kind === 'sub') line = 'Subscription payment. Marks the matching renewal as paid.';
+  else if(kind === 'recur') line = 'Recurring payment. Shows in Days left until the next due date.';
+  else if(v.qty > 0 && v.cost >= 0) line = `${money(v.cost / v.qty)} per ${esc(v.unit)}`;
+  else line = v.noQty ? 'Cost only, no quantity.' : 'Enter a quantity and cost to see the price per unit.';
+  $('preview').innerHTML = `<div>${line}</div>`;
 }
 
 function removeEntry(id){
@@ -2170,40 +2504,10 @@ function removeEntry(id){
   db.entries = db.entries.filter(x => x.id !== id);
   save(); renderAll(); toast('Purchase deleted');
 }
-
-/* ================= MONEY & SUBSCRIPTION SETTINGS ================= */
-function addMoney(){
-  const amt = Number($('m_amt').value);
-  if(!(amt > 0)){ toast('Enter an amount above 0'); return; }
-  const date = $('m_date').value || todayStr();
-  db.settings.money.push({ id:uid(), date, amount:amt, note:$('m_note').value.trim() });
-  $('m_amt').value = ''; $('m_note').value = '';
-  save(); renderAll(); toast('Money added');
-}
-
-function saveSubFromRow(row, key){
-  const day = Number(row.querySelector('.s_day').value);
-  const amt = Number(row.querySelector('.s_amt').value);
-  const place = row.querySelector('.s_place').value;
-  if(!(Number.isInteger(day) && day >= 1 && day <= 31)){ toast('Renewal day must be 1 to 31'); return false; }
-  if(!(amt >= 0)){ toast('Enter the usual amount'); return false; }
-  subsMap()[key] = { ...subsMap()[key], day, amount:amt, place };
-  return true;
-}
-
-function addSub(){
-  const name = $('s_name').value.trim();
-  const day = Number($('s_day').value);
-  const amt = Number($('s_amt').value);
-  if(!name){ toast('Enter the item name'); return; }
-  if(!(Number.isInteger(day) && day >= 1 && day <= 31)){ toast('Renewal day must be 1 to 31'); return; }
-  if(!(amt >= 0) || $('s_amt').value.trim() === ''){ toast('Enter the usual amount'); return; }
-  const key = norm(name);
-  const cat = catalog();
-  if(!knownItems().some(it => it.key === key)) cat.items.push(name);
-  subsMap()[key] = { name, day, amount:amt, place:$('s_place').value };
-  $('s_name').value = ''; $('s_day').value = ''; $('s_amt').value = '';
-  save(); renderAll(); toast('Subscription added');
+function markOut(id){
+  const e = db.entries.find(x => x.id === id); if(!e) return;
+  e.runOut = todayStr(); e.runKind = 'actual';
+  save(); renderAll(); toast(`${e.item} marked out of stock`);
 }
 
 /* ================= CSV ================= */
@@ -2211,12 +2515,11 @@ function csvCell(v){
   const s = String(v ?? '');
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
-
 function exportCSV(){
-  const head = ['date','category','item','quantity','unit','total_cost','days_lasts','notes','source','one_off','subscription_payment'];
+  const head = ['date','category','item','quantity','unit','total_cost','ran_out','run_kind','notes','source','one_off','subscription_payment','recurring','next_due'];
   const lines = [head.join(','), ...db.entries.map(e =>
-    [e.date, catNameOf(norm(e.item)), e.item, e.qty, e.unit, e.cost, e.days, e.notes || '', e.source || '',
-     e.oneOff ? 'true' : 'false', e.subPay ? 'true' : 'false'].map(csvCell).join(','))];
+    [e.date, catNameOf(norm(e.item)), e.item, e.qty ?? '', e.unit, e.cost, e.runOut, e.runKind, e.notes || '', e.source || '',
+     e.oneOff ? 'true' : 'false', e.subPay ? 'true' : 'false', e.recurring ? 'true' : 'false', e.nextDue || ''].map(csvCell).join(','))];
   const blob = new Blob([lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2225,7 +2528,6 @@ function exportCSV(){
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('CSV exported');
 }
-
 function parseCSV(text){
   const rows = []; let row = [], f = '', q = false;
   for(let i = 0; i < text.length; i++){
@@ -2243,7 +2545,6 @@ function parseCSV(text){
   if(f.length || row.length){ row.push(f); rows.push(row); }
   return rows.filter(r => r.some(x => x.trim() !== ''));
 }
-
 function importCSV(file){
   if(!file) return;
   const reader = new FileReader();
@@ -2256,15 +2557,19 @@ function importCSV(file){
     let added = 0, skipped = 0;
     rows.slice(1).forEach(r => {
       const get = name => (col(name) >= 0 ? (r[col(name)] || '').trim() : '');
-      const qty = Number(get('quantity')), cost = Number(get('total_cost'));
-      const oneOff = truthy(get('one_off')), subPay = truthy(get('subscription_payment'));
-      const days = (oneOff || subPay) ? 0 : Number(get('days_lasts'));
+      const qtyRaw = get('quantity');
+      const qty = qtyRaw === '' ? null : Number(qtyRaw);
+      const cost = Number(get('total_cost'));
       const item = get('item') || get('category');
-      if(!item || !(qty > 0) || !(cost >= 0) || !(oneOff || subPay ? true : (Number.isInteger(days) && days >= 1))){ skipped++; return; }
       const date = /^\d{4}-\d{2}-\d{2}$/.test(get('date')) ? get('date') : todayStr();
-      const unit = UNITS.includes(get('unit').toLowerCase()) ? get('unit').toLowerCase() : 'other';
-      db.entries.push({ id:uid(), date, category:item, item, qty, unit, cost, days, notes:get('notes'),
-        source:get('source') || 'csv', oneOff, subPay });
+      if(!item || !(cost >= 0)){ skipped++; return; }
+      const e = newEntry({ date, item, noQty:qty === null, qty, unit:UNITS.includes(get('unit').toLowerCase()) ? get('unit').toLowerCase() : 'other',
+        cost, notes:get('notes'), oneOff:truthy(get('one_off')), subPay:truthy(get('subscription_payment')),
+        recurring:truthy(get('recurring')), nextDue:/^\d{4}-\d{2}-\d{2}$/.test(get('next_due')) ? get('next_due') : '', source:get('source') || 'csv' });
+      const days = Number(get('days_lasts'));
+      if(get('ran_out')) { e.runOut = get('ran_out'); e.runKind = get('run_kind') === 'estimated' ? 'estimated' : 'actual'; }
+      else if(days > 0) { e.runOut = addDays(date, days); e.runKind = 'actual'; }
+      db.entries.push(normEntry(e));
       added++;
     });
     save(); renderAll();
@@ -2275,13 +2580,11 @@ function importCSV(file){
 
 /* ================= CLOUD SYNC (Google Sheets) ================= */
 const CLOUD_KEY = 'pantryLedger.cloud';
-
 function loadCloud(){
   const blank = { url:'', token:'', dirty:false, initialized:false };
   try { return { ...blank, ...(JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}) }; }
   catch(err){ return blank; }
 }
-
 let cloud = loadCloud();
 let pulled = false;
 let busy = false;
@@ -2304,14 +2607,12 @@ function setStatus(msg, state){
     pill.title = msg;
   }
 }
-
 async function fetchRemote(){
   const res = await fetch(`${cloud.url}?token=${encodeURIComponent(cloud.token)}`);
   const data = await res.json();
   if(!data.ok) throw new Error(data.error || 'Could not read sheet');
   return data;
 }
-
 function queuePush(){
   if(!cloudReady()) return;
   editVersion++;
@@ -2321,7 +2622,6 @@ function queuePush(){
   setStatus('Unsaved changes…', 'busy');
   pushTimer = setTimeout(pushNow, 800);
 }
-
 async function pushNow(){
   if(!cloudReady()) return;
   if(!pulled) return pullNow();
@@ -2350,7 +2650,6 @@ async function pushNow(){
     if(again){ again = false; pushNow(); }
   }
 }
-
 async function pullNow(){
   if(!cloudReady()) return;
   setStatus('Loading from Google Sheets…', 'busy');
@@ -2358,17 +2657,13 @@ async function pullNow(){
     const data = await fetchRemote();
     pulled = true;
     if(cloud.dirty) return pushNow();
-
     if(!data.entries.length && !cloud.initialized && db.entries.length){
       cloud.dirty = true;
       persistCloud();
       return pushNow();
     }
-
     db.entries = data.entries;
-    if(data.settings){
-      db.settings = { ...db.settings, ...data.settings };
-    }
+    if(data.settings) db.settings = { ...db.settings, ...data.settings };
     normalizeColors();
     ensureSettings();
     cloud.initialized = true;
@@ -2380,7 +2675,6 @@ async function pullNow(){
     setStatus('Sync failed: ' + err.message, 'err');
   }
 }
-
 function initCloud(){
   $('syncUrl').value = cloud.url;
   $('syncToken').value = cloud.token;
@@ -2389,8 +2683,10 @@ function initCloud(){
 }
 
 /* ================= EVENTS ================= */
+function closeModals(){ closeForm(); closeCat(); $('tileModal').classList.remove('open'); }
+
 document.addEventListener('click', e => {
-  if(e.target.classList && e.target.classList.contains('modal-back')) { closeForm(); closeCat(); return; }
+  if(e.target.classList && e.target.classList.contains('modal-back')) { closeModals(); return; }
   const t = e.target.closest('[data-act]');
   if(!t || t.disabled) return;
   const id = t.dataset.id;
@@ -2400,9 +2696,15 @@ document.addEventListener('click', e => {
     case 'edit': openForm(id); break;
     case 'addon': openForm(null, { date: t.dataset.date }); break;
     case 'restock': openForm(null, { item: t.dataset.item }); break;
-    case 'subpay': openForm(null, { item: nameOfKey(t.dataset.key), date: t.dataset.date || todayStr(), subPay:true }); break;
+    case 'recurpay': openForm(null, { item: t.dataset.item, recur:true }); break;
+    case 'subpay': {
+      const c = subOf(t.dataset.key);
+      openForm(null, { item: nameOfKey(t.dataset.key), date: t.dataset.date || todayStr(), subPay:true, cost: c ? c.amount : undefined });
+      break;
+    }
+    case 'outstock': markOut(id); break;
     case 'delete': removeEntry(id); break;
-    case 'close': closeForm(); break;
+    case 'close': closeModals(); break;
     case 'sort': sortBy(t.dataset.key); break;
     case 'clearfilters': clearFilters(); break;
     case 'export': exportCSV(); break;
@@ -2410,17 +2712,36 @@ document.addEventListener('click', e => {
     case 'clearall': clearAll(); break;
     // Dashboard
     case 'barmode': ui.barMode = t.dataset.mode; renderMonth(); break;
-    case 'barscale': ui.barScale = t.dataset.mode; renderMonth(); break;
+    case 'barscale': ui.barScale = t.dataset.mode; ui.barPick = null; renderMonth(); break;
+    case 'barpick': {
+      const label = t.dataset.label + ' ' + (ui.barScale === 'weeks' ? '(week)' : '');
+      const same = ui.barPick && ui.barPick.start === t.dataset.start;
+      ui.barPick = same ? null : { start:t.dataset.start, end:t.dataset.end, label:fmtShort(t.dataset.start) + ' – ' + fmtShort(t.dataset.end) };
+      renderMonth();
+      break;
+    }
+    case 'barclear': ui.barPick = null; renderMonth(); break;
     case 'leftmode': ui.leftMode = t.dataset.mode; renderLeft(); break;
-    case 'moneymode': ui.moneyMode = t.dataset.mode; renderDashboard(); renderTilePage(); break;
-    case 'calprev': ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() - 1, 1); renderMonth(); break;
-    case 'calnext': ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + 1, 1); renderMonth(); break;
-    case 'caltoday': { const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); renderMonth(); break; }
-    case 'calday': { const key = t.dataset.date; ui.calDay = ui.calDay === key ? null : key; renderMonth(); break; }
     case 'spendmode': ui.spendingMode = t.dataset.mode; ui.donutCat = null; renderDonut(); break;
+    case 'spendmore': ui.showAllSpend = !ui.showAllSpend; renderDonut(); break;
     case 'donutcat': ui.donutCat = t.dataset.id; renderDonut(); break;
     case 'donutback': ui.donutCat = null; renderDonut(); break;
+    case 'calprev': ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() - 1, 1); ui.calDay = null; renderMonth(); break;
+    case 'calnext': ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + 1, 1); ui.calDay = null; renderMonth(); break;
+    case 'caltoday': { const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); ui.calDay = null; renderMonth(); break; }
+    case 'calday': { const key = t.dataset.date; ui.calDay = ui.calDay === key ? null : key; renderMonth(); break; }
     case 'tilemove': moveTile(id, Number(t.dataset.dir)); break;
+    // Tile detail panel
+    case 'tile': openTile(id); break;
+    case 'tileclose': closeModals(); break;
+    case 'tileview': ui.tileView = t.dataset.mode; ui.tileDay = null; renderTileModal(); break;
+    case 'tilemonth': {
+      const a = parseD(ui.tileAnchor);
+      ui.tileAnchor = ymd(new Date(a.getFullYear(), a.getMonth() + Number(t.dataset.dir), 1));
+      ui.tileDay = null; renderTileModal(); break;
+    }
+    case 'tiletoday': ui.tileAnchor = thisMonthStart(); ui.tileDay = null; renderTileModal(); break;
+    case 'tileday': { const key = t.dataset.date; ui.tileDay = ui.tileDay === key ? null : key; renderTileModal(); break; }
     // Layout settings
     case 'rowadd': addRow(t.dataset.type); break;
     case 'rowdel': removeRow(Number(t.dataset.row)); break;
@@ -2443,20 +2764,12 @@ document.addEventListener('click', e => {
     case 'subnext': shiftSubs(1); break;
     case 'subtoday': ui.subAnchor = thisMonthStart(); ui.subDay = null; renderGroups(); break;
     case 'subday': { const key = t.dataset.date; ui.subDay = ui.subDay === key ? null : key; renderGroups(); break; }
-    // Settings: money and subscriptions
-    case 'addmoney': addMoney(); break;
-    case 'delmoney': {
-      const x = db.settings.money.find(m => m.id === id);
-      if(x && confirm(`Delete the ${money(x.amount)} top-up from ${fmtDate(x.date)}?`)){
-        db.settings.money = db.settings.money.filter(m => m.id !== id);
-        save(); renderAll(); toast('Top-up deleted');
-      }
-      break;
-    }
-    case 'subadd': addSub(); break;
-    case 'subsave': { const row = t.closest('.sub-row'); if(saveSubFromRow(row, t.dataset.key)){ save(); renderAll(); toast('Subscription saved'); } break; }
+    // Settings: subscriptions
+    case 'subsubmit': saveSubForm(); break;
+    case 'subcancel': clearSubForm(); break;
+    case 'subedit': editSub(t.dataset.key); break;
     case 'subremove': {
-      if(confirm(`Stop treating "${nameOfKey(t.dataset.key)}" as a subscription? Its purchases are kept.`)){
+      if(confirm(`Remove the subscription "${nameOfKey(t.dataset.key)}"? Its payments are kept.`)){
         delete subsMap()[t.dataset.key]; save(); renderAll(); toast('Subscription removed');
       }
       break;
@@ -2483,7 +2796,6 @@ document.addEventListener('click', e => {
   }
 });
 
-// Dropdowns in the layout settings
 document.addEventListener('change', e => {
   const role = e.target.dataset && e.target.dataset.role;
   if(!role) return;
@@ -2499,10 +2811,10 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
   if(e.key === 'Enter' && e.target && e.target.id === 'c_new'){ e.preventDefault(); createItem(); return; }
-  if(e.key === 'Escape'){ closeForm(); closeCat(); }
+  if(e.key === 'Escape') closeModals();
 });
 
-const formOpen = () => $('modal').classList.contains('open') || $('catModal').classList.contains('open');
+const formOpen = () => ['modal','catModal','tileModal'].some(id => $(id).classList.contains('open'));
 document.addEventListener('visibilitychange', () => {
   if(!document.hidden && cloudReady() && !formOpen()) pullNow();
 });
@@ -2519,6 +2831,9 @@ $('currency').addEventListener('change', e => {
   db.settings.currency = e.target.value.trim() || '$';
   save(); renderAll(); toast('Currency updated');
 });
+['s_freq','s_mode','s_on','s_every'].forEach(id => $(id).addEventListener('input', updateSubSummary));
+$('s_freq').addEventListener('change', updateSubSummary);
+$('s_mode').addEventListener('change', updateSubSummary);
 $('csvFile').addEventListener('change', e => { importCSV(e.target.files[0]); e.target.value = ''; });
 $('deleteBtn').addEventListener('click', () => {
   const id = $('f_id').value;
@@ -2526,62 +2841,78 @@ $('deleteBtn').addEventListener('click', () => {
   removeEntry(id);
 });
 $('entryForm').addEventListener('input', e => {
-  // While adding a new purchase, a known item fills in its unit, days, category and subscription settings
+  // A known item fills in its unit, category, and recurring or subscription settings when adding
   if(e.target.id === 'f_item' && !$('f_id').value){
     const key = norm($('f_item').value);
     const mapped = catalog().itemCat[key];
     if(mapped) $('f_cat').value = mapped;
-    const last = findLatest($('f_item').value);
-    if(last){
-      $('f_unit').value = UNITS.includes(last.unit) ? last.unit : 'other';
-      $('f_days').value = last.days;
-    }
+    const last = lastRegFor(key);
+    if(last && last.qty === null) $('f_noqty').checked = true;
+    if(last && last.unit) $('f_unit').value = UNITS.includes(last.unit) ? last.unit : 'other';
     const sub = subOf(key);
     if(sub){
-      $('f_issub').checked = true;
-      $('f_subday').value = sub.day;
-      $('f_subamt').value = sub.amount;
-      $('f_subplace').value = sub.place || 'own';
       $('f_subpay').checked = true;
+      $('f_recur').checked = false;
+      $('f_oneoff').checked = false;
       if($('f_cost').value === '') $('f_cost').value = sub.amount;
-      applyFlags();
+    }
+    const it = itemOf(key);
+    if(it && it.recur && !sub){
+      $('f_recur').checked = true;
+      $('f_oneoff').checked = false;
+      $('f_subpay').checked = false;
     }
   }
-  updatePreview();
+  if(e.target.id === 'f_notyet') { /* handled in updateForm */ }
+  updateForm();
 });
-$('entryForm').addEventListener('change', () => { applyFlags(); updatePreview(); });
+$('entryForm').addEventListener('change', () => { applyFlags(); updateForm(); });
 $('entryForm').addEventListener('submit', e => {
   e.preventDefault();
-  const v = readForm();
+  const v = readForm(), kind = kindOf(v), target = restockTarget();
   const errs = {};
   if(!v.date || isNaN(parseD(v.date))) errs.date = 'Pick a valid date';
   if(!v.item) errs.item = 'Item name is required';
-  if(!(v.qty > 0)) errs.qty = 'Quantity must be greater than 0';
+  if(!v.noQty && !(v.qty > 0)) errs.qty = 'Enter a quantity, or tick No quantity';
   if(!(v.cost >= 0)) errs.cost = 'Enter a cost of 0 or more';
-  if(!v.oneOff && !v.subPay && !(Number.isInteger(v.days) && v.days >= 1)) errs.days = 'Enter whole days (1 or more)';
-  if(v.issub && !(Number.isInteger(v.subday) && v.subday >= 1 && v.subday <= 31)) errs.subday = 'Enter a day from 1 to 31';
-  if(v.issub && !(v.subamt >= 0)) errs.subamt = 'Enter the usual amount';
-  ['date','item','qty','cost','days','subday','subamt'].forEach(k => $('e_' + k).textContent = errs[k] || '');
+  if(kind === 'recur' && !v.nextDue) errs.nextdue = 'Pick the next due date';
+   if(target){
+    if(v.notYet){
+      if(!v.estDate) errs.estdate = 'Pick the expected run-out date';
+    } else if(!v.ranOut){
+      errs.ranout = 'Pick the date it ran out, or tick Not run out yet';
+    } else if(v.ranOut < target.date){
+      errs.ranout = 'The run-out date cannot be before the last purchase';
+    }
+  }
+  if(kind === 'regular' && v.runOut && v.date && v.runOut < v.date){
+    errs.runout = 'Ran out date cannot be before the purchase date';
+  }
+  ['date','item','qty','cost','nextdue','ranout','estdate','runout'].forEach(k => {
+    const el = $('e_' + k); if(el) el.textContent = errs[k] || '';
+  });
   if(Object.keys(errs).length){ toast('Please fix the highlighted fields'); return; }
 
-  const restocking = !v.id && !!findLatest(v.item);
-  const record = {
-    date:v.date, category:v.item, item:v.item, qty:v.qty, unit:v.unit, cost:v.cost,
-    days: (v.oneOff || v.subPay) ? 0 : v.days, notes:v.notes, oneOff:v.oneOff, subPay:v.subPay
+  const fields = {
+    date:v.date, item:v.item, qty:v.noQty ? null : v.qty, unit:v.noQty ? '' : v.unit,
+    cost:v.cost, notes:v.notes, oneOff:v.oneOff, subPay:v.subPay,
+    recurring:kind === 'recur', nextDue:kind === 'recur' ? v.nextDue : ''
   };
-  if(v.id){
-    const target = db.entries.find(x => x.id === v.id);
-    if(target) Object.assign(target, record);
-    else db.entries.push({ id:uid(), ...record, source:'manual' });
+  const entry = v.id ? db.entries.find(x => x.id === v.id) : null;
+  if(entry){
+    Object.assign(entry, fields);
+    if(kind === 'regular'){ entry.runOut = v.runOut; entry.runKind = v.runOut ? 'actual' : ''; }
   } else {
-    db.entries.push({ id:uid(), ...record, source:'manual' });
+    db.entries.push({ id:uid(), ...fields, runOut:'', runKind:'', source:'manual' });
   }
-  const key = norm(v.item);
-  if(v.issub) subsMap()[key] = { name:v.item, day:v.subday, amount:v.subamt, place:v.subplace };
-  else if(subsMap()[key]) delete subsMap()[key];
-  setItemCat(key, $('f_cat').value);
-  save(); closeForm(); renderAll();
-  toast(v.id ? 'Purchase updated' : restocking ? `Restocked ${v.item}` : 'Purchase added');
+  // Answer to "When did you run out?" for the previous purchase
+  if(target){
+    if(v.notYet){ target.runOut = v.estDate; target.runKind = 'estimated'; }
+    else { target.runOut = v.ranOut; target.runKind = 'actual'; }
+  }
+  setItemCat(norm(v.item), $('f_cat').value);
+  save(); closeModals(); renderAll();
+  toast(v.id ? 'Purchase updated' : target ? `Restocked ${v.item}` : 'Purchase added');
 });
 
 $('syncSaveBtn').addEventListener('click', () => {
@@ -2623,3 +2954,4 @@ try {
 </script>
 </body>
 </html>
+
