@@ -2518,29 +2518,6 @@ function firstEmptySection(){
   }
   return null;
 }
-function applyDrop(z){
-  const d = drag; if(!d) return;
-  const kind = z.dataset.drop;
-  if(kind === 'tileslot' && d.kind === 'tile'){
-    const col = Number(z.dataset.col);
-    if(d.from === 'slot' && Number(d.slot) === col) return;
-    const T = L().tiles;
-    if(d.from === 'slot'){
-      const occ = T[col];
-      T[Number(d.slot)] = occ || null;
-    }
-    setTileSlot(col, d.id);
-  } else if(kind === 'tilegallery' && d.kind === 'tile'){
-    if(d.from === 'slot') L().tiles[Number(d.slot)] = null;
-  } else if(kind === 'secslot' && d.kind === 'section'){
-    const ri = Number(z.dataset.row), si = Number(z.dataset.slot);
-    if(d.from === 'slot' && Number(d.row) === ri && Number(d.slot) === si) return;
-    placeSectionAt(d.id, ri, si, d.from === 'slot' ? Number(d.row) : undefined, d.from === 'slot' ? Number(d.slot) : undefined);
-  } else if(kind === 'secgallery' && d.kind === 'section'){
-    if(d.from === 'slot') L().rows[Number(d.row)].ids[Number(d.slot)] = null;
-  } else return;
-  layoutChanged();
-}
 function dropAllowed(z){
   if(!drag) return false;
   const k = z.dataset.drop;
@@ -3546,7 +3523,46 @@ $('syncOffBtn').addEventListener('click', () => {
   toast('Disconnected from Google Sheets');
 });
 
-/* ================= INIT ================= */
+/* Drag and drop wiring (items, tiles, sections) */
+function wireDnD(){
+  document.addEventListener('dragstart', e => {
+    const src = e.target.closest('[data-drag]');
+    if(!src) return;
+    drag = {
+      kind: src.dataset.drag,
+      id: src.dataset.id,
+      from: src.dataset.from,
+      slot: src.dataset.slot,
+      row: src.dataset.row
+    };
+    src.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', src.dataset.id || '');
+  });
+  document.addEventListener('dragend', () => {
+    drag = null;
+    document.querySelectorAll('.dragging, .drop-over').forEach(el => el.classList.remove('dragging', 'drop-over'));
+  });
+  document.addEventListener('dragover', e => {
+    const z = e.target.closest('[data-drop]');
+    if(!z || !dropAllowed(z)) return;
+    e.preventDefault();
+    z.classList.add('drop-over');
+  });
+  document.addEventListener('dragleave', e => {
+    const z = e.target.closest('[data-drop]');
+    if(z) z.classList.remove('drop-over');
+  });
+  document.addEventListener('drop', e => {
+    const z = e.target.closest('[data-drop]');
+    if(!z || !dropAllowed(z)) return;
+    e.preventDefault();
+    z.classList.remove('drop-over');
+    applyDrop(z);
+    drag = null;
+  });
+}
+/* ================= INIT ================= */  
 try {
   load();
   wireTabDrag();
