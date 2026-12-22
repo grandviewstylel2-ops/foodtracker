@@ -298,7 +298,13 @@
   .row-card.full .row-slots{grid-template-columns:minmax(0,1fr)}
   .slot-edit{display:flex;gap:6px;align-items:center;min-width:0}
   .slot-edit select{flex:1;min-width:0}
-
+  /* Overdue switch */
+  .switch-group{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .switch-row{display:flex;gap:10px;align-items:center}
+  .switch{position:relative;width:46px;height:26px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;padding:0;transition:background .2s}
+  .switch .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--champagne);transition:transform .2s}
+  .switch.on{background:var(--gold);border-color:var(--gold)}
+  .switch.on .knob{transform:translateX(20px);background:var(--dark-olive)}
   /* Modal */
   .modal-back{position:fixed;inset:0;background:rgba(10,14,7,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
   .modal-back.open{display:flex;animation:fade .2s}
@@ -882,27 +888,43 @@ function subSchedule(key){
   const c = subOf(key); if(!c) return [];
   const t = todayStr();
   const from = maxStr(c.start || '2000-01-01', addDays(t, -WIN_BACK));
-  const occ = occurrences(c, from, addDays(t, WIN_FWD)).map(date => ({date, paid:false, paidDate:'', payId:''}));
+  const skipped = c.skipped || [];
+  const occ = occurrences(c, from, addDays(t, WIN_FWD))
+    .map(date => ({date, paid:false, paidDate:'', payId:'', skipped:skipped.includes(date)}));
   db.entries.filter(e => e.subPay && norm(e.item) === key).sort(byDateAsc).forEach(p => {
-    const o = occ.find(x => !x.paid && x.date <= addDays(p.date, 3));
+    const o = occ.find(x => !x.paid && !x.skipped && x.date <= addDays(p.date, 3));
     if(o){ o.paid = true; o.paidDate = p.date; o.payId = p.id; }
   });
   return occ;
 }
-const subDue = key => subSchedule(key).find(o => !o.paid) || null;
+const subDue = key => subSchedule(key).find(o => !o.paid && !o.skipped) || null;
 
 // Subscription renewals for one month, keyed by date
 function subsByDay(y, m){
   const ym = `${y}-${pad(m + 1)}`, t = todayStr(), map = {};
   subList().forEach(k => {
     const c = subOf(k), name = nameOfKey(k);
-    subSchedule(k).filter(o => o.date.startsWith(ym)).forEach(o => {
+        subSchedule(k).filter(o => o.date.startsWith(ym) && !o.skipped).forEach(o => {
       (map[o.date] = map[o.date] || []).push({ key:k, name, amount:Number(c.amount) || 0, paid:o.paid, payId:o.payId, date:o.date, overdue:!o.paid && o.date < t });
     });
   });
   return map;
 }
-
+// Unpaid renewals whose due date has passed and that have not been deleted
+function overdueSubs(){
+  const t = todayStr(), out = [];
+  subList().forEach(k => {
+    const amount = Number(subOf(k).amount) || 0;
+    subSchedule(k).filter(o => !o.paid && !o.skipped && o.date < t)
+      .forEach(o => out.push({ key:k, name:nameOfKey(k), date:o.date, amount }));
+  });
+  return out.sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
+}
+// Marks one renewal as deleted so it no longer counts as overdue
+function skipOccurrence(key, date){
+  const c = subOf(key); if(!c) return;
+  c.skipped = [...new Set([...(c.skipped || []), date])];
+}
 /* Days left rows */
 function ringRow(name, date, period, meta){ return { name, date, r:daysTo(date), period, ...meta }; }
 function ringItems(){
@@ -1780,30 +1802,48 @@ function renderSubsView(){
   const y = anchor.getFullYear(), m = anchor.getMonth();
   const subDay = subsByDay(y, m);
   const all = Object.values(subDay).flat().sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
-  const tog = `<div class="seg-toggle">
+  const on = !!ui.subOverdue;
+  const overdue = on ? overdueSubs() : [];
+  const tog = on ? '' : `<div class="seg-toggle">
     <button class="${ui.subView === 'list' ? 'on' : ''}" data-act="subview" data-mode="list">List</button>
     <button class="${ui.subView === 'calendar' ? 'on' : ''}" data-act="subview" data-mode="calendar">Calendar</button></div>`;
-  const nav = `<div class="cal-head"><button class="icon-btn" data-act="subprev" aria-label="Previous month">‹</button>
+  const switchHtml = `<div class="switch-row">
+    <span class="muted small">View overdue payments</span>
+    <button type="button" class="switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-act="subovd" title="View overdue payments"><span class="knob"></span></button>
+  </div>`;
+  const nav = on ? '' : `<div class="cal-head"><button class="icon-btn" data-act="subprev" aria-label="Previous month">‹</button>
     <strong>${monthLabel(y, m)}</strong>
     <button class="btn small-btn" data-act="subtoday">This month</button>
     <button class="icon-btn" data-act="subnext" aria-label="Next month">›</button></div>`;
   let body;
   if(!subList().length){
     body = `<p class="muted">No subscriptions yet. Add one in Settings › Subscriptions.</p>`;
+  } else if(on){
+    body = overdue.length
+      ? `<div class="btn-row" style="justify-content:flex-end;margin-top:0">
+           <button class="btn small-btn danger" data-act="subdelall">Delete all ${overdue.length} overdue</button></div>
+         <ul class="glist">${overdue.map(o => `<li>
+           <div><strong>${esc(o.name)}</strong><small>Due ${fmtDate(o.date)} · ${money(o.amount)} · ${daysBetween(o.date, todayStr())} days overdue</small></div>
+           <div style="display:flex;gap:6px;align-items:center">
+             <button class="btn small-btn" data-act="subpay" data-key="${esc(o.key)}" data-date="${o.date}">Log payment</button>
+             <button class="btn small-btn danger" data-act="subdelovd" data-key="${esc(o.key)}" data-date="${o.date}">Delete</button>
+           </div></li>`).join('')}</ul>`
+      : `<p class="muted">No overdue subscription payments. 🎉</p>`;
   } else if(ui.subView === 'list'){
     body = `<ul class="glist">${all.map(r => `<li>
         <div><strong>${esc(r.name)}</strong><small>${money(r.amount)} · ${fmtDate(r.date)}${r.paid ? ` · paid ${fmtDate(db.entries.find(e => e.id === r.payId).date)}` : ''}</small></div>
         <div class="gright">${r.paid ? '<span class="badge green">Paid</span>'
           : r.overdue ? '<span class="badge red">Unpaid · overdue</span>'
           : '<span class="badge amber">Unpaid · upcoming</span>'}
-          ${r.paid ? '' : `<button class="btn small-btn" data-act="subpay" data-key="${esc(r.key)}" data-date="${todayStr()}">Log payment</button>`}</div>
+          ${r.paid ? '' : `<button class="btn small-btn" data-act="subpay" data-key="${esc(r.key)}" data-date="${r.date}">Log payment</button>`}</div>
       </li>`).join('') || `<li class="muted">No renewals this month.</li>`}</ul>`;
   } else {
     const grid = monthGrid(y, m, { mondayFirst:true, act:'subday', picked:ui.subDay, chips:key => (subDay[key] || []).map(subChip) });
     body = grid + (ui.subDay ? dayDetail(ui.subDay, true) : `<p class="muted small" style="margin-top:14px">Tap a day to see its renewals.</p>`);
   }
   el.innerHTML = `<div class="card group">
-    <div class="group-head"><span class="tag big" style="--c:${SUBS_META.color}">Subscriptions</span>${tog}</div>
+    <div class="group-head"><span class="tag big" style="--c:${SUBS_META.color}">Subscriptions</span>
+      <div class="switch-group">${tog}${switchHtml}</div></div>
     ${nav}${body}</div>`;
 }
 
@@ -2089,7 +2129,8 @@ function saveSubForm(){
   } else if(!(Number.isInteger(every) && every >= 1)){ toast('Enter how often, for example 2'); return; }
   const key = norm(name), editKey = $('s_editkey').value;
   if(editKey && editKey !== key) delete subsMap()[editKey];
-  subsMap()[key] = { name, person:$('s_person').value.trim(), account:$('s_account').value.trim(), amount, freq, mode,
+    const prev = subsMap()[editKey || key] || {};
+  subsMap()[key] = { ...prev, name, person:$('s_person').value.trim(), account:$('s_account').value.trim(), amount, freq, mode,
     on: mode === 'on' ? on : [], every: mode === 'every' ? every : 1, start };
   const cat = catalog();
   if(!knownItems().some(it => it.key === key)) cat.items.push(name);
@@ -2760,6 +2801,21 @@ document.addEventListener('click', e => {
     case 'grpcat': ui.grpCat = t.dataset.id; ui.grpItem = null; renderGroups(); break;
     case 'grpitem': ui.grpItem = t.dataset.key; renderGroups(); break;
     case 'subview': ui.subView = t.dataset.mode; ui.subDay = null; renderGroups(); break;
+    case 'subovd': ui.subOverdue = !ui.subOverdue; renderGroups(); break;
+    case 'subdelovd': {
+      if(confirm(`Delete the overdue ${nameOfKey(t.dataset.key)} payment due ${fmtDate(t.dataset.date)}? It will no longer count as overdue.`)){
+        skipOccurrence(t.dataset.key, t.dataset.date); save(); renderAll(); toast('Overdue payment deleted');
+      }
+      break;
+    }
+    case 'subdelall': {
+      const list = overdueSubs();
+      if(list.length && confirm(`Delete all ${list.length} overdue subscription payments? They will no longer count as overdue.`)){
+        list.forEach(o => skipOccurrence(o.key, o.date));
+        save(); renderAll(); toast(`Deleted ${list.length} overdue payments`);
+      }
+      break;
+    }
     case 'subprev': shiftSubs(-1); break;
     case 'subnext': shiftSubs(1); break;
     case 'subtoday': ui.subAnchor = thisMonthStart(); ui.subDay = null; renderGroups(); break;
