@@ -24,9 +24,9 @@
     --muted:var(--light-sage);
     --border:rgba(212,175,97,.22);
     --accent:var(--gold);
-    --accent-soft:rgba(212,175,97,.14);
     --ok:var(--light-sage); --warn:var(--gold); --bad:#E0736D;
     --shadow:0 2px 18px rgba(0,0,0,.35); --radius:16px;
+    --ring-red:#d64541;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
@@ -85,6 +85,7 @@
   input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,97,.18)}
   input[type=color]{padding:2px;height:34px;cursor:pointer}
   input[type=checkbox]{width:auto;accent-color:#D4AF61;padding:0}
+  input[type=range]{padding:0;accent-color:#D4AF61}
   label.field{display:flex;flex-direction:column;gap:6px;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
   .check{display:flex;align-items:center;gap:8px;font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;color:var(--champagne);cursor:pointer}
   .err{color:var(--bad);font-size:.8rem;min-height:1em;display:block}
@@ -105,11 +106,13 @@
   .stat.clickable:hover{border-color:var(--gold)}
   .stat .label{font-family:Montserrat,system-ui,sans-serif;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
   .stat.has-move .label{padding-right:62px;display:block}
+  .stat.has-add{padding-bottom:58px}
   .stat strong{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:600;color:var(--gold);margin:8px 0 4px;line-height:1.1;overflow-wrap:anywhere}
   .stat.neg strong{color:var(--bad)}
   .stat small{color:var(--muted);display:block}
   .tile-move{position:absolute;top:8px;right:8px;display:flex;gap:2px}
   .tile-move .icon-btn{padding:4px 7px;font-size:.8rem}
+  .tile-add{position:absolute;right:12px;bottom:12px}
   .dash-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:22px}
   .tile-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 
@@ -135,7 +138,6 @@
   .seg-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px;flex-wrap:wrap}
   .seg-toggle button{border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem;font-weight:600}
   .seg-toggle button.on{background:var(--gold);color:var(--dark-olive)}
-  .seg-toggle.sm button{padding:4px 10px;font-size:.7rem}
 
   /* Category sections */
   .cat-section{margin-bottom:26px}
@@ -160,6 +162,8 @@
   .cal-cell{min-height:92px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;transition:border-color .2s}
   .cal-cell:hover{border-color:var(--gold)}
   .cal-cell.blank{background:transparent;border-color:transparent;cursor:default}
+  .cal-cell.off{opacity:.3;cursor:not-allowed}
+  .cal-cell.off:hover{border-color:var(--border)}
   .cal-cell.picked{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,97,.25)}
   .cal-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.78rem}
   .cal-num{font-weight:700;font-family:Montserrat,system-ui,sans-serif;font-size:.78rem}
@@ -167,25 +171,20 @@
   .cal-chip{--c:#8A9A74;border:0;text-align:left;font:inherit;font-size:.7rem;font-weight:600;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--champagne);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .cal-chip.outline{background:transparent;border:1px dashed var(--c)}
   .cal-chip.overdue{border:1px solid #D64541;color:#F0A09B}
+  .cal-chip.flash-red{border:1px solid #D64541;color:#F0A09B;background:rgba(214,69,65,.18);animation:ringFlash 1s ease-in-out infinite}
   .cal-more{font-size:.68rem;color:var(--muted)}
   .cal-foot{margin-top:auto;font-size:.7rem;color:var(--gold);font-weight:600;border-top:1px solid var(--border);padding-top:3px}
   .cal-day{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
   .cal-day h4{margin:0 0 8px}
 
   /* Week view */
-  .wk-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr);gap:16px;align-items:start}
-  .wk-label{font-family:Montserrat,system-ui,sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:600;margin-bottom:8px}
   .wk-grid{display:grid;gap:8px}
-  .wk-5{grid-template-columns:repeat(5,minmax(0,1fr));min-width:600px}
-  .wk-2{grid-template-columns:repeat(2,minmax(0,1fr));min-width:240px}
   .wk-7{grid-template-columns:repeat(7,minmax(0,1fr));min-width:820px}
   .wk-day{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:200px}
-  .wk-block.weekend .wk-day{background:rgba(102,115,74,.28)}
   .wk-day.today{border-color:var(--gold)}
   .wk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
   .wk-dow{display:block;font-family:Montserrat,system-ui,sans-serif;font-size:.68rem;text-transform:uppercase;color:var(--muted);letter-spacing:.08em;font-weight:600}
   .wk-head strong{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.4rem;color:var(--gold);line-height:1}
-  .wk-head .small{font-size:.7rem}
   .wk-list{display:flex;flex-direction:column;gap:6px;flex:1}
   .wk-item{border:0;text-align:left;cursor:pointer;font:inherit;color:var(--champagne);padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--c) 24%,transparent);display:flex;flex-direction:column;min-width:0}
   .wk-item.outline{background:transparent;border:1px dashed var(--c)}
@@ -194,7 +193,6 @@
   .wk-meta{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wk-add{align-self:stretch}
   .pur-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-  @media(max-width:900px){.wk-wrap{grid-template-columns:1fr}}
 
   /* Rings */
   .rings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px;justify-items:center}
@@ -207,10 +205,9 @@
   .ring-center strong{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:700;line-height:1;color:var(--gold)}
   .ring-center span{font-family:Montserrat,system-ui,sans-serif;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
   .ring-name{margin-top:10px;font-family:Montserrat,system-ui,sans-serif;font-weight:600;font-size:.85rem;color:var(--champagne);word-break:break-word}
-  :root{--ring-red:#d64541;--ring-dark-red:#7a1212}
   .ring.flash .ring-fg{animation:ringFlash 1s ease-in-out infinite}
   @keyframes ringFlash{0%,100%{opacity:1}50%{opacity:.15}}
-  @media (prefers-reduced-motion: reduce){.ring.flash .ring-fg{animation:none}}
+  @media (prefers-reduced-motion: reduce){.ring.flash .ring-fg,.cal-chip.flash-red{animation:none}}
 
   /* Table */
   .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
@@ -219,7 +216,7 @@
   .toolbar label{font-family:Montserrat,system-ui,sans-serif;font-size:.75rem;color:var(--muted);display:flex;flex-direction:column;gap:4px;font-weight:600}
   .table-card{padding:0;overflow:hidden}
   .table-scroll{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;min-width:1040px;font-size:.95rem}
+  table{width:100%;border-collapse:collapse;min-width:1100px;font-size:.95rem}
   table.mini{min-width:0;font-size:.9rem}
   table.mini td,table.mini th{padding:9px 10px}
   th{text-align:left;font-family:Montserrat,system-ui,sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);padding:14px 16px;border-bottom:1px solid var(--border);background:var(--dark-olive);white-space:nowrap;font-weight:700}
@@ -231,6 +228,7 @@
   tbody tr:last-child td{border-bottom:0}
   td.right{text-align:right;white-space:nowrap}
   td.total-row{font-weight:700;color:var(--gold)}
+  td.notes-cell{font-size:.85rem;color:var(--muted);max-width:240px}
   .note{font-size:.82rem;color:var(--muted);margin-top:2px}
   .src{font-family:Montserrat,system-ui,sans-serif;font-size:.65rem;margin-left:8px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
 
@@ -248,12 +246,13 @@
   .badge.green{background:rgba(183,195,161,.16);color:var(--light-sage)}
   .badge.amber{background:rgba(212,175,97,.18);color:var(--gold)}
   .badge.red{background:rgba(224,115,109,.18);color:#F0A09B}
+  .badge.olive{background:rgba(102,115,74,.35);color:var(--champagne)}
+  .badge.champ{background:rgba(230,214,184,.14);color:var(--champagne)}
 
-  /* By item */
+  /* By category */
   .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
   .group{margin-bottom:0}
   .group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap}
-  .bar-h{display:grid;grid-template-columns:44px 1fr 90px;gap:10px;align-items:center;margin:9px 0;font-size:.9rem}
 
   /* Empty states */
   .empty{text-align:center;padding:48px 20px;color:var(--muted)}
@@ -261,69 +260,141 @@
   .empty h3{color:var(--gold);margin-bottom:6px}
   .empty .btn{margin-top:16px}
 
-  /* Settings */
-  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
-  .settings-grid .card{margin-bottom:0}
-  .cat-list{list-style:none;padding:0;margin:0 0 14px}
-  .cat-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
-  .cat-list li:last-child{border-bottom:0}
-  .cat-list .name{flex:1}
-  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
-  .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+  /* Category gallery */
   .cat-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
   .cat-tile{text-align:left;cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:0;overflow:hidden;color:var(--champagne);font:inherit;transition:transform .2s,border-color .2s}
   .cat-tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .cat-tile.selected{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,97,.4)}
   .cat-band{height:8px;background:var(--c)}
   .cat-body{padding:14px 16px}
   .cat-body h4{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;font-weight:700}
   .cat-body small{color:var(--muted);display:block;margin-top:4px}
   .cat-body .glist li{font-size:.85rem}
-  .cat-list .iname{flex:1;min-width:0}
-  .cat-add-row{display:flex;gap:10px;flex-wrap:wrap;width:100%;margin-top:10px;align-items:flex-end}
-  .cat-add-row input,.cat-add-row select{flex:1;min-width:150px;width:auto}
+
+  /* Settings panels (collapsible) */
+  .settings-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:980px}
+  .panel{margin-bottom:0}
+  .panel-head{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+  .panel-head h3{margin:0;flex:1}
+  .panel-head:hover h3{color:var(--champagne)}
+  .panel-tools{display:inline-flex;gap:2px}
+  .chev{color:var(--gold);font-size:1rem;transition:transform .2s;display:inline-block}
+  .panel.open .chev{transform:rotate(90deg)}
+  .panel .panel-body{display:none;margin-top:16px}
+  .panel.open .panel-body{display:block}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .form-grid .full{grid-column:1/-1}
+  .form-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+  .form-foot .right{display:flex;gap:10px;margin-left:auto}
   .sub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border)}
   .sub-row:last-child{border-bottom:0}
   .up-down{display:inline-flex;gap:2px}
-  .panel-bar{display:flex;justify-content:flex-end;margin:-8px -8px 4px 0}
-  .col-sel{width:auto;min-width:150px}
-  .slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-  .slot{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:74px;min-width:0}
-  .slot strong{font-family:Montserrat,system-ui,sans-serif;font-size:.9rem;color:var(--gold);font-weight:600;overflow-wrap:anywhere}
-  .slot.empty strong{color:var(--muted);font-weight:500}
-  .row-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
-  .row-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-  .row-top strong{margin-right:4px}
-  .row-type{width:auto;min-width:260px}
-  .row-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .row-card.full .row-slots{grid-template-columns:minmax(0,1fr)}
-  .slot-edit{display:flex;gap:6px;align-items:center;min-width:0}
-  .slot-edit select{flex:1;min-width:0}
-  /* Overdue switch */
   .switch-group{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .switch-row{display:flex;gap:10px;align-items:center}
   .switch{position:relative;width:46px;height:26px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;padding:0;transition:background .2s}
   .switch .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--champagne);transition:transform .2s}
   .switch.on{background:var(--gold);border-color:var(--gold)}
   .switch.on .knob{transform:translateX(20px);background:var(--dark-olive)}
+
+  /* Currencies */
+  .cur-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
+  .cur-row:last-child{border-bottom:0}
+  .cur-sym{width:90px;flex:none}
+  .cur-ex{flex:1;min-width:160px}
+  .add-cur{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+  .add-cur > label{min-width:140px;flex:1}
+
+  /* Drag and drop */
+  .drag-card,.sec-card,.sec-chip{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;cursor:grab;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .drag-card:hover,.sec-card:hover{border-color:var(--gold)}
+  .dragging{opacity:.4}
+  .drop-over{box-shadow:inset 0 0 0 2px var(--gold) !important;background:rgba(212,175,97,.12) !important}
+  .drop-zone{border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:64px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+  .tile-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .tslot{background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:84px;display:flex;flex-direction:column;gap:6px}
+  .tslot .drag-card{cursor:grab}
+  .gallery-zone{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:70px}
+  .gallery-zone.drop-over{}
+  .layout-preview{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+  .row-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;}
+  .row-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .row-top strong{margin-right:4px}
+  .row-type{width:auto;min-width:240px}
+  .row-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row-card.full .row-slots{grid-template-columns:minmax(0,1fr)}
+  .sec-slot{background:rgba(27,36,19,.6);border:1px dashed var(--border);border-radius:10px;min-height:56px;padding:8px;display:flex;align-items:center;justify-content:center;min-width:0}
+  .sec-slot.empty{color:var(--muted)}
+  .sec-slot > .sec-chip{width:100%;border-style:solid}
+  .sec-chip span{font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;color:var(--gold);font-weight:600}
+  .sec-card strong{font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;color:var(--gold)}
+  .sec-card small{display:block}
+  .tile-slot-name{color:var(--gold);font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;font-weight:600}
+
+  /* Restock */
+  .rs-intro{text-align:center;padding:48px 24px;max-width:640px;margin:0 auto}
+  .rs-intro p{font-size:1.1rem;margin-bottom:18px}
+  .rs-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+  .rs-wrap.with-cart{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}
+  .rs-cart{position:sticky;top:90px;margin-bottom:0}
+  .rs-list{list-style:none;padding:0;margin:0}
+  .rs-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)}
+  .rs-list li:last-child{border-bottom:0}
+  .rs-list .pick{flex:1;background:none;border:0;color:var(--champagne);text-align:left;cursor:pointer;font:inherit;padding:6px 8px;border-radius:10px}
+  .rs-list .pick:hover{background:rgba(212,175,97,.08)}
+  .rs-list .pick small{display:block;color:var(--muted)}
+  .rs-list li.on .pick{background:rgba(212,175,97,.16);border:1px solid var(--gold)}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty span{min-width:28px;text-align:center;font-weight:700;color:var(--gold)}
+  .rs-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-weight:700;color:var(--gold)}
+  .crumb-line{display:flex;gap:8px;align-items:center;margin-bottom:14px;font-family:Montserrat,system-ui,sans-serif;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+
+  /* Wizard */
+  .wz{width:min(680px,100%)}
+  .wz-bar{height:4px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:4px 0 18px}
+  .wz-bar span{display:block;height:100%;background:var(--gold);transition:width .3s}
+  .wz-title{font-family:Montserrat,system-ui,sans-serif;font-weight:700;color:var(--champagne);font-size:1.05rem;margin-bottom:6px}
+  .wz-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .wz-opt{text-align:left;cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--champagne);font:inherit;transition:border-color .2s,transform .2s}
+  .wz-opt:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .wz-opt.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,97,.35)}
+  .wz-opt strong{display:block;font-family:Montserrat,system-ui,sans-serif;color:var(--gold);font-size:.95rem;margin-bottom:4px}
+  .wz-opt small{display:block;color:var(--muted);font-size:.8rem;line-height:1.4}
+  .wz-curs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:8px}
+  .wz-cur{cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 8px;color:var(--champagne);font:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .wz-cur:hover{border-color:var(--gold)}
+  .wz-cur.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,97,.35)}
+  .wz-cur-sym{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1}
+  .wz-cur small{color:var(--muted)}
+  .wz .cal-cell{min-height:56px}
+  .wz .cal-grid{min-width:0}
+  .wz .cal-scroll{overflow-x:auto}
+  .qty-row{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px}
+  .wz-q{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px}
+  .wz-sum{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.92rem}
+  .wz-sum div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .wz-sum span:first-child{color:var(--muted)}
+  .hint{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:.92rem;color:var(--muted);margin-top:14px;line-height:1.7}
+  .hint strong{color:var(--gold)}
+  .ls-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+  .ls-sum{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3rem;color:var(--gold);margin:8px 0}
+  .field-label{font-family:Montserrat,system-ui,sans-serif;font-size:.78rem;color:var(--muted);font-weight:600;margin:14px 0 6px}
+
   /* Modal */
   .modal-back{position:fixed;inset:0;background:rgba(10,14,7,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
   .modal-back.open{display:flex;animation:fade .2s}
   .modal{width:min(640px,100%);max-height:92vh;overflow-y:auto;margin:0;background:var(--forest)}
   .modal.wide{width:min(960px,100%)}
   .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
-  .form-grid .full{grid-column:1/-1}
-  .flag-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}
-  .hint{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:.92rem;color:var(--muted);margin-top:14px;line-height:1.7}
-  .hint strong{color:var(--gold)}
-  .form-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
-  .form-foot .right{display:flex;gap:10px;margin-left:auto}
 
   /* Responsive */
   @media(max-width:860px){
     .dash-tiles{grid-template-columns:1fr 1fr}
     .sec-row{grid-template-columns:minmax(0,1fr)}
-    .slot-grid{grid-template-columns:1fr 1fr}
+    .tile-slots{grid-template-columns:1fr 1fr}
+    .rs-wrap.with-cart{grid-template-columns:minmax(0,1fr)}
+    .rs-cart{position:static}
   }
   @media(max-width:640px){
     .tile-page{grid-template-columns:minmax(0,1fr)}
@@ -331,9 +402,11 @@
   @media(max-width:520px){
     .dash-tiles{grid-template-columns:minmax(0,1fr)}
     .row-type{min-width:0;width:100%}
+    .wz-opts{grid-template-columns:1fr}
   }
   @media(max-width:560px){
     .form-grid{grid-template-columns:1fr}
+    .qty-row{grid-template-columns:1fr}
     main{padding:16px}
     .topbar{padding:12px 16px}
     .sync-pill{display:none}
@@ -356,31 +429,27 @@
   <nav class="tabs">
     <button class="tab active" data-act="tab" data-tab="dashboard">Dashboard</button>
     <button class="tab" data-act="tab" data-tab="tiles">All tiles</button>
-    <button class="tab" data-act="tab" data-tab="purchases">Purchases</button>
-    <button class="tab" data-act="tab" data-tab="grouped">By item</button>
+    <button class="tab" data-act="tab" data-tab="purchases">All Purchases</button>
+    <button class="tab" data-act="tab" data-tab="grouped">By Category</button>
+    <button class="tab" data-act="tab" data-tab="restock">Restock Cost</button>
     <button class="tab" data-act="tab" data-tab="settings">Settings</button>
   </nav>
   <div class="actions">
     <span class="sync-pill" id="syncPill">Local only</span>
-    <button class="btn primary" data-act="add">+ Add purchase</button>
+    <button class="btn primary" data-act="add">+ New Purchase</button>
   </div>
 </header>
 
 <div id="errorBox"></div>
 
 <main>
-  <!-- Dashboard -->
-  <section id="view-dashboard" class="view active">
-    <div id="dash"></div>
-  </section>
+  <section id="view-dashboard" class="view active"><div id="dash"></div></section>
 
-  <!-- All tiles -->
   <section id="view-tiles" class="view">
-    <p class="muted small" style="margin-bottom:14px">Every tile, two per row. Use the arrows in a tile's top-right corner to move it up or down. Tiles with a click action open a panel with the details.</p>
+    <p class="muted small" style="margin-bottom:14px">Every tile, two per row. Use the arrows to reorder. Tiles with a click action open a panel with details. Use "Add to Dashboard" to place a tile in one of the four top slots.</p>
     <div class="tile-page" id="tilePage"></div>
   </section>
 
-  <!-- Purchases: list or calendar -->
   <section id="view-purchases" class="view">
     <div class="pur-top" id="purToggle"></div>
     <div class="toolbar" id="toolbar">
@@ -389,7 +458,7 @@
         <option value="">All types</option>
         <option value="reg">Regular</option>
         <option value="oneoff">One-off</option>
-        <option value="sub">Subscription payment</option>
+        <option value="sub">Subscription</option>
         <option value="recur">Recurring</option>
       </select>
       <select id="fCat"></select>
@@ -401,171 +470,175 @@
     <div class="card" id="purCal" hidden></div>
   </section>
 
-  <!-- By item -->
   <section id="view-grouped" class="view">
     <div id="grpCrumbs"></div>
     <div id="groups" class="groups"></div>
   </section>
 
-  <!-- Settings -->
+  <section id="view-restock" class="view"><div id="restockView"></div></section>
+
   <section id="view-settings" class="view">
-    <div class="settings-grid">
-      <div class="card">
-        <h3>Preferences</h3>
-        <label class="field">Currency symbol
-          <input id="currency" maxlength="5">
-        </label>
-      </div>
+    <div class="settings-grid" id="settingsGrid">
 
-      <div class="card" style="grid-column:1/-1">
-        <div class="card-head"><h3>Categories</h3><button class="btn primary small-btn" data-act="newcat">+ New category</button></div>
-        <p class="muted small" style="margin-bottom:14px">Group your items, for example Food, Transport or Personal care. Click a category to add, remove or edit its items.</p>
-        <div class="cat-gallery" id="catGallery"></div>
-      </div>
+      <section class="card panel" id="pn-prefs" data-panel="prefs">
+        <div class="panel-head" data-act="panelopen" data-id="prefs"><h3>Currencies</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <p class="muted small">The first currency is the default. With only one currency, the purchase form skips the currency step.</p>
+          <div id="curList" style="margin-top:12px"></div>
+          <div class="add-cur">
+            <label class="field">New currency symbol or letters<input id="newCurSym" maxlength="6" placeholder="e.g. ₱ or PHP"></label>
+            <div class="field">Position
+              <div class="seg-toggle" id="newCurPos">
+                <button type="button" class="on" data-act="newcurpos" data-after="0">In front</button>
+                <button type="button" data-act="newcurpos" data-after="1">After number</button>
+              </div>
+            </div>
+            <div class="muted small" style="flex-basis:100%">Example: <strong id="newCurEx" style="color:var(--gold)"></strong></div>
+            <button class="btn primary" data-act="curadd">+ Add currency</button>
+          </div>
+        </div>
+      </section>
 
-      <div class="card" style="grid-column:1/-1">
-        <div class="card-head"><h3>Dashboard tiles</h3><span class="muted small">Top row, 4 columns</span></div>
-        <p class="muted small" style="margin-bottom:12px">Choose the tile for each column of the top row. A tile can only sit in one column.</p>
-        <div class="slot-grid" id="slotGrid"></div>
-        <p class="muted small" style="margin-bottom:6px">All tiles</p>
-        <ul class="cat-list" id="tileList"></ul>
-      </div>
+      <section class="card panel" id="pn-cats" data-panel="cats">
+        <div class="panel-head" data-act="panelopen" data-id="cats"><h3>Categories</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <div class="btn-row" style="margin-top:0"><button class="btn primary small-btn" data-act="newcat">+ New category</button></div>
+          <p class="muted small" style="margin-bottom:14px">Group your items, for example Food, Transport or Personal care. Click a category to add, remove or edit its items.</p>
+          <div class="cat-gallery" id="catGallery"></div>
+        </div>
+      </section>
 
-      <div class="card" style="grid-column:1/-1">
-        <div class="card-head">
-          <h3>Dashboard sections</h3>
-          <div class="btn-row" style="margin:0">
+      <section class="card panel" id="pn-tiles" data-panel="tiles">
+        <div class="panel-head" data-act="panelopen" data-id="tiles"><h3>Dashboard tiles</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <p class="muted small" style="margin-bottom:12px">Drag a tile into one of the four top slots. Drag it back to the gallery to remove it. On a phone, tap a gallery tile to place it in the first empty slot.</p>
+          <div class="tile-slots" id="tileSlots"></div>
+          <p class="muted small" style="margin-bottom:6px">Tiles not on the dashboard</p>
+          <div class="gallery-zone" id="tileGallery" data-drop="tilegallery"></div>
+        </div>
+      </section>
+
+      <section class="card panel" id="pn-sections" data-panel="sections">
+        <div class="panel-head" data-act="panelopen" data-id="sections"><h3>Dashboard sections</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <div class="btn-row" style="margin-top:0">
             <button class="btn small-btn" data-act="rowadd" data-type="full">+ Full width row</button>
             <button class="btn small-btn" data-act="rowadd" data-type="half">+ Half and half row</button>
           </div>
+          <p class="muted small" style="margin-bottom:12px">The boxes below show where each section sits on the dashboard, from top to bottom. Drag a section into a box, or drag it back to the gallery to remove it. Each row can hold one section (full width) or two (half and half).</p>
+          <div class="layout-preview" id="rowList"></div>
+          <p class="muted small" style="margin-bottom:6px">Sections not on the dashboard</p>
+          <div class="gallery-zone" id="secGallery" data-drop="secgallery"></div>
         </div>
-        <p class="muted small" style="margin-bottom:12px">Sections are Days left, Spending by item / category, and Spending by month / calendar. Use ▲ and ▼ to move a section up or down the dashboard.</p>
-        <div id="rowList"></div>
-        <p class="muted small" id="unplacedNote"></p>
-      </div>
+      </section>
 
-      <div class="card" style="grid-column:1/-1">
-        <div class="card-head"><h3>Subscriptions</h3></div>
-        <p class="muted small" style="margin-bottom:10px">Each subscription has a person, the account or card charged, and a schedule. Log each payment from the Days left tab or the calendar. A renewal with no payment logged shows as unpaid, then overdue.</p>
-        <div id="subsList"></div>
-        <input type="hidden" id="s_editkey">
-        <div class="form-grid" style="margin-top:14px">
-          <label class="field">Item name<input id="s_name" list="itemList" maxlength="60" placeholder="e.g. ChatGPT"></label>
-          <label class="field">Person<input id="s_person" list="personList" maxlength="30" placeholder="e.g. Me or Eliz"></label>
-          <label class="field">Account / card<input id="s_account" maxlength="40" placeholder="e.g. BDO Visa"></label>
-          <label class="field">Usual amount<input id="s_amt" type="number" step="any" min="0"></label>
-          <label class="field">Frequency
-            <select id="s_freq">
-              <option value="weekly">Weekly</option>
-              <option value="monthly" selected>Monthly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-          </label>
-          <label class="field">Schedule
-            <select id="s_mode">
-              <option value="on">On day(s)</option>
-              <option value="every">Every X</option>
-            </select>
-          </label>
-          <label class="field" id="s_onWrap">On<input id="s_on" placeholder="Mon, Thu"><span class="muted small" id="s_onHint">Weekdays, e.g. Mon, Thu</span></label>
-          <label class="field" id="s_everyWrap" hidden>Every<input id="s_every" type="number" min="1" step="1" value="1"><span class="muted small" id="s_everyHint">months</span></label>
-          <label class="field">Starts on<input id="s_start" type="date"></label>
-          <div class="muted small full" id="s_summary"></div>
+      <section class="card panel" id="pn-subs" data-panel="subs">
+        <div class="panel-head" data-act="panelopen" data-id="subs"><h3>Subscriptions</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <p class="muted small" style="margin-bottom:10px">Each subscription has a person, the account or card charged, and a schedule. Log each payment from the Days left tab or the calendar. A renewal with no payment logged shows as unpaid, then overdue.</p>
+          <div id="subsList"></div>
+          <input type="hidden" id="s_editkey">
+          <div class="form-grid" style="margin-top:14px">
+            <label class="field">Item name<input id="s_name" list="itemList" maxlength="60" placeholder="e.g. ChatGPT"></label>
+            <label class="field">Person<input id="s_person" list="personList" maxlength="30" placeholder="e.g. Me or Eliz"></label>
+            <label class="field">Account / card<input id="s_account" maxlength="40" placeholder="e.g. BDO Visa"></label>
+            <label class="field">Usual amount<input id="s_amt" type="number" step="any" min="0"></label>
+            <label class="field">Frequency
+              <select id="s_freq">
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </label>
+            <label class="field">Schedule
+              <select id="s_mode">
+                <option value="on">On day(s)</option>
+                <option value="every">Every X</option>
+              </select>
+            </label>
+            <label class="field" id="s_onWrap">On<input id="s_on" placeholder="Mon, Thu"><span class="muted small" id="s_onHint">Weekdays, e.g. Mon, Thu</span></label>
+            <label class="field" id="s_everyWrap" hidden>Every<input id="s_every" type="number" min="1" step="1" value="1"><span class="muted small" id="s_everyHint">months</span></label>
+            <label class="field">Starts on<input id="s_start" type="date"></label>
+            <div class="muted small full" id="s_summary"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" data-act="subsubmit" id="s_submit">+ Add subscription</button>
+            <button class="btn ghost" data-act="subcancel" id="s_cancel" hidden>Cancel edit</button>
+          </div>
         </div>
-        <div class="btn-row">
-          <button class="btn primary" data-act="subsubmit" id="s_submit">+ Add subscription</button>
-          <button class="btn ghost" data-act="subcancel" id="s_cancel" hidden>Cancel edit</button>
-        </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h3>Cloud sync (Google Sheets)</h3>
-        <p class="muted small">Connect this app to your Google Sheet so every device shares the same data.</p>
-        <div class="stack">
-          <label class="field">Web app URL
-            <input id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec">
-          </label>
-          <label class="field">Secret token
-            <input id="syncToken" type="password">
-          </label>
+      <section class="card panel" id="pn-sync" data-panel="sync">
+        <div class="panel-head" data-act="panelopen" data-id="sync"><h3>Cloud sync (Google Sheets)</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <p class="muted small">Connect this app to your Google Sheet so every device shares the same data.</p>
+          <div class="stack">
+            <label class="field">Web app URL<input id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+            <label class="field">Secret token<input id="syncToken" type="password"></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="syncSaveBtn">Save &amp; connect</button>
+            <button class="btn" type="button" id="syncNowBtn">Sync now</button>
+            <button class="btn ghost" type="button" id="syncOffBtn">Disconnect</button>
+          </div>
+          <p class="muted small" id="syncStatus">Not connected. Data is stored only in this browser.</p>
         </div>
-        <div class="btn-row">
-          <button class="btn primary" type="button" id="syncSaveBtn">Save &amp; connect</button>
-          <button class="btn" type="button" id="syncNowBtn">Sync now</button>
-          <button class="btn ghost" type="button" id="syncOffBtn">Disconnect</button>
-        </div>
-        <p class="muted small" id="syncStatus">Not connected. Data is stored only in this browser.</p>
-      </div>
+      </section>
 
-      <div class="card">
-        <h3>Data</h3>
-        <p class="muted small">Your data is saved in this browser. Export regularly to keep a backup.</p>
-        <div class="btn-row">
-          <button class="btn" data-act="export">Export CSV</button>
-          <button class="btn" data-act="import">Import CSV</button>
+      <section class="card panel" id="pn-data" data-panel="data">
+        <div class="panel-head" data-act="panelopen" data-id="data"><h3>Data</h3><span class="panel-tools"></span><span class="chev">▸</span></div>
+        <div class="panel-body">
+          <p class="muted small">Your data is saved in this browser. Export regularly to keep a backup.</p>
+          <div class="btn-row">
+            <button class="btn" data-act="export">Export CSV</button>
+            <button class="btn" data-act="import">Import CSV</button>
+          </div>
+          <p class="muted small">Import columns: date, item, quantity, unit, total_cost, ran_out, notes, one_off, subscription_payment, recurring, next_due, currency. Old files with days_lasts still import.</p>
+          <div class="btn-row"><button class="btn danger" data-act="clearall">Clear all data</button></div>
         </div>
-        <p class="muted small">Import columns: date, item, quantity, unit, total_cost, ran_out, notes, one_off, subscription_payment, recurring, next_due. Old files with days_lasts still import.</p>
-        <div class="btn-row"><button class="btn danger" data-act="clearall">Clear all data</button></div>
-      </div>
+      </section>
+
     </div>
   </section>
 </main>
 
-<!-- Add / edit purchase modal -->
-<div class="modal-back" id="modal">
-  <div class="modal card" role="dialog" aria-modal="true">
+<!-- Step-by-step purchase wizard -->
+<div class="modal-back" id="wizard">
+  <div class="modal card wz" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2 id="formTitle">Add purchase</h2>
+      <div><h2 id="wzTitle">New purchase</h2><p class="muted small" id="wzStepLbl"></p></div>
       <button class="icon-btn" data-act="close" aria-label="Close">✕</button>
     </div>
-    <form id="entryForm" novalidate>
-      <input type="hidden" id="f_id">
-      <div class="form-grid">
-        <label class="field">Date<input type="date" id="f_date"><span class="err" id="e_date"></span></label>
-        <label class="field">Category<select id="f_cat"></select></label>
-        <label class="field full">Item name<input id="f_item" list="itemList" placeholder="e.g. Mango" maxlength="60" autocomplete="off"><span class="err" id="e_item"></span></label>
-        <label class="check full"><input type="checkbox" id="f_noqty"> No quantity or unit (for example rent or a subscription)</label>
-        <div id="qtyWrap" style="display:contents">
-          <label class="field">Quantity<input type="number" id="f_qty" step="any" min="0" placeholder="e.g. 10"><span class="err" id="e_qty"></span></label>
-          <label class="field">Unit<select id="f_unit"></select></label>
-        </div>
-        <label class="field">Total cost<input type="number" id="f_cost" step="any" min="0" placeholder="0"><span class="err" id="e_cost"></span></label>
-        <label class="field full">Notes (optional)<textarea id="f_notes" rows="2" maxlength="200"></textarea></label>
-      </div>
+    <div class="wz-bar"><span id="wzBar"></span></div>
+    <div id="wzBody"></div>
+    <p class="err" id="wzErr"></p>
+    <div class="form-foot" id="wzFoot"></div>
+  </div>
+</div>
 
-      <div class="flag-row">
-        <label class="check"><input type="checkbox" id="f_oneoff"> One-off purchase</label>
-        <label class="check"><input type="checkbox" id="f_subpay"> Subscription payment</label>
-        <label class="check"><input type="checkbox" id="f_recur"> Recurring, not a subscription (rent, rentals)</label>
-      </div>
+<!-- Days item lasted slider -->
+<div class="modal-back" id="lastedModal">
+  <div class="modal card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Days item lasted</h2>
+      <button class="icon-btn" data-act="close" aria-label="Close">✕</button>
+    </div>
+    <div id="lsBody"></div>
+    <div class="form-foot">
+      <button class="btn ghost" data-act="close">Cancel</button>
+      <button class="btn primary" data-act="lssave">Save</button>
+    </div>
+  </div>
+</div>
 
-      <div id="recurWrap" class="form-grid" style="margin-top:14px" hidden>
-        <label class="field full">Next due date<input type="date" id="f_nextdue"><span class="err" id="e_nextdue"></span></label>
-      </div>
-
-      <div class="hint" id="restockBox" hidden>
-        <div id="restockQ" style="margin-bottom:10px"></div>
-        <div class="form-grid">
-          <label class="field full" id="ranOutWrap">When did you run out?<input type="date" id="f_ranout"><span class="err" id="e_ranout"></span></label>
-          <label class="check full"><input type="checkbox" id="f_notyet"> Not run out yet</label>
-          <label class="field full" id="estWrap" hidden>When do you expect it to run out?<input type="date" id="f_estdate"><span class="muted small">Based on your last purchase of this item.</span><span class="err" id="e_estdate"></span></label>
-        </div>
-      </div>
-
-      <div id="runoutWrap" class="form-grid" style="margin-top:14px" hidden>
-        <label class="field full">Ran out on<input type="date" id="f_runout"><span class="err" id="e_runout"></span></label>
-        <span class="muted small full">Leave empty if it has not run out yet. Days lasted are worked out from this date.</span>
-      </div>
-
-      <div class="hint" id="preview"></div>
-      <div class="form-foot">
-        <button type="button" class="btn danger" id="deleteBtn" hidden>Delete</button>
-        <div class="right">
-          <button type="button" class="btn ghost" data-act="close">Cancel</button>
-          <button type="submit" class="btn primary">Save purchase</button>
-        </div>
-      </div>
-    </form>
+<!-- Add to dashboard slot picker -->
+<div class="modal-back" id="slotModal">
+  <div class="modal card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="slotTitle">Add to dashboard</h2>
+      <button class="icon-btn" data-act="close" aria-label="Close">✕</button>
+    </div>
+    <div id="slotBody"></div>
   </div>
 </div>
 
@@ -601,7 +674,7 @@
       <div class="right"><button type="button" class="btn primary" data-act="catsave">Save category</button></div>
     </div>
     <h3 style="margin-top:22px">Items in this category</h3>
-    <ul class="cat-list" id="c_items"></ul>
+    <ul class="glist" id="c_items"></ul>
     <div id="c_add"></div>
   </div>
 </div>
@@ -614,10 +687,13 @@
 <script>
 /* ================= CONSTANTS ================= */
 const KEY = 'pantryLedger.v2';
+const CART_KEY = 'pantryLedger.cart';
+const CLOUD_KEY = 'pantryLedger.cloud';
 const UNITS = ['pcs','kg','g','bag','box','pack','cup','other','l','unit','roll','bottle'];
 const PALETTE = ['#D4AF61','#66734A','#8A9A74','#E6D6B8','#B08945','#B7C3A1','#D9D6C8','#A7843F','#7C8F5E','#C9B68A','#5E6B47'];
 const UNCAT_COLOR = '#8A9A74';
 const SUBS_ID = '__subs__';
+const NONE = '__none__';
 const SUBS_META = { id:SUBS_ID, name:'Subscriptions', color:'#B08945' };
 const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const FREQ_LABEL = { weekly:'week', monthly:'month', yearly:'year' };
@@ -625,7 +701,6 @@ const TOP_N = 10;
 const SOON_DAYS = 3;
 const WIN_BACK = 366, WIN_FWD = 400;
 
-// Tiles. click:true means the tile opens a detail panel.
 const TILES = [
   {id:'spent', name:'Spent this month', click:true},
   {id:'avgday', name:'Avg cost per day'},
@@ -660,20 +735,15 @@ const SECTION_IDS = SECTIONS.map(s => s.id);
 const tileName = id => (TILES.find(t => t.id === id) || {}).name || id;
 const sectionName = id => (SECTIONS.find(s => s.id === id) || {}).name || id;
 
-// Settings cards (the panels on the Settings tab), identified by an element inside each one
-const SETTINGS_PANELS = [
-  {id:'prefs', sel:'#currency'},
-  {id:'cats', sel:'#catGallery'},
-  {id:'tiles', sel:'#slotGrid'},
-  {id:'sections', sel:'#rowList'},
-  {id:'subs', sel:'#subsList'},
-  {id:'sync', sel:'#syncUrl'},
-  {id:'data', sel:'[data-act="export"]'}
-];
-const PANEL_IDS = SETTINGS_PANELS.map(p => p.id);
+const PANEL_IDS = ['prefs','cats','tiles','sections','subs','sync','data'];
+const TAB_IDS = ['dashboard','tiles','purchases','grouped','restock','settings'];
 
-// Top navigation tabs: the id matches each button's data-tab attribute
-const TAB_IDS = ['dashboard','tiles','purchases','grouped','settings'];
+const WZ_TYPES = [
+  {id:'regular', name:'Regular item', hint:'Something you restock regularly', ex:'Food, gas, coffee capsules'},
+  {id:'sub', name:'Subscription payment', hint:'Repeats on a schedule', ex:'Amazon Prime, Netflix, Spotify'},
+  {id:'oneoff', name:'One-off purchase', hint:'Bought once', ex:'Wash shoes, lunch box, dinner at a restaurant'},
+  {id:'recur', name:'Recurring purchase (not subscription)', hint:'Repeats, but is not a subscription', ex:'Rent, car payment, loan payments, haircut, laundry'}
+];
 
 const DEFAULT_LAYOUT = () => ({
   tiles:['spent','soon','upcoming','shopping'],
@@ -683,7 +753,7 @@ const DEFAULT_LAYOUT = () => ({
   tabs:TAB_IDS.slice()
 });
 
-// Accepts the saved layout and repairs anything invalid. Old array layouts are reset to the defaults.
+// Accepts the saved layout and repairs anything invalid
 function normLayout(raw){
   const d = DEFAULT_LAYOUT();
   if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
@@ -719,26 +789,24 @@ function normLayout(raw){
 
 // Seed data from the notebook: [item, cost, qty, unit, daysLasts]
 const SEED = [
-  ['Nuts',1800,3,'pcs',4],
-  ['Eggs',250,12,'pcs',2],
-  ['Meat',1300,3,'kg',7],
-  ['Mangoes',850,10,'pcs',2],
-  ['Apples',452,12,'pcs',4],
-  ['Bananas',130,1,'kg',3],
-  ['Pineapple',250,1,'pcs',2],
-  ['Mandarins',600,2,'bag',3],
-  ['Coffee',520,60,'pcs',10]
+  ['Nuts',1800,3,'pcs',4], ['Eggs',250,12,'pcs',2], ['Meat',1300,3,'kg',7],
+  ['Mangoes',850,10,'pcs',2], ['Apples',452,12,'pcs',4], ['Bananas',130,1,'kg',3],
+  ['Pineapple',250,1,'pcs',2], ['Mandarins',600,2,'bag',3], ['Coffee',520,60,'pcs',10]
 ];
 
 /* ================= STATE ================= */
 let db;
+let wz = null;     // wizard state
+let ls = null;     // days-lasted slider state
+let drag = null;   // current drag payload
 const ui = {
-  search:'', cat:'', type:'', from:'', to:'', sortKey:'date', sortDir:-1,
+  tab:'dashboard', search:'', cat:'', type:'', from:'', to:'', sortKey:'date', sortDir:-1,
   leftMode:'rings', showAllSpend:false, spendingMode:'item', donutCat:null,
   barMode:'bars', barScale:'months', barPick:null, calMonth:null, calDay:null,
-  tile:null, tileView:'list', tileAnchor:null, tileDay:null,
+  tile:null, tileView:'list', tileAnchor:null, tileDay:null, slotTile:null,
   purView:'list', pcScope:'month', pcAnchor:null, pcDay:null,
-  grpCat:null, grpItem:null, subView:'list', subAnchor:null, subDay:null
+  grpCat:null, grpItem:null, subView:'list', subAnchor:null, subDay:null, subOverdue:false,
+  rsStarted:false, rsLevel:'cats', rsCat:null, rsSel:{}, newCurAfter:false
 };
 
 /* ================= HELPERS ================= */
@@ -764,7 +832,6 @@ const fmtShort = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:
 const monthLabel = (y, m) => new Date(y, m, 1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
 const daysTo = s => Math.round((parseD(s) - parseD(todayStr())) / 864e5);
 const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
-const money = n => { const v = Number(n || 0); return (v < 0 ? '-' : '') + db.settings.currency + Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2}); };
 const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const norm = s => String(s ?? '').trim().toLowerCase();
@@ -774,6 +841,20 @@ const maxStr = (a, b) => a > b ? a : b;
 const thisMonthStart = () => todayStr().slice(0, 8) + '01';
 const byDateAsc = (a, b) => a.date.localeCompare(b.date);
 const byDateDesc = (a, b) => b.date.localeCompare(a.date);
+
+/* Currency formatting. Amounts are shown with the symbol in front or after the number. */
+const curDefault = () => db.settings.currencies[0];
+const curById = id => db.settings.currencies.find(c => c.id === id) || curDefault();
+const curOf = e => curById(e.cur);
+function fmtMoney(n, c){
+  const cur = c || curDefault();
+  const v = Number(n || 0);
+  const num = Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2});
+  const sign = v < 0 ? '-' : '';
+  return cur.after ? `${sign}${num} ${esc(cur.symbol)}` : `${sign}${esc(cur.symbol)}${num}`;
+}
+const money = n => fmtMoney(n);
+const emoney = e => fmtMoney(e.cost, curOf(e));
 
 // Regular purchases are the ones that track how long they last
 const isReg = e => !e.oneOff && !e.subPay && !e.recurring;
@@ -836,6 +917,10 @@ function statusBadge(it){
   if(st.state === 'unknown') return '<span class="muted small">No estimate yet</span>';
   return leftBadge(daysTo(st.date));
 }
+const typeBadge = e => e.oneOff ? '<span class="badge olive">One-off</span>'
+  : e.subPay ? '<span class="badge amber">Subscription</span>'
+  : e.recurring ? '<span class="badge champ">Recurring</span>'
+  : '<span class="badge green">Regular</span>';
 
 /* Subscriptions */
 const subsMap = () => db.settings.subs;
@@ -866,7 +951,6 @@ function matchesOn(c, ds){
   }
   return c.on.includes(ds.slice(5));
 }
-// Occurrence dates for a subscription between from and to (yyyy-mm-dd strings)
 function occurrences(c, from, to){
   const out = [], start = c.start || '2000-01-01';
   if(from > to) return out;
@@ -899,18 +983,16 @@ function subSchedule(key){
 }
 const subDue = key => subSchedule(key).find(o => !o.paid && !o.skipped) || null;
 
-// Subscription renewals for one month, keyed by date
 function subsByDay(y, m){
   const ym = `${y}-${pad(m + 1)}`, t = todayStr(), map = {};
   subList().forEach(k => {
     const c = subOf(k), name = nameOfKey(k);
-        subSchedule(k).filter(o => o.date.startsWith(ym) && !o.skipped).forEach(o => {
+    subSchedule(k).filter(o => o.date.startsWith(ym) && !o.skipped).forEach(o => {
       (map[o.date] = map[o.date] || []).push({ key:k, name, amount:Number(c.amount) || 0, paid:o.paid, payId:o.payId, date:o.date, overdue:!o.paid && o.date < t });
     });
   });
   return map;
 }
-// Unpaid renewals whose due date has passed and that have not been deleted
 function overdueSubs(){
   const t = todayStr(), out = [];
   subList().forEach(k => {
@@ -920,11 +1002,11 @@ function overdueSubs(){
   });
   return out.sort((a, b) => a.date.localeCompare(b.date) || byText(a.name, b.name));
 }
-// Marks one renewal as deleted so it no longer counts as overdue
 function skipOccurrence(key, date){
   const c = subOf(key); if(!c) return;
   c.skipped = [...new Set([...(c.skipped || []), date])];
 }
+
 /* Days left rows */
 function ringRow(name, date, period, meta){ return { name, date, r:daysTo(date), period, ...meta }; }
 function ringItems(){
@@ -947,14 +1029,22 @@ function ringItems(){
 function outOfStockItems(){
   return getItems().filter(it => !it.sub && !it.recur && (regStatus(it) || {}).state === 'out');
 }
-// Shared with the Running out soon and Shopping list tiles
 function soonItems(){
   return getItems().filter(it => !it.sub && !it.recur)
     .map(it => ({ it, st:regStatus(it) }))
     .filter(x => x.st && x.st.state === 'est' && daysTo(x.st.date) <= SOON_DAYS)
     .sort((a, b) => a.st.date.localeCompare(b.st.date));
 }
-// Upcoming events (run-outs, recurring payments, subscription renewals) up to a number of days ahead
+// Estimated run-out dates, keyed by date, for the calendar's flashing alerts
+function runOutByDay(){
+  const m = {};
+  getItems().forEach(it => {
+    if(it.sub || it.recur) return;
+    const st = regStatus(it);
+    if(st && st.state === 'est') (m[st.date] = m[st.date] || []).push(it.name);
+  });
+  return m;
+}
 function upcomingEvents(days){
   const t = todayStr(), lim = addDays(t, days), ev = [];
   getItems().forEach(it => {
@@ -1017,8 +1107,6 @@ function groupRings(list){
 function grpHead(meta, text){
   return `<div class="grp-head"><span class="dot" style="background:${meta.color}"></span><h4>${esc(meta.name)}</h4><span class="muted">${text}</span></div>`;
 }
-
-/* Items known anywhere (purchases, catalog, subscriptions) */
 function knownItems(){
   const map = new Map();
   getItems().forEach(it => map.set(it.key, { key:it.key, name:it.name, count:it.count, total:it.total, sub:it.sub }));
@@ -1032,14 +1120,12 @@ function knownItems(){
   return [...map.values()].sort((a, b) => byText(a.name, b.name));
 }
 
-/* ================= LOCAL STORAGE ================= */
+/* ================= STORAGE ================= */
 function normalizeColors(){
   const out = {};
   Object.entries(db.settings.categories || {}).forEach(([k, v]) => { out[norm(k)] = v; });
   db.settings.categories = out;
 }
-
-// Repairs an entry from storage. Old "days lasted" values become a ran out date.
 function normEntry(e){
   e.id = String(e.id || uid());
   e.item = String(e.item || '');
@@ -1051,21 +1137,23 @@ function normEntry(e){
   e.oneOff = !!e.oneOff; e.subPay = !!e.subPay; e.recurring = !!e.recurring;
   e.runOut = e.runOut || '';
   e.nextDue = e.nextDue || '';
+  e.cur = e.cur ? String(e.cur) : '';
   if(!e.runOut && Number(e.days) > 0 && e.date){ e.runOut = addDays(e.date, Number(e.days)); e.runKind = 'actual'; }
   e.runKind = !e.runOut ? '' : (e.runKind === 'estimated' ? 'estimated' : 'actual');
   delete e.days;
   return e;
 }
-
-// Old subscriptions had only a day of the month. Convert them.
 function legacySub(k, c){
   return { name:c.name || k, person:'', account:'', amount:Number(c.amount) || 0, freq:'monthly', mode:'on',
     on:[Number(c.day) || 1], every:1, start:'2000-01-01' };
 }
-
 function ensureSettings(){
   const s = db.settings;
-  s.currency = s.currency || '$';
+  if(!Array.isArray(s.currencies)) s.currencies = [];
+  s.currencies = s.currencies.filter(c => c && String(c.symbol || '').trim())
+    .map(c => ({ id:String(c.id || uid()), symbol:String(c.symbol).trim(), after:!!c.after }));
+  if(!s.currencies.length) s.currencies = [{ id:'c1', symbol:(typeof s.currency === 'string' && s.currency.trim()) || '$', after:false }];
+  delete s.currency;
   s.categories = s.categories || {};
   catalog();
   if(!s.subs || typeof s.subs !== 'object' || Array.isArray(s.subs)) s.subs = {};
@@ -1074,27 +1162,25 @@ function ensureSettings(){
   s.dash = normLayout(s.dash);
   db.entries = db.entries.map(normEntry);
 }
-
 function save(){
   db.entries.forEach(e => { e.category = catNameOf(norm(e.item)); });
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
   catch(err){ toast('Could not save. Export a CSV backup.'); }
   queuePush();
 }
-
 function newEntry(v){
   return { id:uid(), date:v.date, item:v.item, qty:v.noQty ? null : v.qty, unit:v.noQty ? '' : v.unit,
     cost:v.cost, runOut:'', runKind:'', notes:v.notes || '', source:v.source || 'manual',
-    oneOff:!!v.oneOff, subPay:!!v.subPay, recurring:!!v.recurring, nextDue:v.recurring ? v.nextDue : '' };
+    oneOff:!!v.oneOff, subPay:!!v.subPay, recurring:!!v.recurring, nextDue:v.recurring ? v.nextDue : '', cur:v.cur || '' };
 }
-
 function load(){
   let parsed = null;
   try { parsed = JSON.parse(localStorage.getItem(KEY)); } catch(err) { parsed = null; }
   if(parsed && Array.isArray(parsed.entries) && parsed.settings){
     db = parsed; normalizeColors(); ensureSettings(); return;
   }
-  db = { entries:[], settings:{ currency:'$', categories:{}, catalog:{ cats:[], itemCat:{}, items:[] }, subs:{}, dash:DEFAULT_LAYOUT() } };
+  db = { entries:[], settings:{ currencies:[{id:'c1', symbol:'$', after:false}], categories:{}, catalog:{ cats:[], itemCat:{}, items:[] }, subs:{}, dash:DEFAULT_LAYOUT() } };
+  ensureSettings();
   if(cloudReady()){ localStorage.setItem(KEY, JSON.stringify(db)); return; }
   const today = todayStr();
   SEED.forEach(([item, cost, qty, unit, days]) => {
@@ -1110,7 +1196,8 @@ function emptyState(title, text){
   return `<div class="empty"><div class="big-icon">🛒</div><h3>${title}</h3><p>${text}</p>
     <button class="btn primary" data-act="add">Add your first purchase</button></div>`;
 }
-function itemPrice(e){ return e.qty > 0 ? `${money(unitCost(e))} / ${esc(e.unit || 'unit')}` : ''; }
+function itemPrice(e){ return e.qty > 0 ? `${fmtMoney(unitCost(e), curOf(e))} / ${esc(e.unit || 'unit')}` : ''; }
+const empty = msg => `<p class="muted">${msg}</p>`;
 
 let toastTimer;
 function toast(msg){
@@ -1129,7 +1216,7 @@ function setTab(name){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-/* ================= RENDERING ================= */
+/* ================= RENDER ================= */
 function renderAll(){
   renderTabs();
   renderDashboard();
@@ -1137,8 +1224,11 @@ function renderAll(){
   renderFilters();
   renderPurchases();
   renderGroups();
+  renderRestock();
   renderSettings();
   if($('tileModal').classList.contains('open')) renderTileModal();
+  if($('slotModal').classList.contains('open')) renderSlotModal();
+  if($('lastedModal').classList.contains('open') && ls) renderLasted();
 }
 
 /* Tile values */
@@ -1168,7 +1258,8 @@ function tileData(id){
       return S('Biggest purchase', b ? money(b.cost) : '—', b ? `${esc(b.item)} · ${fmtDate(b.date)}` : 'No purchases this month');
     }
     case 'commit': {
-      const keys = subList(), tot = sum(keys, k => subOf(k).amount * perMonthFactor(subOf(k)) * 0 + (Number(subOf(k).amount) || 0) * perMonthFactor(subOf(k)));
+      const keys = subList();
+      const tot = sum(keys, k => (Number(subOf(k).amount) || 0) * perMonthFactor(subOf(k)));
       return S('Monthly commitments', money(tot), keys.length ? `${plural(keys.length, 'subscription')} per month` : 'No subscriptions set up');
     }
     case 'ytd': {
@@ -1239,9 +1330,10 @@ function tileCard(id, withMove){
       <button class="icon-btn" data-act="tilemove" data-id="${id}" data-dir="-1" title="Move up">▲</button>
       <button class="icon-btn" data-act="tilemove" data-id="${id}" data-dir="1" title="Move down">▼</button>
     </div>` : '';
-  const cls = `stat ${d.cls || ''}${withMove ? ' has-move' : ''}${d.click ? ' clickable' : ''}`;
+  const add = withMove ? `<button class="btn small-btn tile-add" data-act="tileadd" data-id="${id}">Add to Dashboard</button>` : '';
+  const cls = `stat ${d.cls || ''}${withMove ? ' has-move has-add' : ''}${d.click ? ' clickable' : ''}`;
   const act = d.click ? ` data-act="tile" data-id="${id}"` : '';
-  return `<div class="${cls}"${act}>${mv}<span class="label">${d.label}</span><strong>${d.value}</strong><small>${d.small}</small></div>`;
+  return `<div class="${cls}"${act}>${mv}<span class="label">${d.label}</span><strong>${d.value}</strong><small>${d.small}</small>${add}</div>`;
 }
 
 function renderDashboard(){
@@ -1268,7 +1360,7 @@ function renderTilePage(){
   $('tilePage').innerHTML = db.settings.dash.order.map(id => tileCard(id, true)).join('');
 }
 
-/* Days left section: rings or running-out list, grouped by category */
+/* Days left section */
 function renderLeft(){
   const el = $('p-time'); if(!el) return;
   const mode = ui.leftMode;
@@ -1297,7 +1389,6 @@ function renderLeft(){
   }
   el.innerHTML = `<div class="card-head"><h3>Days left</h3>${toggle}</div>${body}${oosHtml}${note}`;
 }
-
 function actionBtn(x){
   if(x.kind === 'item') return `<button class="btn small-btn" data-act="restock" data-item="${esc(x.name)}">Restock</button>`;
   if(x.kind === 'recur') return `<button class="btn small-btn" data-act="recurpay" data-item="${esc(x.name)}">Log payment</button>`;
@@ -1335,7 +1426,7 @@ function rowFor(x){
     <div class="gright">${leftBadge(x.r)}${actionBtn(x)}</div></li>`;
 }
 
-/* Spending section: by item or by category */
+/* Spending section */
 function renderDonut(){
   const el = $('p-spending'); if(!el) return;
   if(ui.donutCat !== null && ui.donutCat !== '' && !catById(ui.donutCat)) ui.donutCat = null;
@@ -1371,7 +1462,6 @@ function groupBy(items){
   return [...map.entries()].map(([id, list]) => ({ meta:groupMeta(id), items:list }))
     .sort((a, b) => !a.meta.id ? 1 : !b.meta.id ? -1 : byText(a.meta.name, b.meta.name));
 }
-
 function donutChart(list){
   const items = list.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const total = sum(items, x => x.v);
@@ -1403,7 +1493,7 @@ function donutChart(list){
   </div>`;
 }
 
-/* Monthly section: bars (months or weeks) or purchase calendar */
+/* Monthly section */
 function renderMonth(){
   const el = $('p-monthly'); if(!el) return;
   const mode = ui.barMode;
@@ -1417,7 +1507,6 @@ function renderMonth(){
   el.innerHTML = `<div class="card-head"><h3>${title}</h3><div class="btn-row" style="margin:0;gap:8px">${scaleTog}${modeTog}</div></div>
     ${mode === 'bars' ? barsBody() : calendarHtml()}`;
 }
-
 function barsBody(){
   const bars = [];
   if(ui.barScale === 'weeks'){
@@ -1442,7 +1531,7 @@ function barsBody(){
     pick = `<div class="card" style="margin:16px 0 0;background:var(--surface2)">
       <div class="card-head"><h4>Expenses · ${esc(p.label)} · ${money(sum(list, e => e.cost))}</h4><button class="btn small-btn" data-act="barclear">Close</button></div>
       ${list.length ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${fmtDate(e.date)} · ${qtyLabel(e)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
-        <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
+        <div class="gright"><span>${emoney(e)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
         : `<p class="muted small">No expenses in this period.</p>`}
     </div>`;
   }
@@ -1463,7 +1552,7 @@ function barSvg(bars, label){
   return svg + `</svg>`;
 }
 
-/* Generic month grid. o.chips(key) -> html strings, o.foot(key) -> html, o.detail(key) -> html */
+/* Generic month grid. o.chips(key) -> html strings, o.foot(key) -> html, o.minDate -> earlier days are disabled */
 function monthGrid(y, m, o){
   const today = todayStr(), dim = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1);
   const lead = o.mondayFirst ? (first.getDay() + 6) % 7 : first.getDay();
@@ -1471,28 +1560,31 @@ function monthGrid(y, m, o){
   for(let i = 0; i < lead; i++) cells += `<div class="cal-cell blank"></div>`;
   for(let d = 1; d <= dim; d++){
     const key = `${y}-${pad(m + 1)}-${pad(d)}`;
-    const chips = o.chips ? o.chips(key) : [];
+    const off = !!(o.minDate && key < o.minDate);
+    const chips = o.chips && !off ? o.chips(key) : [];
     const more = chips.length > 3 ? `<span class="cal-more">+${chips.length - 3} more</span>` : '';
-    const foot = o.foot ? o.foot(key) : '';
-    cells += `<div class="cal-cell${key === today ? ' today' : ''}${o.picked === key ? ' picked' : ''}" data-act="${o.act}" data-date="${key}">
+    const foot = o.foot && !off ? o.foot(key) : '';
+    const act = off ? '' : ` data-act="${o.act}" data-date="${key}"`;
+    cells += `<div class="cal-cell${key === today ? ' today' : ''}${o.picked === key ? ' picked' : ''}${off ? ' off' : ''}"${act}>
       <div class="cal-top"><span class="cal-num">${d}</span></div>
       ${chips.slice(0, 3).join('')}${more}${foot ? `<div class="cal-foot">${foot}</div>` : ''}</div>`;
   }
   const dow = o.mondayFirst ? WEEKDAYS : ['Sun', ...WEEKDAYS.slice(0, 6)];
   return `<div class="cal-scroll"><div class="cal-grid">${dow.map(d => `<div class="cal-dow">${d}</div>`).join('')}${cells}</div></div>`;
 }
-const purChip = e => `<button class="cal-chip" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="${esc(e.item)} · ${money(e.cost)}">${esc(e.item)}</button>`;
+const purChip = e => `<button class="cal-chip" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}" title="${esc(e.item)} · ${emoney(e)}">${esc(e.item)}</button>`;
 const subChip = s => s.paid
   ? `<button class="cal-chip" style="--c:${catColor(s.name)}" data-act="edit" data-id="${s.payId}" title="Paid">✓ ${esc(s.name)}</button>`
   : `<button class="cal-chip outline${s.overdue ? ' overdue' : ''}" style="--c:${s.overdue ? '#D64541' : catColor(s.name)}" data-act="subpay" data-key="${esc(s.key)}" data-date="${s.date}" title="${s.overdue ? 'Missed' : 'Due'} · ${money(s.amount)}">${esc(s.name)}</button>`;
+const runChip = name => `<span class="cal-chip flash-red" title="Estimated to run out">⟳ ${esc(name)} runs out</span>`;
 
 function calendarHtml(){
   if(!ui.calMonth){ const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
   const y = ui.calMonth.getFullYear(), m = ui.calMonth.getMonth();
-  const byDay = entriesByDate(), subDay = subsByDay(y, m);
+  const byDay = entriesByDate(), subDay = subsByDay(y, m), runs = runOutByDay();
   const grid = monthGrid(y, m, {
     act:'calday', picked:ui.calDay,
-    chips:key => [...(subDay[key] || []).map(subChip), ...(byDay[key] || []).map(purChip)]
+    chips:key => [...(runs[key] || []).map(runChip), ...(subDay[key] || []).map(subChip), ...(byDay[key] || []).map(purChip)]
   });
   const detail = ui.calDay ? dayDetail(ui.calDay, true) : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`;
   return `<div class="cal-head">
@@ -1507,7 +1599,7 @@ function entriesByDate(){
   db.entries.forEach(e => { (m[e.date] = m[e.date] || []).push(e); });
   return m;
 }
-// One day's purchases and renewals
+// One day's purchases and renewals, with the "Ran out of stock" action for regular items
 function dayDetail(key, showSubs){
   const list = (entriesByDate()[key] || []).sort((a, b) => a.item.localeCompare(b.item));
   const subs = showSubs ? (subsByDay(parseD(key).getFullYear(), parseD(key).getMonth())[key] || []) : [];
@@ -1518,8 +1610,12 @@ function dayDetail(key, showSubs){
         : `<span class="badge ${s.overdue ? 'red' : 'amber'}">${s.overdue ? 'Missed' : 'Due'}</span>
            <button class="btn small-btn" data-act="subpay" data-key="${esc(s.key)}" data-date="${key}">Log payment</button>`}</div></li>`).join('')}</ul>` : '';
   const purHtml = list.length
-    ? `<ul class="glist">${list.map(e => `<li><div><strong>${esc(e.item)}</strong><small>${qtyLabel(e)} · ${e.oneOff ? 'one-off' : e.subPay ? 'subscription' : e.recurring ? 'recurring' : lastedDays(e) !== null ? 'lasted ' + lastedDays(e) + ' d' : 'in use'}</small></div>
-        <div class="gright"><span>${money(e.cost)}</span><button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></li>`).join('')}</ul>`
+    ? `<ul class="glist">${list.map(e => {
+        const lasted = lastedDays(e);
+        const ranBtn = isReg(e) ? `<button class="btn small-btn" data-act="lasted" data-id="${e.id}">${lasted !== null ? 'Edit days' : 'Ran out of stock'}</button>` : '';
+        return `<li><div><strong>${esc(e.item)}</strong><small>${qtyLabel(e)} · ${typeBadge(e).replace(/<[^>]+>/g, '')}${lasted !== null ? ' · lasted ' + lasted + ' d' : ''}</small></div>
+          <div class="gright"><span>${emoney(e)}</span><div style="display:flex;gap:6px;align-items:center">${ranBtn}<button class="btn small-btn" data-act="edit" data-id="${e.id}">Edit</button></div></div></li>`;
+      }).join('')}</ul>`
     : `<p class="muted small">No purchases this day. <button class="btn small-btn" data-act="addon" data-date="${key}">Add one</button></p>`;
   return `<div class="cal-day">
     <h4>${fmtDate(key)}${list.length ? ' · ' + money(total) : ''}</h4>
@@ -1527,7 +1623,7 @@ function dayDetail(key, showSubs){
   </div>`;
 }
 
-/* Purchases tab: list or calendar (month / week) */
+/* All Purchases tab */
 function renderPurchases(){
   const v = ui.purView;
   const scopeToggle = v === 'calendar' ? `<div class="seg-toggle">
@@ -1541,7 +1637,6 @@ function renderPurchases(){
   $('purCal').hidden = v !== 'calendar';
   if(v === 'list') renderTable(); else renderPurCal();
 }
-
 function shiftPur(dir){
   const a = parseD(ui.pcAnchor || todayStr());
   ui.pcAnchor = ui.pcScope === 'month'
@@ -1550,24 +1645,24 @@ function shiftPur(dir){
   ui.pcDay = null;
   renderPurCal();
 }
-
 function renderPurCal(){
   if(!ui.pcAnchor) ui.pcAnchor = todayStr();
-  const today = todayStr(), a = parseD(ui.pcAnchor);
+  const a = parseD(ui.pcAnchor);
   let label, body;
+  const byDay = entriesByDate(), runs = runOutByDay();
   if(ui.pcScope === 'month'){
     const y = a.getFullYear(), m = a.getMonth();
     label = monthLabel(y, m);
-    const byDay = entriesByDate(), subDay = subsByDay(y, m);
+    const subDay = subsByDay(y, m);
     body = monthGrid(y, m, {
       mondayFirst:true, act:'pcday', picked:ui.pcDay,
-      chips:key => [...(subDay[key] || []).map(subChip), ...(byDay[key] || []).map(purChip)]
+      chips:key => [...(runs[key] || []).map(runChip), ...(subDay[key] || []).map(subChip), ...(byDay[key] || []).map(purChip)]
     }) + (ui.pcDay ? dayDetail(ui.pcDay, true) : `<p class="muted small" style="margin-top:14px">Tap a day to see its purchases.</p>`);
   } else {
     const monday = mondayOf(ui.pcAnchor);
     const days = [0,1,2,3,4,5,6].map(i => addDays(monday, i));
     label = `${fmtShort(monday)} – ${fmtDate(days[6])}`;
-    const byDay = entriesByDate(), subsWeek = {};
+    const subsWeek = {};
     [...new Set(days.map(d => d.slice(0, 7)))].forEach(ym => {
       const dt = parseD(ym + '-01');
       Object.entries(subsByDay(dt.getFullYear(), dt.getMonth())).forEach(([k, v]) => { subsWeek[k] = v; });
@@ -1575,10 +1670,11 @@ function renderPurCal(){
     const col = ds => {
       const list = byDay[ds] || [], d = parseD(ds), total = sum(list, e => e.cost);
       const items = [
+        ...(runs[ds] || []).map(n => `<div class="wk-item flash-red-box"><span class="wk-name">⟳ ${esc(n)}</span><span class="wk-meta">Runs out</span></div>`),
         ...(subsWeek[ds] || []).map(s => `<button class="wk-item${s.paid ? '' : ' outline'}${s.overdue ? ' overdue' : ''}" style="--c:${s.overdue ? '#D64541' : catColor(s.name)}" ${s.paid ? `data-act="edit" data-id="${s.payId}"` : `data-act="subpay" data-key="${esc(s.key)}" data-date="${ds}"`}>
           <span class="wk-name">${esc(s.name)}</span><span class="wk-meta">Subscription · ${money(s.amount)}${s.paid ? ' · paid' : ''}</span></button>`),
         ...list.map(e => `<button class="wk-item" style="--c:${catColor(e.item)}" data-act="edit" data-id="${e.id}">
-          <span class="wk-name">${esc(e.item)}</span><span class="wk-meta">${qtyLabel(e)} · ${money(e.cost)}</span></button>`)
+          <span class="wk-name">${esc(e.item)}</span><span class="wk-meta">${qtyLabel(e)} · ${emoney(e)}</span></button>`)
       ];
       return `<div class="wk-day${ds === todayStr() ? ' today' : ''}">
         <div class="wk-head"><div><span class="wk-dow">${d.toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${d.getDate()}</strong></div>
@@ -1598,7 +1694,6 @@ function renderPurCal(){
 }
 
 function renderFilters(){
-  const items = knownItems();
   const cat = catalog();
   if(ui.cat && !getItems().some(it => it.key === ui.cat)) ui.cat = '';
   $('fCat').innerHTML = `<option value="">All items</option>` +
@@ -1608,12 +1703,8 @@ function renderFilters(){
   $('fFrom').value = ui.from;
   $('fTo').value = ui.to;
   $('search').value = ui.search;
-  $('itemList').innerHTML = items.map(it => `<option value="${esc(it.name)}">`).join('');
-  $('f_cat').innerHTML = `<option value="">Uncategorised</option>` +
-    cat.cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  if(!$('f_unit').options.length) $('f_unit').innerHTML = UNITS.map(u => `<option>${u}</option>`).join('');
+  $('itemList').innerHTML = knownItems().map(it => `<option value="${esc(it.name)}">`).join('');
 }
-
 function clearFilters(){
   Object.assign(ui, {search:'', cat:'', type:'', from:'', to:''});
   renderFilters();
@@ -1644,7 +1735,6 @@ function sortBy(key){
   ui.sortKey = key;
   renderTable();
 }
-
 function renderTable(){
   const wrap = $('tableWrap');
   if(!db.entries.length){
@@ -1652,46 +1742,42 @@ function renderTable(){
     return;
   }
   const rows = getRows();
-  const latestIds = new Map(getItems().map(it => [it.key, it]));
   const arrow = k => ui.sortKey === k ? (ui.sortDir > 0 ? ' ▲' : ' ▼') : '';
   const th = (k, label) => `<th class="sortable" data-act="sort" data-key="${k}">${label}${arrow(k)}</th>`;
   const body = rows.length ? rows.map(e => {
-    const flags = `${e.oneOff ? '<span class="src">one-off</span>' : ''}${e.subPay ? '<span class="src">subscription</span>' : ''}${e.recurring ? '<span class="src">recurring</span>' : ''}${e.source === 'notebook' ? '<span class="src">notebook</span>' : ''}`;
     const lasted = lastedDays(e);
-    const it = isReg(e) ? latestIds.get(norm(e.item)) : null;
-    const isLatest = it && it.lastReg && it.lastReg.id === e.id;
-    const canOut = isLatest && (regStatus(it) || {}).state !== 'out';
-    let status;
-    if(e.oneOff) status = '<span class="muted small">One-off</span>';
-    else if(e.subPay) status = '<span class="muted small">Subscription payment</span>';
-    else if(e.recurring) status = `<span class="muted small">Next due ${e.nextDue ? fmtShort(e.nextDue) : '—'}</span>`;
-    else if(isLatest) status = statusBadge(it);
-    else status = '<span class="muted small">Older purchase</span>';
+    const est = e.runKind === 'estimated' ? ' (est.)' : '';
+    let daysCell;
+    if(lasted !== null) daysCell = `${lasted} d${est} <button class="btn small-btn" data-act="lasted" data-id="${e.id}">Edit</button>`;
+    else if(isReg(e)) daysCell = `<button class="btn small-btn" data-act="lasted" data-id="${e.id}">Enter data</button>`;
+    else daysCell = '<span class="muted small">—</span>';
+    const perDay = lasted > 0 ? money(e.cost / lasted) : '<span class="muted small">—</span>';
+    const flags = e.source === 'notebook' ? '<span class="src">notebook</span>' : '';
     return `<tr>
       <td>${fmtDate(e.date)}</td>
-      <td><span class="tag" style="--c:${catColor(e.item)}">${esc(e.item)}</span>${flags}${e.notes ? `<div class="note">${esc(e.notes)}</div>` : ''}</td>
+      <td><span class="tag" style="--c:${catColor(e.item)}">${esc(e.item)}</span>${flags}</td>
       <td>${qtyLabel(e)}</td>
-      <td><strong>${money(e.cost)}</strong></td>
+      <td><strong>${emoney(e)}</strong></td>
       <td>${itemPrice(e)}</td>
-      <td>${lasted !== null ? lasted + ' d' + (e.runKind === 'estimated' ? ' (est.)' : '') : '<span class="muted small">—</span>'}</td>
-      <td>${lasted > 0 ? money(e.cost / lasted) : '<span class="muted small">—</span>'}</td>
-      <td>${status}</td>
+      <td>${typeBadge(e)}</td>
+      <td style="white-space:nowrap">${daysCell}</td>
+      <td>${perDay}</td>
       <td class="right">
-        ${canOut ? `<button class="btn small-btn" data-act="outstock" data-id="${e.id}">Out of stock</button>` : ''}
         <button class="icon-btn" title="Edit" data-act="edit" data-id="${e.id}">✎</button>
         <button class="icon-btn danger" title="Delete" data-act="delete" data-id="${e.id}">🗑</button>
       </td>
+      <td class="notes-cell">${esc(e.notes)}</td>
     </tr>`;
   }).join('')
-    : `<tr><td colspan="9" class="empty">No purchases match these filters.</td></tr>`;
+    : `<tr><td colspan="10" class="empty">No purchases match these filters.</td></tr>`;
 
   wrap.innerHTML = `<table>
-    <thead><tr>${th('date','Date')}${th('item','Item')}${th('qty','Qty')}${th('cost','Total')}${th('unit','Cost / unit')}${th('days','Lasted')}${th('perDay','Cost / day')}<th>Status</th><th></th></tr></thead>
+    <thead><tr>${th('date','Date')}${th('item','Item')}${th('qty','Qty')}${th('cost','Total')}${th('unit','Cost / unit')}<th>Type</th>${th('days','Days item lasted')}${th('perDay','Cost / day')}<th></th><th>Notes</th></tr></thead>
     <tbody>${body}</tbody>
   </table>`;
 }
 
-/* By item tab */
+/* By Category tab */
 function renderGroups(){
   const el = $('groups'), crumbs = $('grpCrumbs');
   const cat = catalog();
@@ -1721,11 +1807,11 @@ function renderGroups(){
       return;
     }
     const groups = cat.cats.slice().sort((a, b) => byText(a.name, b.name))
-      .map(c => ({ meta:groupMeta(c.id), items:items.filter(it => catOfKey(it.key) === c.id) }));
+      .map(c => ({ meta:groupMeta(c.id), items:items.filter(it => catOfKey(it.key) === c.id && !it.sub) }));
     const loose = items.filter(it => !catOfKey(it.key) && !it.sub);
     if(loose.length) groups.push({ meta:groupMeta(''), items:loose });
     const subs = subList();
-    const subTotal = sum(subs, k => subOf(k).amount * perMonthFactor(subOf(k)));
+    const subTotal = sum(subs, k => (Number(subOf(k).amount) || 0) * perMonthFactor(subOf(k)));
     el.className = 'cat-gallery';
     el.innerHTML = `<button type="button" class="cat-tile" data-act="grpcat" data-id="${SUBS_ID}">
           <div class="cat-band" style="--c:${SUBS_META.color}"></div>
@@ -1741,7 +1827,7 @@ function renderGroups(){
     const list = items.filter(it => catOfKey(it.key) === ui.grpCat && !it.sub).sort((a, b) => byText(a.name, b.name));
     el.className = 'groups';
     el.innerHTML = list.length ? list.map(it => {
-      const bought = it.regEntries.length ? `${plural(it.count, 'purchase')} · ${money(it.total)} total` : `${plural(it.count, 'purchase')} · ${money(it.total)} total`;
+      const bought = `${plural(it.count, 'purchase')} · ${money(it.total)} total`;
       const action = it.recur
         ? `<button class="btn small-btn" data-act="recurpay" data-item="${esc(it.name)}">Log payment</button>`
         : `<button class="btn small-btn" data-act="restock" data-item="${esc(it.name)}">+ Restock</button>`;
@@ -1779,8 +1865,8 @@ function renderGroups(){
              : lasted !== null ? `Lasted ${lasted} days${e.runKind === 'estimated' ? ' (est.)' : ''} · ran out ${fmtShort(e.runOut)}` : 'Still in use';
            const out = e.id === latestId && outBtn ? `<button class="btn small-btn" data-act="outstock" data-id="${e.id}">Out of stock</button>` : '';
            return `<li>
-            <div><strong>${qtyLabel(e)}${e.unit && e.qty > 0 ? '' : ''}</strong><small>${kind} · bought ${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
-            <div class="gright"><span>${money(e.cost)}</span><div style="display:flex;gap:6px;align-items:center">${out}<button class="icon-btn" data-act="edit" data-id="${e.id}" title="Edit">✎</button></div></div>
+            <div><strong>${qtyLabel(e)}</strong><small>${kind} · bought ${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div>
+            <div class="gright"><span>${emoney(e)}</span><div style="display:flex;gap:6px;align-items:center">${out}<button class="icon-btn" data-act="edit" data-id="${e.id}" title="Edit">✎</button></div></div>
           </li>`;
          }).join('')}
          </ul>`
@@ -1788,7 +1874,7 @@ function renderGroups(){
   </div>`;
 }
 
-/* Subscriptions view: list or calendar, one month at a time */
+/* Subscriptions view inside By Category */
 function shiftSubs(dir){
   const a = parseD(ui.subAnchor || thisMonthStart());
   ui.subAnchor = ymd(new Date(a.getFullYear(), a.getMonth() + dir, 1));
@@ -1847,6 +1933,87 @@ function renderSubsView(){
     ${nav}${body}</div>`;
 }
 
+/* ================= RESTOCK COST ================= */
+const loadCart = () => { try { const a = JSON.parse(localStorage.getItem(CART_KEY)); return Array.isArray(a) ? a : []; } catch(err){ return []; } };
+const saveCart = c => localStorage.setItem(CART_KEY, JSON.stringify(c));
+// Estimated cost for a quantity of an item, using its last regular purchase price
+function rsEst(key, qty){
+  const it = itemOf(key);
+  if(!it || !it.lastReg) return null;
+  const L = it.lastReg;
+  const per = unitCost(L) ?? L.cost;
+  return per * qty;
+}
+function rsLastPrice(it){
+  if(!it.lastReg) return 'No price yet';
+  const L = it.lastReg;
+  return unitCost(L) !== null
+    ? `${fmtMoney(unitCost(L), curOf(L))} per ${L.unit || 'unit'} (last time)`
+    : `${emoney(L)} last time`;
+}
+function renderRestock(){
+  const el = $('restockView');
+  const cart = loadCart();
+  if(!ui.rsStarted && !cart.length){
+    el.innerHTML = `<div class="card rs-intro">
+      <p>Start putting items in your cart &amp; see estimated cost of your next Purchase</p>
+      <button class="btn primary" data-act="rsstart">Create Cart</button></div>`;
+    return;
+  }
+  const picker = rsPicker();
+  const cartHtml = cart.length ? rsCart(cart) : '';
+  el.innerHTML = `<div class="rs-wrap${cart.length ? ' with-cart' : ''}">
+    <div class="card" style="margin-bottom:0">${picker}</div>
+    ${cart.length ? `<aside class="card rs-cart">${cartHtml}</aside>` : ''}
+  </div>`;
+}
+function rsPicker(){
+  if(ui.rsLevel === 'cats' || !ui.rsCat){
+    const cat = catalog();
+    const groups = cat.cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => ({ id:c.id, name:c.name, color:c.color, n:knownItems().filter(it => !it.sub && catOfKey(it.key) === c.id).length }));
+    const loose = knownItems().filter(it => !it.sub && !catOfKey(it.key)).length;
+    const tiles = groups.map(g => `<button type="button" class="cat-tile" data-act="rscat" data-id="${esc(g.id)}">
+        <div class="cat-band" style="--c:${g.color}"></div><div class="cat-body"><h4>${esc(g.name)}</h4><small>${plural(g.n, 'item')}</small></div></button>`).join('')
+      + (loose ? `<button type="button" class="cat-tile" data-act="rscat" data-id="${NONE}"><div class="cat-band" style="--c:${UNCAT_COLOR}"></div><div class="cat-body"><h4>Uncategorised</h4><small>${plural(loose, 'item')}</small></div></button>` : '');
+    return `<h3>1. Choose a category</h3>
+      <div class="cat-gallery">${tiles || '<p class="muted">No categories yet. Create some in Settings to group your items.</p>'}</div>`;
+  }
+  const catMeta = ui.rsCat === NONE ? { name:'Uncategorised' } : groupMeta(ui.rsCat);
+  const list = knownItems().filter(it => !it.sub && (ui.rsCat === NONE ? !catOfKey(it.key) : catOfKey(it.key) === ui.rsCat));
+  const sel = ui.rsSel, selKeys = Object.keys(sel).filter(k => sel[k] > 0);
+  const rows = list.length ? list.map(it => {
+    const q = sel[it.key] || 0;
+    return `<li class="${q ? 'on' : ''}">
+      <button class="pick" data-act="rstoggle" data-key="${esc(it.key)}"><strong>${esc(it.name)}</strong><small>${rsLastPrice(itemOf(it.key) || { lastReg:null })}</small></button>
+      ${q ? `<div class="qty"><button class="icon-btn" data-act="rsqty" data-key="${esc(it.key)}" data-dir="-1">−</button><span>${q}</span><button class="icon-btn" data-act="rsqty" data-key="${esc(it.key)}" data-dir="1">+</button></div>` : ''}
+    </li>`;
+  }).join('') : `<li class="muted">No items in this category yet. Add them in Settings › Categories.</li>`;
+  return `<div class="crumb-line"><button class="btn small-btn ghost" data-act="rsback">‹ Categories</button><span>›</span><strong style="color:var(--champagne)">${esc(catMeta.name)}</strong></div>
+    <h3>2. Choose items and quantity</h3>
+    <ul class="rs-list">${rows}</ul>
+    <div class="btn-row">${selKeys.length ? `<button class="btn primary" data-act="rsadd">Add ${plural(selKeys.length, 'item')} to cart</button>` : '<span class="muted small">Tap items to select them, then set the quantity.</span>'}</div>`;
+}
+function rsCart(cart){
+  let total = 0, unknown = 0;
+  const lines = cart.map(line => {
+    const it = itemOf(line.key);
+    const name = it ? it.name : line.key;
+    const unit = it && it.lastReg && it.lastReg.qty > 0 ? (it.lastReg.unit || 'pcs') : 'purchase';
+    const est = rsEst(line.key, line.qty);
+    if(est === null) unknown++; else total += est;
+    return `<li>
+      <div><strong>${esc(name)}</strong><small>${line.qty} ${esc(unit)}</small></div>
+      <div class="gright"><span>${est === null ? '<span class="muted small">No price yet</span>' : money(est)}</span>
+        <button class="icon-btn danger" data-act="rsremove" data-key="${esc(line.key)}" title="Remove">🗑</button></div>
+    </li>`;
+  }).join('');
+  return `<h3>🛒 Cart</h3>
+    <ul class="rs-list">${lines}</ul>
+    <div class="rs-total"><span>Estimated total</span><span>${money(total)}</span></div>
+    ${unknown ? `<p class="muted small" style="margin-top:6px">${plural(unknown, 'item')} with no price yet, not included.</p>` : ''}
+    <div class="btn-row"><button class="btn small-btn ghost" data-act="rsclear">Clear cart</button></div>`;
+}
+
 /* ================= TILE DETAIL PANEL ================= */
 function openTile(id){
   const T = TILES.find(t => t.id === id);
@@ -1874,8 +2041,6 @@ function tileMonthNav(){
     <button class="btn small-btn" data-act="tiletoday">Today</button>
     <button class="icon-btn" data-act="tilemonth" data-dir="1" aria-label="Next month">›</button></div>`;
 }
-const empty = msg => `<p class="muted">${msg}</p>`;
-
 function tileSpent(){
   const ym = todayStr().slice(0, 7);
   const list = db.entries.filter(e => e.date.startsWith(ym)).sort(byDateAsc);
@@ -1887,7 +2052,7 @@ function tileSpent(){
     return `<div class="cat-tile" style="cursor:default">
       <div class="cat-band" style="--c:${meta.color}"></div>
       <div class="cat-body"><h4>${esc(meta.name)}</h4><small>${plural(arr.length, 'purchase')} · ${money(sum(arr, e => e.cost))}</small>
-        <ul class="glist" style="margin-top:8px">${arr.map(e => `<li><span>${fmtShort(e.date)} · ${esc(e.item)}</span><span>${money(e.cost)}</span></li>`).join('')}</ul>
+        <ul class="glist" style="margin-top:8px">${arr.map(e => `<li><span>${fmtShort(e.date)} · ${esc(e.item)}</span><span>${emoney(e)}</span></li>`).join('')}</ul>
       </div></div>`;
   }).join('');
   return `<p class="muted small" style="margin-bottom:12px">From the 1st of the month to today, oldest first. Total ${money(sum(list, e => e.cost))}.</p>
@@ -1905,7 +2070,7 @@ function tileShopping(){
   if(!rows.length) return empty(`Nothing is running out within ${SOON_DAYS} days.`);
   const total = sum(rows, x => x.it.lastReg.cost);
   return `<table class="mini"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Per unit</th></tr></thead><tbody>
-    ${rows.map(x => `<tr><td>${esc(x.it.name)}</td><td>${qtyLabel(x.it.lastReg)}</td><td>${money(x.it.lastReg.cost)}</td><td>${itemPrice(x.it.lastReg) || '—'}</td></tr>`).join('')}
+    ${rows.map(x => `<tr><td>${esc(x.it.name)}</td><td>${qtyLabel(x.it.lastReg)}</td><td>${emoney(x.it.lastReg)}</td><td>${itemPrice(x.it.lastReg) || '—'}</td></tr>`).join('')}
     <tr><td class="total-row" colspan="2">Total</td><td class="total-row">${money(total)}</td><td></td></tr></tbody></table>`;
 }
 function tilePrice(){
@@ -1937,9 +2102,6 @@ function tileUpcoming(){
     return `<p class="muted small" style="margin-bottom:12px">The next 7 days, starting today.</p><div class="cal-scroll"><div class="wk-grid wk-7">${cols}</div></div>`;
   }
   if(!ev.length) return empty('Nothing due in the next 7 days.');
-  return `${seeTableEvents(ev)}`;
-}
-function seeTableEvents(ev){
   const t = todayStr();
   return `<table class="mini"><thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Days left</th><th>Amount</th></tr></thead><tbody>
     ${ev.map(x => `<tr><td>${fmtDate(x.date)}</td><td>${esc(x.name)}</td><td>${x.type}</td><td>${leftBadge(daysBetween(t, x.date))}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table>`;
@@ -1956,7 +2118,7 @@ function tileOneoffs(){
       foot:key => byDay[key] ? money(sum(byDay[key], e => e.cost)) : ''
     });
     const detail = ui.tileDay && byDay[ui.tileDay]
-      ? `<ul class="glist" style="margin-top:12px">${byDay[ui.tileDay].map(e => `<li><div><strong>${esc(e.item)}</strong><small>${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div><span>${money(e.cost)}</span></li>`).join('')}</ul>`
+      ? `<ul class="glist" style="margin-top:12px">${byDay[ui.tileDay].map(e => `<li><div><strong>${esc(e.item)}</strong><small>${fmtDate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</small></div><span>${emoney(e)}</span></li>`).join('')}</ul>`
       : `<p class="muted small" style="margin-top:12px">Tap a day to see its one-offs.</p>`;
     return tileMonthNav() + grid + detail;
   }
@@ -1964,7 +2126,7 @@ function tileOneoffs(){
   const sorted = list.slice().sort(byDateDesc);
   return `<p class="muted small" style="margin-bottom:10px">All one-off purchases · ${money(sum(list, e => e.cost))} total</p>
     <table class="mini"><thead><tr><th>Date</th><th>Item</th><th>Notes</th><th>Total</th></tr></thead><tbody>
-    ${sorted.map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.item)}</td><td class="muted small">${esc(e.notes)}</td><td>${money(e.cost)}</td></tr>`).join('')}</tbody></table>`;
+    ${sorted.map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.item)}</td><td class="muted small">${esc(e.notes)}</td><td>${emoney(e)}</td></tr>`).join('')}</tbody></table>`;
 }
 function tileBusiest(){
   const totals = {}, counts = {};
@@ -1977,7 +2139,7 @@ function tileBusiest(){
       foot:key => totals[key] ? money(totals[key]) : ''
     });
     const detail = ui.tileDay && byDay[ui.tileDay]
-      ? `<ul class="glist" style="margin-top:12px">${byDay[ui.tileDay].map(e => `<li><div><strong>${esc(e.item)}</strong><small>${qtyLabel(e)}</small></div><span>${money(e.cost)}</span></li>`).join('')}</ul>`
+      ? `<ul class="glist" style="margin-top:12px">${byDay[ui.tileDay].map(e => `<li><div><strong>${esc(e.item)}</strong><small>${qtyLabel(e)}</small></div><span>${emoney(e)}</span></li>`).join('')}</ul>`
       : `<p class="muted small" style="margin-top:12px">Tap a day to see what was bought.</p>`;
     return tileMonthNav() + grid + detail;
   }
@@ -1987,9 +2149,62 @@ function tileBusiest(){
     ${days.map(d => `<tr><td>${fmtDate(d)}</td><td>${counts[d]}</td><td>${money(totals[d])}</td></tr>`).join('')}</tbody></table>`;
 }
 
+/* ================= ADD TO DASHBOARD (All tiles tab) ================= */
+function openSlotModal(id){
+  ui.slotTile = id;
+  renderSlotModal();
+  $('slotModal').classList.add('open');
+}
+function renderSlotModal(){
+  const id = ui.slotTile; if(!id) return;
+  const T = db.settings.dash.tiles;
+  $('slotTitle').textContent = `Add "${tileName(id)}" to dashboard`;
+  $('slotBody').innerHTML = `<p class="muted small" style="margin-bottom:12px">The dashboard has four top slots. Place this tile in an empty slot, or remove the tile that is in a slot first.</p>
+    <ul class="glist">${[0,1,2,3].map(col => {
+      const occ = T[col];
+      let action;
+      if(occ === id) action = '<span class="badge green">This tile is here</span>';
+      else if(occ) action = `<button class="btn small-btn danger" data-act="slotremove" data-col="${col}">Remove</button>`;
+      else action = `<button class="btn small-btn primary" data-act="slotplace" data-col="${col}">Place here</button>`;
+      return `<li><div><strong>Column ${col + 1}</strong><small>${occ ? esc(tileName(occ)) : 'Empty'}</small></div><div>${action}</div></li>`;
+    }).join('')}</ul>`;
+}
+
 /* ================= SETTINGS ================= */
 function renderSettings(){
-  $('currency').value = db.settings.currency;
+  renderCurrencies();
+  renderCatGallery();
+  renderTileDnD();
+  renderSectionDnD();
+  renderSubsSettings();
+  renderSettingsOrder();
+  updateSubSummary();
+  updateNewCurExample();
+}
+
+/* Currencies */
+const curExample = c => fmtMoney(1234.5, c);
+function renderCurrencies(){
+  const list = db.settings.currencies;
+  $('curList').innerHTML = list.map((c, i) => `<div class="cur-row">
+      <input class="cur-sym" data-role="cursym" data-id="${esc(c.id)}" value="${esc(c.symbol)}" maxlength="6" title="Symbol or letters">
+      <div class="seg-toggle">
+        <button type="button" class="${c.after ? '' : 'on'}" data-act="curpos" data-id="${esc(c.id)}" data-after="0">In front</button>
+        <button type="button" class="${c.after ? 'on' : ''}" data-act="curpos" data-id="${esc(c.id)}" data-after="1">After number</button>
+      </div>
+      <span class="cur-ex muted small">Example: <strong data-ex="${esc(c.id)}" style="color:var(--gold)">${curExample(c)}</strong></span>
+      ${i === 0 ? '<span class="badge amber">Default</span>' : `<button class="btn small-btn" data-act="curdef" data-id="${esc(c.id)}">Make default</button>`}
+      <button class="btn small-btn danger" data-act="curdel" data-id="${esc(c.id)}" ${list.length < 2 ? 'disabled' : ''}>Remove</button>
+    </div>`).join('');
+  $('newCurPos').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.after === '1') === ui.newCurAfter));
+}
+function updateNewCurExample(){
+  const sym = $('newCurSym').value.trim() || '$';
+  $('newCurEx').textContent = curExample({ symbol:sym, after:ui.newCurAfter });
+}
+
+/* Categories gallery in Settings */
+function renderCatGallery(){
   const cat = catalog();
   const items = knownItems().filter(it => !it.sub);
   const tiles = cat.cats.slice().sort((a, b) => byText(a.name, b.name)).map(c => {
@@ -1999,29 +2214,34 @@ function renderSettings(){
   const loose = items.filter(it => !cat.itemCat[it.key]);
   if(loose.length) tiles.push(tileHtml('', 'Uncategorised', UNCAT_COLOR, loose.length, sum(loose, it => it.total)));
   $('catGallery').innerHTML = tiles.length ? tiles.join('') : `<p class="muted">No categories yet. Create one to start grouping your items.</p>`;
-  renderLayoutSettings();
-  renderSubsSettings();
-  renderSettingsOrder();
-  updateSubSummary();
+}
+function tileHtml(id, name, color, count, total){
+  const inner = `<div class="cat-band" style="--c:${color}"></div>
+    <div class="cat-body"><h4>${esc(name)}</h4><small>${plural(count, 'item')} · ${money(total)}</small></div>`;
+  return id
+    ? `<button type="button" class="cat-tile" data-act="opencat" data-id="${esc(id)}">${inner}</button>`
+    : `<div class="cat-tile" style="cursor:default">${inner}</div>`;
 }
 
-const slotList = rows => { const out = []; rows.forEach((r, ri) => r.ids.forEach((_, si) => out.push([ri, si]))); return out; };
-
-function renderLayoutSettings(){
+/* Dashboard tiles: drag and drop into four slots */
+function renderTileDnD(){
   const L = db.settings.dash;
-  $('slotGrid').innerHTML = L.tiles.map((id, i) =>
-    `<div class="slot ${id ? '' : 'empty'}"><span class="muted small">Column ${i + 1}</span><strong>${id ? esc(tileName(id)) : 'Empty'}</strong></div>`).join('');
-  $('tileList').innerHTML = L.order.map(id => {
-    const col = L.tiles.indexOf(id);
-    return `<li><span class="name">${esc(tileName(id))}</span>
-      <select class="col-sel" data-role="tilecol" data-id="${id}" title="Column">
-        <option value="off" ${col < 0 ? 'selected' : ''}>Off</option>
-        ${[0,1,2,3].map(c => `<option value="${c}" ${col === c ? 'selected' : ''}>Column ${c + 1}</option>`).join('')}
-      </select></li>`;
-  }).join('');
-  const flat = slotList(L.rows);
-  const opts = sel => `<option value="">Empty</option>` +
-    SECTIONS.map(s => `<option value="${s.id}" ${sel === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  $('tileSlots').innerHTML = L.tiles.map((id, i) => `<div class="tslot${id ? '' : ' empty'}" data-drop="tileslot" data-col="${i}">
+      <span class="muted small">Column ${i + 1}</span>
+      ${id ? `<div class="drag-card" draggable="true" data-drag="tile" data-from="slot" data-slot="${i}" data-id="${id}">
+          <span class="tile-slot-name">${esc(tileName(id))}</span>
+          <button class="icon-btn danger" data-act="tileclear" data-col="${i}" title="Remove from dashboard">✕</button></div>`
+        : '<span class="muted small">Drop a tile here</span>'}
+    </div>`).join('');
+  const off = L.order.filter(id => !L.tiles.includes(id));
+  $('tileGallery').innerHTML = off.length
+    ? off.map(id => `<div class="drag-card" draggable="true" data-drag="tile" data-from="gallery" data-id="${id}" data-act="tileplace"><span>${esc(tileName(id))}</span><small class="muted small">Place</small></div>`).join('')
+    : `<p class="muted small" style="grid-column:1/-1">Every tile is on the dashboard.</p>`;
+}
+
+/* Dashboard sections: visual layout plus gallery */
+function renderSectionDnD(){
+  const L = db.settings.dash;
   $('rowList').innerHTML = L.rows.length ? L.rows.map((r, ri) => `
     <div class="row-card ${r.type}">
       <div class="row-top">
@@ -2031,35 +2251,29 @@ function renderLayoutSettings(){
           <button class="icon-btn" data-act="rowmove" data-row="${ri}" data-dir="1" title="Move row down" ${ri === L.rows.length - 1 ? 'disabled' : ''}>▼</button>
         </span>
         <select class="row-type" data-role="rowtype" data-row="${ri}">
-          <option value="full" ${r.type === 'full' ? 'selected' : ''}>Full width (1 section)</option>
-          <option value="half" ${r.type === 'half' ? 'selected' : ''}>Half and half (2 sections)</option>
+          <option value="full" ${r.type === 'full' ? 'selected' : ''}>1 section (full width)</option>
+          <option value="half" ${r.type === 'half' ? 'selected' : ''}>2 sections (half and half)</option>
         </select>
         <button class="btn small-btn danger" data-act="rowdel" data-row="${ri}">Remove row</button>
       </div>
       <div class="row-slots">
-        ${r.ids.map((id, si) => {
-          const p = flat.findIndex(([a, b]) => a === ri && b === si);
-          return `<div class="slot-edit">
-            <select data-role="rowslot" data-row="${ri}" data-slot="${si}">${opts(id)}</select>
-            <span class="up-down">
-              <button class="icon-btn" data-act="slotmove" data-row="${ri}" data-slot="${si}" data-dir="-1" title="Move up" ${p <= 0 ? 'disabled' : ''}>▲</button>
-              <button class="icon-btn" data-act="slotmove" data-row="${ri}" data-slot="${si}" data-dir="1" title="Move down" ${p === flat.length - 1 ? 'disabled' : ''}>▼</button>
-            </span>
-          </div>`;
-        }).join('')}
+        ${r.ids.map((id, si) => `<div class="sec-slot${id ? '' : ' empty'}" data-drop="secslot" data-row="${ri}" data-slot="${si}">
+          ${id ? `<div class="sec-chip" draggable="true" data-drag="section" data-from="slot" data-row="${ri}" data-slot="${si}" data-id="${id}">
+              <span>${esc(sectionName(id))}</span>
+              <button class="icon-btn danger" data-act="secclear" data-row="${ri}" data-slot="${si}" title="Remove from dashboard">✕</button></div>`
+            : '<span class="muted small">Drop a section here</span>'}
+        </div>`).join('')}
       </div>
     </div>`).join('')
-    : `<p class="muted small" style="margin-bottom:12px">No rows yet. Add a row above.</p>`;
+    : `<p class="muted small">No rows yet. Add a row above.</p>`;
   const placed = L.rows.flatMap(r => r.ids).filter(Boolean);
-  const unplaced = SECTION_IDS.filter(id => !placed.includes(id));
-  $('unplacedNote').textContent = unplaced.length ? `Not on the dashboard: ${unplaced.map(sectionName).join(', ')}.` : 'All sections are on the dashboard.';
+  const out = SECTION_IDS.filter(id => !placed.includes(id));
+  $('secGallery').innerHTML = out.length
+    ? out.map(id => `<div class="sec-card" draggable="true" data-drag="section" data-from="gallery" data-id="${id}" data-act="secplace"><div><strong>${esc(sectionName(id))}</strong><small class="muted">Drag into a row, or click to place</small></div></div>`).join('')
+    : `<p class="muted small" style="grid-column:1/-1">All sections are on the dashboard.</p>`;
 }
 
-function schedFromForm(){
-  const freq = $('s_freq').value, mode = $('s_mode').value;
-  return mode === 'every' ? `every ${$('s_every').value || 1} ${FREQ_LABEL[freq]}s` : `on ${$('s_on').value || '…'}`;
-}
-// On days for the chosen frequency: weekdays, days of the month, or MM-DD dates
+/* Subscriptions form */
 function parseOn(freq, text){
   const parts = String(text || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
   if(!parts.length) return null;
@@ -2129,7 +2343,7 @@ function saveSubForm(){
   } else if(!(Number.isInteger(every) && every >= 1)){ toast('Enter how often, for example 2'); return; }
   const key = norm(name), editKey = $('s_editkey').value;
   if(editKey && editKey !== key) delete subsMap()[editKey];
-    const prev = subsMap()[editKey || key] || {};
+  const prev = subsMap()[editKey || key] || {};
   subsMap()[key] = { ...prev, name, person:$('s_person').value.trim(), account:$('s_account').value.trim(), amount, freq, mode,
     on: mode === 'on' ? on : [], every: mode === 'every' ? every : 1, start };
   const cat = catalog();
@@ -2137,7 +2351,6 @@ function saveSubForm(){
   save(); clearSubForm(); renderAll();
   toast(editKey ? 'Subscription updated' : 'Subscription added');
 }
-
 function renderSubsSettings(){
   const keys = subList();
   $('subsList').innerHTML = keys.length ? keys.map(k => {
@@ -2153,23 +2366,25 @@ function renderSubsSettings(){
   }).join('') : `<p class="muted small" style="margin-bottom:10px">No subscriptions yet.</p>`;
 }
 
-function tileHtml(id, name, color, count, total){
-  const inner = `<div class="cat-band" style="--c:${color}"></div>
-    <div class="cat-body"><h4>${esc(name)}</h4><small>${plural(count, 'item')} · ${money(total)}</small></div>`;
-  return id
-    ? `<button type="button" class="cat-tile" data-act="opencat" data-id="${esc(id)}">${inner}</button>`
-    : `<div class="cat-tile" style="cursor:default">${inner}</div>`;
+/* Settings panels: collapse and reorder */
+function renderSettingsOrder(){
+  const grid = $('settingsGrid'), order = db.settings.dash.panels;
+  order.forEach((id, i) => {
+    const p = $('pn-' + id); if(!p) return;
+    grid.appendChild(p);
+    p.querySelector('.panel-tools').innerHTML = `
+      <button class="icon-btn" data-act="panelmove" data-id="${id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>▲</button>
+      <button class="icon-btn" data-act="panelmove" data-id="${id}" data-dir="1" title="Move down" ${i === order.length - 1 ? 'disabled' : ''}>▼</button>`;
+  });
 }
 
 /* ================= LAYOUT ACTIONS ================= */
 const L = () => db.settings.dash;
 function layoutChanged(){ save(); renderAll(); }
-
 function setTileCol(id, col){
   const T = L().tiles;
-  const cur = T.indexOf(id);
-  if(cur >= 0) T[cur] = null;
-  if(col !== null) T[col] = id;
+  T.forEach((x, i) => { if(x === id) T[i] = null; });
+  T[col] = id;
   layoutChanged();
 }
 function moveTile(id, dir){
@@ -2184,6 +2399,7 @@ function addRow(type){
   layoutChanged();
 }
 function removeRow(ri){
+  const r = L().rows[ri]; if(!r) return;
   L().rows.splice(ri, 1);
   layoutChanged();
   toast('Row removed');
@@ -2196,20 +2412,11 @@ function setRowType(ri, type){
   if(type === 'full' && before > 1) toast('Only one section fits a full width row');
   layoutChanged();
 }
-function setSlot(ri, si, id){
+function moveRow(ri, dir){
   const rows = L().rows;
-  if(id) rows.forEach(r => r.ids.forEach((x, k) => { if(x === id) r.ids[k] = null; }));
-  rows[ri].ids[si] = id || null;
-  layoutChanged();
-}
-function moveSlot(ri, si, dir){
-  const rows = L().rows, flat = slotList(rows);
-  const p = flat.findIndex(([a, b]) => a === ri && b === si), q = p + dir;
-  if(p < 0 || q < 0 || q >= flat.length) return;
-  const [ra, sa] = flat[p], [rb, sb] = flat[q];
-  const t = rows[ra].ids[sa];
-  rows[ra].ids[sa] = rows[rb].ids[sb];
-  rows[rb].ids[sb] = t;
+  const j = ri + dir;
+  if(ri < 0 || j < 0 || j >= rows.length) return;
+  [rows[ri], rows[j]] = [rows[j], rows[ri]];
   layoutChanged();
 }
 function movePanel(id, dir){
@@ -2219,7 +2426,6 @@ function movePanel(id, dir){
   [p[i], p[j]] = [p[j], p[i]];
   layoutChanged();
 }
-
 // Puts the top navigation tabs in the saved order
 function renderTabs(){
   const nav = document.querySelector('header .tabs');
@@ -2229,18 +2435,14 @@ function renderTabs(){
     if(btn) nav.appendChild(btn);
   });
 }
-
-// Moves a tab so it lands next to the tab it was dropped on, on the side it came from
 function moveTabTo(fromId, toId){
   const T = L().tabs;
-  const from = T.indexOf(fromId);
-  const to = T.indexOf(toId);
+  const from = T.indexOf(fromId), to = T.indexOf(toId);
   if(from < 0 || to < 0 || from === to) return;
   T.splice(from, 1);
   T.splice(to, 0, fromId);
   layoutChanged();
 }
-
 let dragTabId = null;
 function wireTabDrag(){
   document.querySelectorAll('header .tabs .tab').forEach(btn => {
@@ -2270,32 +2472,87 @@ function wireTabDrag(){
   });
 }
 
-function moveRow(ri, dir){
+/* Drag and drop for tiles and sections */
+function setTileSlot(col, id){
+  const T = L().tiles;
+  T.forEach((x, i) => { if(x === id) T[i] = null; });
+  T[col] = id;
+}
+function placeSectionAt(id, ri, si, fromRow, fromSlot){
   const rows = L().rows;
-  const j = ri + dir;
-  if(ri < 0 || j < 0 || j >= rows.length) return;
-  [rows[ri], rows[j]] = [rows[j], rows[ri]];
+  if(!rows[ri]) return;
+  if(fromRow !== undefined && rows[fromRow]) rows[fromRow].ids[fromSlot] = null;
+  const occ = rows[ri].ids[si];
+  if(fromRow !== undefined && occ && rows[fromRow]) rows[fromRow].ids[fromSlot] = occ;   // swap
+  rows.forEach(r => r.ids.forEach((x, k) => { if(x === id) r.ids[k] = null; }));
+  rows[ri].ids[si] = id;
+}
+function firstEmptySection(){
+  const rows = L().rows;
+  for(let ri = 0; ri < rows.length; ri++) for(let si = 0; si < rows[ri].ids.length; si++){
+    if(!rows[ri].ids[si]) return [ri, si];
+  }
+  return null;
+}
+function applyDrop(z){
+  const d = drag; if(!d) return;
+  const kind = z.dataset.drop;
+  if(kind === 'tileslot' && d.kind === 'tile'){
+    const col = Number(z.dataset.col);
+    if(d.from === 'slot' && Number(d.slot) === col) return;
+    const T = L().tiles;
+    if(d.from === 'slot'){
+      const occ = T[col];
+      T[Number(d.slot)] = occ || null;
+    }
+    setTileSlot(col, d.id);
+  } else if(kind === 'tilegallery' && d.kind === 'tile'){
+    if(d.from === 'slot') L().tiles[Number(d.slot)] = null;
+  } else if(kind === 'secslot' && d.kind === 'section'){
+    const ri = Number(z.dataset.row), si = Number(z.dataset.slot);
+    if(d.from === 'slot' && Number(d.row) === ri && Number(d.slot) === si) return;
+    placeSectionAt(d.id, ri, si, d.from === 'slot' ? Number(d.row) : undefined, d.from === 'slot' ? Number(d.slot) : undefined);
+  } else if(kind === 'secgallery' && d.kind === 'section'){
+    if(d.from === 'slot') L().rows[Number(d.row)].ids[Number(d.slot)] = null;
+  } else return;
   layoutChanged();
 }
-function panelCard(id){
-  const p = SETTINGS_PANELS.find(x => x.id === id);
-  const el = p ? document.querySelector('#view-settings ' + p.sel) : null;
-  return el ? el.closest('.card') : null;
+function dropAllowed(z){
+  if(!drag) return false;
+  const k = z.dataset.drop;
+  return (k === 'tileslot' || k === 'tilegallery') ? drag.kind === 'tile'
+    : (k === 'secslot' || k === 'secgallery') ? drag.kind === 'section' : false;
 }
-// Puts the Settings cards in the saved order and adds up and down arrows to each
-function renderSettingsOrder(){
-  const grid = document.querySelector('#view-settings .settings-grid');
-  const order = db.settings.dash.panels;
-  order.forEach((id, i) => {
-    const c = panelCard(id);
-    if(!c) return;
-    grid.appendChild(c);
-    let bar = c.querySelector(':scope > .panel-bar');
-    if(!bar){ bar = document.createElement('div'); bar.className = 'panel-bar'; c.prepend(bar); }
-    bar.innerHTML = `<span class="up-down">
-      <button class="icon-btn" data-act="panelmove" data-id="${id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>▲</button>
-      <button class="icon-btn" data-act="panelmove" data-id="${id}" data-dir="1" title="Move down" ${i === order.length - 1 ? 'disabled' : ''}>▼</button>
-    </span>`;
+function wireDnD(){
+  document.addEventListener('dragstart', e => {
+    const el = e.target.closest && e.target.closest('[data-drag]');
+    if(!el) return;
+    drag = { kind:el.dataset.drag, id:el.dataset.id, from:el.dataset.from, row:el.dataset.row, slot:el.dataset.slot };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', el.dataset.id || 'item');
+    el.classList.add('dragging');
+  });
+  document.addEventListener('dragend', () => {
+    drag = null;
+    document.querySelectorAll('.dragging,.drop-over').forEach(x => x.classList.remove('dragging', 'drop-over'));
+  });
+  document.addEventListener('dragover', e => {
+    const z = e.target.closest && e.target.closest('[data-drop]');
+    if(!z || !dropAllowed(z)) return;
+    e.preventDefault();
+    z.classList.add('drop-over');
+  });
+  document.addEventListener('dragleave', e => {
+    const z = e.target.closest && e.target.closest('[data-drop]');
+    if(z && !z.contains(e.relatedTarget)) z.classList.remove('drop-over');
+  });
+  document.addEventListener('drop', e => {
+    const z = e.target.closest && e.target.closest('[data-drop]');
+    if(!z || !drag) return;
+    e.preventDefault();
+    z.classList.remove('drop-over');
+    if(dropAllowed(z)) applyDrop(z);
+    drag = null;
   });
 }
 
@@ -2337,7 +2594,6 @@ function openCatModal(id){
   setTimeout(() => $('c_name').focus(), 50);
 }
 function closeCat(){ $('catModal').classList.remove('open'); }
-
 function renderCatItems(){
   const id = $('c_id').value;
   const cat = catalog();
@@ -2347,7 +2603,7 @@ function renderCatItems(){
   $('c_items').innerHTML = !id
     ? `<li class="muted small">Save the category first, then add items to it.</li>`
     : mine.length ? mine.map(it => `<li>
-        <input type="color" class="icolor" value="${catColor(it.name)}" title="Item colour">
+        <input type="color" class="icolor" value="${catColor(it.name)}" title="Item colour" style="width:44px">
         <input class="iname" value="${esc(it.name)}" maxlength="60" title="Item name">
         <span class="muted small">${it.count ? plural(it.count, 'purchase') : 'no purchases yet'}${it.sub ? ' · subscription' : ''}</span>
         <button class="btn small-btn" data-act="itemsave" data-item="${esc(it.key)}">Save</button>
@@ -2356,11 +2612,11 @@ function renderCatItems(){
       </li>`).join('')
     : `<li class="muted small">No items in this category yet.</li>`;
   $('c_add').innerHTML = !id ? '' : `
-    <div class="cat-add-row">
+    <div class="cat-add-row" style="display:flex;gap:10px;margin-top:12px">
       <input id="c_new" maxlength="60" placeholder="New item name, e.g. Mango">
       <button type="button" class="btn primary" data-act="itemnew">+ Create item</button>
     </div>
-    ${others.length ? `<div class="cat-add-row">
+    ${others.length ? `<div class="cat-add-row" style="display:flex;gap:10px;margin-top:10px">
       <select id="c_pick">${others.map(it =>
         `<option value="${esc(it.key)}">${esc(it.name)}${cat.itemCat[it.key] ? ' (' + esc(catNameOf(it.key)) + ')' : ''}</option>`).join('')}</select>
       <button type="button" class="btn" data-act="itemadd">+ Add existing</button>
@@ -2436,119 +2692,311 @@ function saveItem(oldKey, newName, color){
   toast('Item saved');
 }
 
-/* ================= PURCHASE FORM ================= */
-const kindOf = v => v.oneOff ? 'oneoff' : v.subPay ? 'sub' : v.recurring ? 'recur' : 'regular';
-
-function readForm(){
-  const num = id => { const s = $(id).value.trim(); return s === '' ? NaN : Number(s); };
-  return {
-    id: $('f_id').value,
-    date: $('f_date').value,
-    item: $('f_item').value.trim(),
-    noQty: $('f_noqty').checked,
-    qty: num('f_qty'),
-    unit: $('f_unit').value,
-    cost: num('f_cost'),
-    notes: $('f_notes').value.trim(),
-    oneOff: $('f_oneoff').checked,
-    subPay: $('f_subpay').checked,
-    recurring: $('f_recur').checked,
-    nextDue: $('f_nextdue').value,
-    runOut: $('f_runout').value,
-    ranOut: $('f_ranout').value,
-    notYet: $('f_notyet').checked,
-    estDate: $('f_estdate').value
-  };
+/* ================= PURCHASE WIZARD ================= */
+function wzPath(){
+  const p = ['name','cat','date','type','qty','price','notes'];
+  if(wz && (wz.type === 'sub' || wz.type === 'recur')) p.splice(p.indexOf('qty'), 1);
+  return p;
 }
-
-// The previous regular purchase that needs a run-out answer before this new purchase is added
-function restockTarget(){
-  if($('f_id').value) return null;
-  const v = readForm();
-  if(kindOf(v) !== 'regular' || !v.item) return null;
-  const p = lastRegFor(norm(v.item));
+// Restock check: the previous regular purchase needs a run-out answer
+function wzTarget(){
+  if(!wz || wz.mode === 'edit' || wz.type !== 'regular') return null;
+  const p = lastRegFor(norm(wz.item));
   return p && (!p.runOut || p.runKind === 'estimated') ? p : null;
 }
+function wzEstFor(p){
+  if(wz.estDate) return wz.estDate;
+  const it = itemOf(norm(wz.item));
+  return it && it.avgDays !== null ? addDays(p.date, Math.round(it.avgDays)) : (p.runOut || '');
+}
 
-function openForm(id, pre = {}){
-  const e = id ? db.entries.find(x => x.id === id) : null;
-  const itemName = e ? e.item : (pre.item || '');
-  const key = norm(itemName);
+function openWizard(o = {}){
+  const e = o.id ? db.entries.find(x => x.id === o.id) : null;
+  const item = e ? e.item : (o.item || '');
+  const key = norm(item);
+  const it = item ? itemOf(key) : null;
   const sub = subOf(key);
   const prev = e ? null : lastRegFor(key);
-  $('entryForm').reset();
-  document.querySelectorAll('.err').forEach(s => s.textContent = '');
-  renderFilters();
-  $('formTitle').textContent = e ? 'Edit purchase'
-    : pre.subPay ? `Log ${itemName} payment`
-    : pre.recur ? `Log ${itemName} payment`
-    : pre.item ? `Restock ${pre.item}` : 'Add purchase';
-  $('deleteBtn').hidden = !e;
-  $('f_id').value = e ? e.id : '';
-  $('f_date').value = e ? e.date : (pre.date || todayStr());
-  $('f_item').value = itemName;
-  $('f_cat').value = catalog().itemCat[key] || '';
-  $('f_noqty').checked = e ? e.qty === null : !!(prev && prev.qty === null);
-  $('f_qty').value = e && e.qty !== null ? e.qty : '';
-  $('f_unit').value = e ? (e.unit || 'pcs') : (prev && prev.unit ? (UNITS.includes(prev.unit) ? prev.unit : 'other') : 'pcs');
-  $('f_cost').value = e ? e.cost : (pre.cost !== undefined ? pre.cost : (sub ? sub.amount : ''));
-  $('f_notes').value = e ? (e.notes || '') : '';
-  $('f_oneoff').checked = e ? e.oneOff : false;
-  $('f_subpay').checked = e ? e.subPay : !!pre.subPay;
-  $('f_recur').checked = e ? e.recurring : !!pre.recur;
-  $('f_nextdue').value = e ? (e.nextDue || '') : '';
-  $('f_runout').value = e ? (e.runOut || '') : '';
-  $('f_ranout').value = '';
-  $('f_notyet').checked = false;
-  const avgEst = prev ? (itemOf(key) && itemOf(key).avgDays !== null ? addDays(prev.date, Math.round(itemOf(key).avgDays)) : (prev.runOut || '')) : '';
-  $('f_estdate').value = avgEst;
-  applyFlags();
-  updateForm();
-  $('modal').classList.add('open');
-  setTimeout(() => $('f_item').focus(), 50);
+  let type = 'regular';
+  if(e) type = e.oneOff ? 'oneoff' : e.subPay ? 'sub' : e.recurring ? 'recur' : 'regular';
+  else if(o.subPay) type = 'sub';
+  else if(o.recur) type = 'recur';
+  else if(sub) type = 'sub';
+  else if(it && it.recur) type = 'recur';
+  const defCur = curDefault().id;
+  const cur = e ? curOf(e).id : defCur;
+  wz = {
+    mode: e ? 'edit' : 'add', id: e ? e.id : '', step:'name',
+    item, cat: e ? (catOfKey(key) || NONE) : (catOfKey(key) || null),
+    date: e ? e.date : (o.date || todayStr()), anchor: (e ? e.date : (o.date || todayStr())).slice(0, 8) + '01',
+    type,
+    quantifiable: e ? (e.oneOff ? e.qty !== null : true) : (o.noQty ? false : null),
+    qty: e && e.qty !== null ? String(e.qty) : '',
+    unit: e ? (e.unit || 'pcs') : (prev && prev.unit ? (UNITS.includes(prev.unit) ? prev.unit : 'other') : 'pcs'),
+    cost: e ? String(e.cost) : (o.cost !== undefined ? String(o.cost) : (sub ? String(sub.amount) : '')),
+    cur, nextDue: e ? (e.nextDue || '') : '', notes: e ? (e.notes || '') : '',
+    ranOut:'', notYet:false, estDate:'', err:''
+  };
+  wz.title = e ? 'Edit purchase' : (o.subPay || o.recur) ? `Log ${item} payment` : item ? `Restock ${item}` : 'New purchase';
+  $('wzTitle').textContent = wz.title;
+  $('wizard').classList.add('open');
+  wzRender();
+  setTimeout(() => { const f = $('wz_item'); if(f) f.focus(); }, 50);
 }
-function closeForm(){ $('modal').classList.remove('open'); }
+function closeWizard(){ $('wizard').classList.remove('open'); wz = null; }
 
-// One-off, subscription payment and recurring are mutually exclusive
-function applyFlags(){
-  const ids = ['f_oneoff','f_subpay','f_recur'];
-  ids.forEach(id => {
-    if($(id).checked) ids.filter(x => x !== id).forEach(x => { $(x).checked = false; });
-  });
-}
-
-function updateForm(){
-  const v = readForm(), kind = kindOf(v);
-  const target = restockTarget();
-  $('qtyWrap').hidden = v.noQty;
-  $('recurWrap').hidden = kind !== 'recur';
-  $('runoutWrap').hidden = !($('f_id').value && kind === 'regular');
-  $('restockBox').hidden = !target;
-  if(target){
-    const days = daysBetween(target.date, todayStr());
-    $('restockQ').innerHTML = `<strong>${days} days</strong> passed since you last purchased this item (${fmtDate(target.date)}). When did you run out?`;
-    $('ranOutWrap').hidden = v.notYet;
-    $('estWrap').hidden = !v.notYet;
+const WZ_STEPS = {
+  name(){
+    return `<label class="field">Name of the purchase
+      <input id="wz_item" list="itemList" value="${esc(wz.item)}" maxlength="60" autocomplete="off" placeholder="e.g. Mango, Netflix, Rent"></label>
+      <p class="muted small" style="margin-top:10px">Use a name you have bought before to reuse its category and type.</p>`;
+  },
+  cat(){
+    const cats = catalog().cats.slice().sort((a, b) => byText(a.name, b.name));
+    const tile = (id, name, color, n) => `<button type="button" class="cat-tile${wz.cat === id ? ' selected' : ''}" data-act="wzcat" data-id="${esc(id)}">
+        <div class="cat-band" style="--c:${color}"></div><div class="cat-body"><h4>${esc(name)}</h4><small>${plural(n, 'item')}</small></div></button>`;
+    const counts = id => knownItems().filter(it => catOfKey(it.key) === id).length;
+    return `<p class="wz-title">Choose a category</p><p class="muted small" style="margin-bottom:12px">Tap a category to select it, then press Continue.</p>
+      <div class="cat-gallery">${cats.map(c => tile(c.id, c.name, c.color, counts(c.id))).join('')}
+      ${tile(NONE, 'Uncategorised', UNCAT_COLOR, knownItems().filter(it => !catOfKey(it.key)).length)}</div>`;
+  },
+  date(){
+    const a = parseD(wz.anchor);
+    return `<p class="wz-title">When did you buy it?</p>
+      <div class="cal-head"><button class="icon-btn" data-act="wzmonth" data-dir="-1" aria-label="Previous month">‹</button>
+        <strong>${monthLabel(a.getFullYear(), a.getMonth())}</strong>
+        <button class="btn small-btn" data-act="wztoday">Today</button>
+        <button class="icon-btn" data-act="wzmonth" data-dir="1" aria-label="Next month">›</button></div>
+      ${monthGrid(a.getFullYear(), a.getMonth(), { mondayFirst:true, act:'wzday', picked:wz.date })}
+      <p class="muted small" style="margin-top:10px">Selected: <strong style="color:var(--gold)">${fmtDate(wz.date)}</strong></p>`;
+  },
+  type(){
+    return `<p class="wz-title">What kind of purchase is it?</p>
+      <div class="wz-opts">${WZ_TYPES.map(t => `<button type="button" class="wz-opt${wz.type === t.id ? ' on' : ''}" data-act="wztype" data-id="${t.id}">
+        <strong>${esc(t.name)}</strong><small>${esc(t.hint)}</small><small style="margin-top:6px;color:var(--champagne)">e.g. ${esc(t.ex)}</small></button>`).join('')}</div>`;
+  },
+  qty(){
+    const unitOpts = UNITS.map(u => `<option ${u === wz.unit ? 'selected' : ''}>${u}</option>`).join('');
+    const qtyRow = `<div class="qty-row" style="margin-top:12px">
+        <label class="field">Quantity<input id="wz_qty" type="number" step="any" min="0" value="${esc(wz.qty)}" placeholder="e.g. 10"></label>
+        <label class="field">Unit<select id="wz_unit">${unitOpts}</select></label></div>`;
+    if(wz.type === 'regular'){
+      return `<p class="wz-title">How much did you buy?</p><p class="muted small">Used to work out the cost per unit and how long it lasts.</p>${qtyRow}`;
+    }
+    const yes = wz.quantifiable === true, no = wz.quantifiable === false;
+    return `<p class="wz-title">Is this item quantifiable?</p>
+      <div class="wz-q">
+        <p class="muted small">Examples: a pen is quantifiable (1 pen). A laptop is quantifiable (1 laptop). A McDonald's meal is not (just the total spent).</p>
+        <div class="seg-toggle" style="margin-top:12px">
+          <button type="button" class="${yes ? 'on' : ''}" data-act="wzquant" data-v="1">Yes</button>
+          <button type="button" class="${no ? 'on' : ''}" data-act="wzquant" data-v="0">No</button>
+        </div>
+        ${yes ? qtyRow : ''}
+      </div>`;
+  },
+  price(){
+    const cs = db.settings.currencies;
+    const c = curById(wz.cur);
+    let h = `<p class="wz-title">Total price</p>
+      <label class="field">Total price<input id="wz_cost" type="number" step="any" min="0" value="${esc(wz.cost)}" placeholder="0"></label>`;
+    if(wz.type === 'recur') h += `<label class="field" style="margin-top:12px">Next due date<input type="date" id="wz_nextdue" value="${esc(wz.nextDue)}"></label>`;
+    if(cs.length > 1){
+      h += `<p class="field-label">Currency</p><div class="wz-curs">${cs.map(x => `<button type="button" class="wz-cur${x.id === wz.cur ? ' on' : ''}" data-act="wzcur" data-id="${esc(x.id)}">
+        <span class="wz-cur-sym">${esc(x.symbol)}</span><small>${x.after ? 'after number' : 'in front'}</small></button>`).join('')}</div>`;
+    }
+    if(wz.type === 'regular' && Number(wz.qty) > 0 && Number(wz.cost) >= 0){
+      h += `<p class="muted small" style="margin-top:14px" id="wz_prev">${fmtMoney(Number(wz.cost) / Number(wz.qty), c)} per ${esc(wz.unit)}</p>`;
+    } else h += `<p class="muted small" style="margin-top:14px" id="wz_prev"></p>`;
+    return h;
+  },
+  notes(){
+    const cat = wz.cat === NONE ? 'Uncategorised' : (catById(wz.cat) ? catById(wz.cat).name : '—');
+    const tgt = wzTarget();
+    const qty = wz.type === 'sub' || wz.type === 'recur' || (wz.type === 'oneoff' && wz.quantifiable !== true) ? '—' : `${wz.qty || '—'} ${wz.qty ? wz.unit : ''}`;
+    const summary = `<div class="wz-sum">
+        <div><span>Name</span><span>${esc(wz.item)}</span></div>
+        <div><span>Category</span><span>${esc(cat)}</span></div>
+        <div><span>Date</span><span>${fmtDate(wz.date)}</span></div>
+        <div><span>Type</span><span>${WZ_TYPES.find(t => t.id === wz.type).name}</span></div>
+        <div><span>Quantity</span><span>${esc(qty)}</span></div>
+        <div><span>Total</span><span>${fmtMoney(Number(wz.cost) || 0, curById(wz.cur))}</span></div>
+      </div>`;
+    let restock = '';
+    if(tgt){
+      restock = `<div class="hint" style="margin-top:0">
+        <strong>${daysBetween(tgt.date, todayStr())} days</strong> passed since you last bought ${esc(wz.item)} (${fmtDate(tgt.date)}). When did you run out?
+        <label class="field" style="margin-top:10px">Ran out on<input type="date" id="wz_ranout" value="${esc(wz.ranOut)}" ${wz.notYet ? 'disabled' : ''} max="${todayStr()}"></label>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="wz_notyet" ${wz.notYet ? 'checked' : ''}> Not run out yet</label>
+        ${wz.notYet ? `<label class="field" style="margin-top:10px">Expected run-out date<input type="date" id="wz_estdate" value="${esc(wzEstFor(tgt))}"><span class="muted small">Based on your last purchase of this item.</span></label>` : ''}
+      </div>`;
+    }
+    return `<p class="wz-title">Notes and save</p>${summary}
+      <label class="field">Notes (optional)<textarea id="wz_notes" rows="2" maxlength="200">${esc(wz.notes)}</textarea></label>
+      ${restock}`;
   }
-  let line;
-  if(kind === 'oneoff') line = 'One-off purchase. Counts in spending only.';
-  else if(kind === 'sub') line = 'Subscription payment. Marks the matching renewal as paid.';
-  else if(kind === 'recur') line = 'Recurring payment. Shows in Days left until the next due date.';
-  else if(v.qty > 0 && v.cost >= 0) line = `${money(v.cost / v.qty)} per ${esc(v.unit)}`;
-  else line = v.noQty ? 'Cost only, no quantity.' : 'Enter a quantity and cost to see the price per unit.';
-  $('preview').innerHTML = `<div>${line}</div>`;
+};
+
+function wzRender(){
+  if(!wz) return;
+  const path = wzPath();
+  if(!path.includes(wz.step)) wz.step = 'name';
+  const idx = path.indexOf(wz.step), n = path.length;
+  $('wzStepLbl').textContent = `Step ${idx + 1} of ${n}`;
+  $('wzBar').style.width = ((idx + 1) / n * 100) + '%';
+  $('wzBody').innerHTML = WZ_STEPS[wz.step]();
+  $('wzErr').textContent = wz.err || '';
+  const last = idx === n - 1;
+  $('wzFoot').innerHTML = `${wz.mode === 'edit' ? '<button type="button" class="btn danger" data-act="wzdelete">Delete</button>' : ''}
+    <div class="right">
+      ${idx > 0 ? '<button type="button" class="btn" data-act="wzback">‹ Back</button>' : '<button type="button" class="btn ghost" data-act="close">Cancel</button>'}
+      <button type="button" class="btn primary" data-act="wznext">${last ? 'Save purchase' : 'Continue'}</button>
+    </div>`;
+}
+function wzCheck(step){
+  if(step === 'name' && !wz.item.trim()) return 'Enter the name of the purchase.';
+  if(step === 'cat' && wz.cat === null) return 'Choose a category, or Uncategorised.';
+  if(step === 'date' && (!wz.date || isNaN(parseD(wz.date)))) return 'Pick a date.';
+  if(step === 'type' && !wz.type) return 'Choose a type of purchase.';
+  if(step === 'qty'){
+    if(wz.type === 'regular' && !(Number(wz.qty) > 0)) return 'Enter a quantity above 0.';
+    if(wz.type === 'oneoff'){
+      if(wz.quantifiable === null) return 'Answer whether the item is quantifiable.';
+      if(wz.quantifiable && !(Number(wz.qty) > 0)) return 'Enter a quantity above 0.';
+    }
+  }
+  if(step === 'price'){
+    if(wz.cost.trim() === '' || !(Number(wz.cost) >= 0)) return 'Enter the total price.';
+    if(wz.type === 'recur' && !wz.nextDue) return 'Pick the next due date.';
+  }
+  if(step === 'notes'){
+    const tgt = wzTarget();
+    if(tgt){
+      if(wz.notYet){ if(!wzEstFor(tgt)) return 'Pick the expected run-out date.'; }
+      else if(!wz.ranOut) return 'Pick the date it ran out, or tick Not run out yet.';
+      else if(wz.ranOut < tgt.date) return 'The run-out date cannot be before the last purchase.';
+    }
+  }
+  return '';
+}
+function wzNext(){
+  wz.err = '';
+  const err = wzCheck(wz.step);
+  if(err){ wz.err = err; wzRender(); return; }
+  const path = wzPath(), i = path.indexOf(wz.step);
+  if(i === path.length - 1){ wzSave(); return; }
+  wz.step = path[i + 1];
+  wzRender();
+}
+function wzBack(){
+  const path = wzPath(), i = path.indexOf(wz.step);
+  if(i > 0){ wz.err = ''; wz.step = path[i - 1]; wzRender(); }
+}
+function wzSave(){
+  const kind = wz.type, key = norm(wz.item.trim());
+  const noQty = kind === 'sub' || kind === 'recur' || (kind === 'oneoff' && wz.quantifiable !== true);
+  const cur = db.settings.currencies.some(c => c.id === wz.cur) ? wz.cur : curDefault().id;
+  const fields = {
+    date:wz.date, item:wz.item.trim(), qty:noQty ? null : Number(wz.qty), unit:noQty ? '' : wz.unit,
+    cost:Number(wz.cost), notes:wz.notes.trim(), oneOff:kind === 'oneoff', subPay:kind === 'sub',
+    recurring:kind === 'recur', nextDue:kind === 'recur' ? wz.nextDue : '', cur: cur === curDefault().id ? '' : cur
+  };
+  const tgt = wzTarget();
+  let entry = wz.id ? db.entries.find(x => x.id === wz.id) : null;
+  if(entry){
+    Object.assign(entry, fields);
+    if(kind !== 'regular'){ entry.runOut = ''; entry.runKind = ''; }
+  } else {
+    entry = { id:uid(), ...fields, runOut:'', runKind:'', source:'manual' };
+    db.entries.push(entry);
+  }
+  if(tgt){
+    if(wz.notYet){ tgt.runOut = wzEstFor(tgt); tgt.runKind = 'estimated'; }
+    else { tgt.runOut = wz.ranOut; tgt.runKind = 'actual'; }
+  }
+  setItemCat(key, wz.cat === NONE ? '' : wz.cat);
+  const name = wz.item.trim();
+  const msg = wz.id ? 'Purchase updated' : tgt ? `Restocked ${name}` : 'Purchase added';
+  closeWizard();
+  save(); renderAll();
+  toast(msg);
+}
+function wzDeleteCurrent(){
+  const id = wz.id;
+  closeWizard();
+  removeEntry(id);
 }
 
+/* ================= DAYS ITEM LASTED SLIDER ================= */
+function openLasted(id){
+  const e = db.entries.find(x => x.id === id); if(!e) return;
+  const end = e.runOut && e.runOut > e.date ? e.runOut : (todayStr() > e.date ? todayStr() : addDays(e.date, 1));
+  ls = { id, start:e.date, end, unlocked:false, sa:e.date.slice(0, 8) + '01', ea:end.slice(0, 8) + '01' };
+  renderLasted();
+  $('lastedModal').classList.add('open');
+}
+function renderLasted(){
+  if(!ls) return;
+  const e = db.entries.find(x => x.id === ls.id);
+  const sa = parseD(ls.sa), ea = parseD(ls.ea);
+  $('lsBody').innerHTML = `
+    <p class="muted small" style="margin-bottom:10px">${esc(e ? e.item : '')}</p>
+    <div class="ls-box">
+      <div class="card-head" style="margin-bottom:8px">
+        <span class="muted small">Purchase date (start)</span>
+        <button class="btn small-btn" data-act="lsunlock">${ls.unlocked ? 'Lock purchase date' : 'Change purchase date'}</button>
+      </div>
+      <strong style="color:var(--champagne)">${fmtDate(ls.start)}</strong>
+      ${ls.unlocked ? `<div style="margin-top:10px">
+          <div class="cal-head"><button class="icon-btn" data-act="lsnav" data-which="s" data-dir="-1" aria-label="Previous month">‹</button>
+          <strong style="font-size:1rem">${monthLabel(sa.getFullYear(), sa.getMonth())}</strong>
+          <button class="icon-btn" data-act="lsnav" data-which="s" data-dir="1" aria-label="Next month">›</button></div>
+          ${monthGrid(sa.getFullYear(), sa.getMonth(), { mondayFirst:true, act:'lsstart', picked:ls.start })}
+        </div>` : ''}
+    </div>
+    <div class="ls-box">
+      <span class="muted small">Ran out on (end)</span>
+      <div class="ls-sum" id="lsSum"></div>
+      <input type="range" min="0" max="${Math.max(730, daysBetween(ls.start, todayStr()) + 365)}" value="${Math.max(0, daysBetween(ls.start, ls.end))}" data-role="lsslider" style="width:100%">
+      <div class="muted small" style="margin:4px 0 12px">Drag the slider or pick a date on the calendar.</div>
+      <div class="cal-head"><button class="icon-btn" data-act="lsnav" data-which="e" data-dir="-1" aria-label="Previous month">‹</button>
+        <strong style="font-size:1rem">${monthLabel(ea.getFullYear(), ea.getMonth())}</strong>
+        <button class="icon-btn" data-act="lsnav" data-which="e" data-dir="1" aria-label="Next month">›</button></div>
+      <div id="lsEndCal">${lsEndCal()}</div>
+    </div>`;
+  renderLastedDyn();
+}
+function lsEndCal(){
+  const ea = parseD(ls.ea);
+  return monthGrid(ea.getFullYear(), ea.getMonth(), { mondayFirst:true, act:'lsend', picked:ls.end, minDate:ls.start });
+}
+// Updates only the parts that change while dragging the slider
+function renderLastedDyn(){
+  const d = daysBetween(ls.start, ls.end);
+  $('lsSum').textContent = d > 0
+    ? `Lasted ${d} days · ran out ${fmtDate(ls.end)}`
+    : 'Pick an end date after the purchase date';
+  const ec = $('lsEndCal'); if(ec) ec.innerHTML = lsEndCal();
+  const sl = document.querySelector('[data-role="lsslider"]');
+  if(sl) sl.value = Math.max(0, d);
+}
+function saveLasted(){
+  const e = db.entries.find(x => x.id === ls.id);
+  if(!e){ closeLasted(); return; }
+  if(!(daysBetween(ls.start, ls.end) > 0)){ toast('The end date must be after the purchase date'); return; }
+  e.date = ls.start;
+  e.runOut = ls.end;
+  e.runKind = 'actual';
+  closeLasted();
+  save(); renderAll(); toast('Days item lasted saved');
+}
+function closeLasted(){ $('lastedModal').classList.remove('open'); ls = null; }
+
+/* ================= PURCHASE ACTIONS ================= */
 function removeEntry(id){
   const e = db.entries.find(x => x.id === id);
   if(!e || !confirm(`Delete "${e.item}" from ${fmtDate(e.date)}?`)) return;
   db.entries = db.entries.filter(x => x.id !== id);
   save(); renderAll(); toast('Purchase deleted');
-}
-function markOut(id){
-  const e = db.entries.find(x => x.id === id); if(!e) return;
-  e.runOut = todayStr(); e.runKind = 'actual';
-  save(); renderAll(); toast(`${e.item} marked out of stock`);
 }
 
 /* ================= CSV ================= */
@@ -2557,10 +3005,10 @@ function csvCell(v){
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function exportCSV(){
-  const head = ['date','category','item','quantity','unit','total_cost','ran_out','run_kind','notes','source','one_off','subscription_payment','recurring','next_due'];
+  const head = ['date','category','item','quantity','unit','total_cost','ran_out','run_kind','notes','source','one_off','subscription_payment','recurring','next_due','currency'];
   const lines = [head.join(','), ...db.entries.map(e =>
     [e.date, catNameOf(norm(e.item)), e.item, e.qty ?? '', e.unit, e.cost, e.runOut, e.runKind, e.notes || '', e.source || '',
-     e.oneOff ? 'true' : 'false', e.subPay ? 'true' : 'false', e.recurring ? 'true' : 'false', e.nextDue || ''].map(csvCell).join(','))];
+     e.oneOff ? 'true' : 'false', e.subPay ? 'true' : 'false', e.recurring ? 'true' : 'false', e.nextDue || '', curOf(e).symbol].map(csvCell).join(','))];
   const blob = new Blob([lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2604,9 +3052,12 @@ function importCSV(file){
       const item = get('item') || get('category');
       const date = /^\d{4}-\d{2}-\d{2}$/.test(get('date')) ? get('date') : todayStr();
       if(!item || !(cost >= 0)){ skipped++; return; }
+      const symWanted = get('currency');
+      const curMatch = symWanted ? db.settings.currencies.find(c => c.symbol === symWanted) : null;
       const e = newEntry({ date, item, noQty:qty === null, qty, unit:UNITS.includes(get('unit').toLowerCase()) ? get('unit').toLowerCase() : 'other',
         cost, notes:get('notes'), oneOff:truthy(get('one_off')), subPay:truthy(get('subscription_payment')),
-        recurring:truthy(get('recurring')), nextDue:/^\d{4}-\d{2}-\d{2}$/.test(get('next_due')) ? get('next_due') : '', source:get('source') || 'csv' });
+        recurring:truthy(get('recurring')), nextDue:/^\d{4}-\d{2}-\d{2}$/.test(get('next_due')) ? get('next_due') : '', source:get('source') || 'csv',
+        cur: curMatch && curMatch.id !== curDefault().id ? curMatch.id : '' });
       const days = Number(get('days_lasts'));
       if(get('ran_out')) { e.runOut = get('ran_out'); e.runKind = get('run_kind') === 'estimated' ? 'estimated' : 'actual'; }
       else if(days > 0) { e.runOut = addDays(date, days); e.runKind = 'actual'; }
@@ -2620,7 +3071,6 @@ function importCSV(file){
 }
 
 /* ================= CLOUD SYNC (Google Sheets) ================= */
-const CLOUD_KEY = 'pantryLedger.cloud';
 function loadCloud(){
   const blank = { url:'', token:'', dirty:false, initialized:false };
   try { return { ...blank, ...(JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}) }; }
@@ -2724,7 +3174,12 @@ function initCloud(){
 }
 
 /* ================= EVENTS ================= */
-function closeModals(){ closeForm(); closeCat(); $('tileModal').classList.remove('open'); }
+const $$ = s => document.querySelector(s);
+function closeModals(){
+  closeWizard(); closeLasted(); closeCat();
+  $('slotModal').classList.remove('open');
+  $('tileModal').classList.remove('open');
+}
 
 document.addEventListener('click', e => {
   if(e.target.classList && e.target.classList.contains('modal-back')) { closeModals(); return; }
@@ -2733,17 +3188,18 @@ document.addEventListener('click', e => {
   const id = t.dataset.id;
   switch(t.dataset.act){
     case 'tab': setTab(t.dataset.tab); break;
-    case 'add': openForm(); break;
-    case 'edit': openForm(id); break;
-    case 'addon': openForm(null, { date: t.dataset.date }); break;
-    case 'restock': openForm(null, { item: t.dataset.item }); break;
-    case 'recurpay': openForm(null, { item: t.dataset.item, recur:true }); break;
+    case 'add': openWizard({}); break;
+    case 'edit': openWizard({ id }); break;
+    case 'lasted': openLasted(id); break;
+    case 'addon': openWizard({ date: t.dataset.date }); break;
+    case 'restock': openWizard({ item: t.dataset.item }); break;
+    case 'recurpay': openWizard({ item: t.dataset.item, recur:true }); break;
     case 'subpay': {
       const c = subOf(t.dataset.key);
-      openForm(null, { item: nameOfKey(t.dataset.key), date: t.dataset.date || todayStr(), subPay:true, cost: c ? c.amount : undefined });
+      openWizard({ item: nameOfKey(t.dataset.key), date: t.dataset.date || todayStr(), subPay:true, cost: c ? c.amount : undefined });
       break;
     }
-    case 'outstock': markOut(id); break;
+    case 'outstock': { const e = db.entries.find(x => x.id === id); if(e){ e.runOut = todayStr(); e.runKind = 'actual'; save(); renderAll(); toast(`${e.item} marked out of stock`); } break; }
     case 'delete': removeEntry(id); break;
     case 'close': closeModals(); break;
     case 'sort': sortBy(t.dataset.key); break;
@@ -2751,11 +3207,83 @@ document.addEventListener('click', e => {
     case 'export': exportCSV(); break;
     case 'import': $('csvFile').click(); break;
     case 'clearall': clearAll(); break;
+
+    // Wizard
+    case 'wznext': wzNext(); break;
+    case 'wzback': wzBack(); break;
+    case 'wzdelete': wzDeleteCurrent(); break;
+    case 'wzcat': wz.cat = id; wzRender(); break;
+    case 'wzmonth': { const a = parseD(wz.anchor); wz.anchor = ymd(new Date(a.getFullYear(), a.getMonth() + Number(t.dataset.dir), 1)); wzRender(); break; }
+    case 'wztoday': wz.anchor = thisMonthStart(); wz.date = todayStr(); wzRender(); break;
+    case 'wzday': wz.date = t.dataset.date; wzRender(); break;
+    case 'wztype': wz.type = id; if(!wzPath().includes(wz.step)) wz.step = 'type'; wzRender(); break;
+    case 'wzquant': wz.quantifiable = t.dataset.v === '1'; wzRender(); break;
+    case 'wzcur': wz.cur = id; wzRender(); break;
+
+    // Days item lasted slider
+    case 'lsunlock': ls.unlocked = !ls.unlocked; renderLasted(); break;
+    case 'lsnav': {
+      const k = t.dataset.which === 's' ? 'sa' : 'ea';
+      const a = parseD(ls[k]);
+      ls[k] = ymd(new Date(a.getFullYear(), a.getMonth() + Number(t.dataset.dir), 1));
+      renderLasted(); break;
+    }
+    case 'lsstart': {
+      ls.start = t.dataset.date;
+      if(ls.end <= ls.start) ls.end = addDays(ls.start, 1);
+      renderLasted(); break;
+    }
+    case 'lsend': ls.end = t.dataset.date; renderLasted(); break;
+    case 'lssave': saveLasted(); break;
+
+    // Tile add to dashboard
+    case 'tileadd': openSlotModal(id); break;
+    case 'slotplace': {
+      const col = Number(t.dataset.col);
+      setTileSlot(col, ui.slotTile);
+      layoutChanged(); renderSlotModal(); break;
+    }
+    case 'slotremove': {
+      L().tiles[Number(t.dataset.col)] = null;
+      layoutChanged(); renderSlotModal(); break;
+    }
+
+    // Settings: currencies
+    case 'curpos': {
+      const c = db.settings.currencies.find(x => x.id === t.dataset.id);
+      if(c){ c.after = t.dataset.after === '1'; save(); renderCurrencies(); renderAll(); }
+      break;
+    }
+    case 'newcurpos': ui.newCurAfter = t.dataset.after === '1'; renderCurrencies(); updateNewCurExample(); break;
+    case 'curadd': {
+      const sym = $('newCurSym').value.trim();
+      if(!sym){ toast('Type a currency symbol or letters'); break; }
+      db.settings.currencies.push({ id:uid(), symbol:sym, after:ui.newCurAfter });
+      $('newCurSym').value = '';
+      save(); renderAll(); updateNewCurExample(); toast('Currency added');
+      break;
+    }
+    case 'curdef': {
+      const cs = db.settings.currencies, i = cs.findIndex(x => x.id === id);
+      if(i > 0){ const [c] = cs.splice(i, 1); cs.unshift(c); save(); renderAll(); toast('Default currency updated'); }
+      break;
+    }
+    case 'curdel': {
+      const cs = db.settings.currencies;
+      if(cs.length < 2) break;
+      const c = cs.find(x => x.id === id);
+      if(c && confirm(`Remove ${c.symbol}? Purchases in this currency will show the default currency.`)){
+        db.settings.currencies = cs.filter(x => x.id !== id);
+        db.entries.forEach(e => { if(e.cur === id) e.cur = ''; });
+        save(); renderAll(); toast('Currency removed');
+      }
+      break;
+    }
+
     // Dashboard
     case 'barmode': ui.barMode = t.dataset.mode; renderMonth(); break;
     case 'barscale': ui.barScale = t.dataset.mode; ui.barPick = null; renderMonth(); break;
     case 'barpick': {
-      const label = t.dataset.label + ' ' + (ui.barScale === 'weeks' ? '(week)' : '');
       const same = ui.barPick && ui.barPick.start === t.dataset.start;
       ui.barPick = same ? null : { start:t.dataset.start, end:t.dataset.end, label:fmtShort(t.dataset.start) + ' – ' + fmtShort(t.dataset.end) };
       renderMonth();
@@ -2772,6 +3300,13 @@ document.addEventListener('click', e => {
     case 'caltoday': { const n = new Date(); ui.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); ui.calDay = null; renderMonth(); break; }
     case 'calday': { const key = t.dataset.date; ui.calDay = ui.calDay === key ? null : key; renderMonth(); break; }
     case 'tilemove': moveTile(id, Number(t.dataset.dir)); break;
+    case 'tileclear': L().tiles[Number(t.dataset.col)] = null; layoutChanged(); break;
+    case 'tileplace': {
+      const col = L().tiles.findIndex(x => !x);
+      if(col < 0){ toast('All 4 slots are full. Remove a tile first.'); break; }
+      setTileSlot(col, id); layoutChanged(); break;
+    }
+
     // Tile detail panel
     case 'tile': openTile(id); break;
     case 'tileclose': closeModals(); break;
@@ -2783,20 +3318,29 @@ document.addEventListener('click', e => {
     }
     case 'tiletoday': ui.tileAnchor = thisMonthStart(); ui.tileDay = null; renderTileModal(); break;
     case 'tileday': { const key = t.dataset.date; ui.tileDay = ui.tileDay === key ? null : key; renderTileModal(); break; }
-    // Layout settings
+
+    // Settings layout
     case 'rowadd': addRow(t.dataset.type); break;
     case 'rowdel': removeRow(Number(t.dataset.row)); break;
     case 'rowmove': moveRow(Number(t.dataset.row), Number(t.dataset.dir)); break;
-    case 'slotmove': moveSlot(Number(t.dataset.row), Number(t.dataset.slot), Number(t.dataset.dir)); break;
+    case 'secclear': L().rows[Number(t.dataset.row)].ids[Number(t.dataset.slot)] = null; layoutChanged(); break;
+    case 'secplace': {
+      const pos = firstEmptySection();
+      if(!pos){ toast('No empty slot. Add a row or remove a section first.'); break; }
+      placeSectionAt(id, pos[0], pos[1]); layoutChanged(); break;
+    }
     case 'panelmove': movePanel(id, Number(t.dataset.dir)); break;
-    // Purchases tab
+    case 'panelopen': { const p = $('pn-' + id); if(p) p.classList.toggle('open'); break; }
+
+    // All Purchases tab
     case 'purview': ui.purView = t.dataset.mode; renderPurchases(); break;
     case 'purscope': ui.pcScope = t.dataset.mode; ui.pcDay = null; renderPurchases(); break;
     case 'pcprev': shiftPur(-1); break;
     case 'pcnext': shiftPur(1); break;
     case 'pctoday': ui.pcAnchor = todayStr(); ui.pcDay = null; renderPurCal(); break;
     case 'pcday': { const key = t.dataset.date; ui.pcDay = ui.pcDay === key ? null : key; renderPurCal(); break; }
-    // By item tab
+
+    // By Category tab
     case 'grpnav': { if(+t.dataset.level === 0) ui.grpCat = null; ui.grpItem = null; renderGroups(); break; }
     case 'grpcat': ui.grpCat = t.dataset.id; ui.grpItem = null; renderGroups(); break;
     case 'grpitem': ui.grpItem = t.dataset.key; renderGroups(); break;
@@ -2820,18 +3364,37 @@ document.addEventListener('click', e => {
     case 'subnext': shiftSubs(1); break;
     case 'subtoday': ui.subAnchor = thisMonthStart(); ui.subDay = null; renderGroups(); break;
     case 'subday': { const key = t.dataset.date; ui.subDay = ui.subDay === key ? null : key; renderGroups(); break; }
-    // Settings: subscriptions
-    case 'subsubmit': saveSubForm(); break;
-    case 'subcancel': clearSubForm(); break;
-    case 'subedit': editSub(t.dataset.key); break;
-    case 'subremove': {
-      if(confirm(`Remove the subscription "${nameOfKey(t.dataset.key)}"? Its payments are kept.`)){
-        delete subsMap()[t.dataset.key]; save(); renderAll(); toast('Subscription removed');
-      }
-      break;
+
+    // Restock Cost tab
+    case 'rsstart': ui.rsStarted = true; renderRestock(); break;
+    case 'rscat': ui.rsCat = id; ui.rsLevel = 'items'; ui.rsSel = {}; renderRestock(); break;
+    case 'rsback': ui.rsLevel = 'cats'; ui.rsCat = null; ui.rsSel = {}; renderRestock(); break;
+    case 'rstoggle': {
+      const key = t.dataset.key;
+      if(ui.rsSel[key]) delete ui.rsSel[key]; else ui.rsSel[key] = 1;
+      renderRestock(); break;
     }
+    case 'rsqty': {
+      const key = t.dataset.key, n = (ui.rsSel[key] || 0) + Number(t.dataset.dir);
+      if(n <= 0) delete ui.rsSel[key]; else ui.rsSel[key] = n;
+      renderRestock(); break;
+    }
+    case 'rsadd': {
+      const cart = loadCart();
+      Object.entries(ui.rsSel).forEach(([key, q]) => {
+        const line = cart.find(x => x.key === key);
+        if(line) line.qty += q; else cart.push({ key, qty:q });
+      });
+      saveCart(cart);
+      const n = Object.keys(ui.rsSel).length;
+      ui.rsSel = {}; ui.rsLevel = 'cats'; ui.rsCat = null;
+      renderRestock(); toast(`Added ${plural(n, 'item')} to cart`); break;
+    }
+    case 'rsremove': saveCart(loadCart().filter(x => x.key !== t.dataset.key)); renderRestock(); break;
+    case 'rsclear': if(confirm('Empty the cart?')){ saveCart([]); renderRestock(); } break;
+
     // Categories
-    case 'opencat': openCatModal(t.dataset.id); break;
+    case 'opencat': openCatModal(id); break;
     case 'newcat': openCatModal(''); break;
     case 'catclose': closeCat(); break;
     case 'catsave': saveCategory(); break;
@@ -2849,28 +3412,78 @@ document.addEventListener('click', e => {
       break;
     }
     case 'itemdel': deleteItem(t.dataset.item); renderCatItems(); break;
+
+    // Settings: subscriptions
+    case 'subsubmit': saveSubForm(); break;
+    case 'subcancel': clearSubForm(); break;
+    case 'subedit': editSub(t.dataset.key); break;
+    case 'subremove': {
+      if(confirm(`Remove the subscription "${nameOfKey(t.dataset.key)}"? Its payments are kept.`)){
+        delete subsMap()[t.dataset.key]; save(); renderAll(); toast('Subscription removed');
+      }
+      break;
+    }
+    // Sync and data buttons are wired below
   }
 });
 
+// Typed-in edits that should not re-render the whole screen
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(!t) return;
+  if(t.dataset && t.dataset.role === 'cursym'){
+    const c = db.settings.currencies.find(x => x.id === t.dataset.id);
+    const v = t.value.trim();
+    if(c && v){
+      c.symbol = v;
+      save();
+      const ex = document.querySelector(`[data-ex="${c.id}"]`);
+      if(ex) ex.textContent = curExample(c);
+    }
+    return;
+  }
+  if(t.id === 'newCurSym'){ updateNewCurExample(); return; }
+  if(t.dataset && t.dataset.role === 'lsslider'){
+    ls.end = addDays(ls.start, Number(t.value));
+    renderLastedDyn();
+    return;
+  }
+  if(!wz) return;
+  switch(t.id){
+    case 'wz_item': wz.item = t.value; break;
+    case 'wz_qty': wz.qty = t.value; break;
+    case 'wz_cost': {
+      wz.cost = t.value;
+      const p = $('wz_prev');
+      if(p){
+        const q = Number(wz.qty), c = Number(wz.cost);
+        p.textContent = wz.type === 'regular' && q > 0 && c >= 0 ? `${fmtMoney(c / q, curById(wz.cur))} per ${wz.unit}` : '';
+      }
+      break;
+    }
+    case 'wz_notes': wz.notes = t.value; break;
+  }
+});
 document.addEventListener('change', e => {
-  const role = e.target.dataset && e.target.dataset.role;
-  if(!role) return;
-  if(role === 'tilecol'){
-    const v = e.target.value;
-    setTileCol(e.target.dataset.id, v === 'off' ? null : Number(v));
-  } else if(role === 'rowtype'){
-    setRowType(Number(e.target.dataset.row), e.target.value);
-  } else if(role === 'rowslot'){
-    setSlot(Number(e.target.dataset.row), Number(e.target.dataset.slot), e.target.value || null);
+  const t = e.target;
+  if(!t) return;
+  if(t.dataset && t.dataset.role === 'rowtype'){ setRowType(Number(t.dataset.row), t.value); return; }
+  if(!wz) return;
+  switch(t.id){
+    case 'wz_unit': wz.unit = t.value; wzRender(); break;
+    case 'wz_nextdue': wz.nextDue = t.value; break;
+    case 'wz_ranout': wz.ranOut = t.value; break;
+    case 'wz_estdate': wz.estDate = t.value; break;
+    case 'wz_notyet': wz.notYet = t.checked; wzRender(); break;
   }
 });
-
 document.addEventListener('keydown', e => {
   if(e.key === 'Enter' && e.target && e.target.id === 'c_new'){ e.preventDefault(); createItem(); return; }
+  if(e.key === 'Enter' && e.target && e.target.id === 'wz_item'){ e.preventDefault(); wzNext(); return; }
   if(e.key === 'Escape') closeModals();
 });
 
-const formOpen = () => ['modal','catModal','tileModal'].some(id => $(id).classList.contains('open'));
+const formOpen = () => ['wizard','lastedModal','slotModal','catModal','tileModal'].some(id => $(id).classList.contains('open'));
 document.addEventListener('visibilitychange', () => {
   if(!document.hidden && cloudReady() && !formOpen()) pullNow();
 });
@@ -2883,93 +3496,10 @@ $('fType').addEventListener('change', e => { ui.type = e.target.value; renderTab
 $('fCat').addEventListener('change', e => { ui.cat = e.target.value; renderTable(); });
 $('fFrom').addEventListener('change', e => { ui.from = e.target.value; renderTable(); });
 $('fTo').addEventListener('change', e => { ui.to = e.target.value; renderTable(); });
-$('currency').addEventListener('change', e => {
-  db.settings.currency = e.target.value.trim() || '$';
-  save(); renderAll(); toast('Currency updated');
-});
+$('csvFile').addEventListener('change', e => { importCSV(e.target.files[0]); e.target.value = ''; });
 ['s_freq','s_mode','s_on','s_every'].forEach(id => $(id).addEventListener('input', updateSubSummary));
 $('s_freq').addEventListener('change', updateSubSummary);
 $('s_mode').addEventListener('change', updateSubSummary);
-$('csvFile').addEventListener('change', e => { importCSV(e.target.files[0]); e.target.value = ''; });
-$('deleteBtn').addEventListener('click', () => {
-  const id = $('f_id').value;
-  closeForm();
-  removeEntry(id);
-});
-$('entryForm').addEventListener('input', e => {
-  // A known item fills in its unit, category, and recurring or subscription settings when adding
-  if(e.target.id === 'f_item' && !$('f_id').value){
-    const key = norm($('f_item').value);
-    const mapped = catalog().itemCat[key];
-    if(mapped) $('f_cat').value = mapped;
-    const last = lastRegFor(key);
-    if(last && last.qty === null) $('f_noqty').checked = true;
-    if(last && last.unit) $('f_unit').value = UNITS.includes(last.unit) ? last.unit : 'other';
-    const sub = subOf(key);
-    if(sub){
-      $('f_subpay').checked = true;
-      $('f_recur').checked = false;
-      $('f_oneoff').checked = false;
-      if($('f_cost').value === '') $('f_cost').value = sub.amount;
-    }
-    const it = itemOf(key);
-    if(it && it.recur && !sub){
-      $('f_recur').checked = true;
-      $('f_oneoff').checked = false;
-      $('f_subpay').checked = false;
-    }
-  }
-  if(e.target.id === 'f_notyet') { /* handled in updateForm */ }
-  updateForm();
-});
-$('entryForm').addEventListener('change', () => { applyFlags(); updateForm(); });
-$('entryForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = readForm(), kind = kindOf(v), target = restockTarget();
-  const errs = {};
-  if(!v.date || isNaN(parseD(v.date))) errs.date = 'Pick a valid date';
-  if(!v.item) errs.item = 'Item name is required';
-  if(!v.noQty && !(v.qty > 0)) errs.qty = 'Enter a quantity, or tick No quantity';
-  if(!(v.cost >= 0)) errs.cost = 'Enter a cost of 0 or more';
-  if(kind === 'recur' && !v.nextDue) errs.nextdue = 'Pick the next due date';
-   if(target){
-    if(v.notYet){
-      if(!v.estDate) errs.estdate = 'Pick the expected run-out date';
-    } else if(!v.ranOut){
-      errs.ranout = 'Pick the date it ran out, or tick Not run out yet';
-    } else if(v.ranOut < target.date){
-      errs.ranout = 'The run-out date cannot be before the last purchase';
-    }
-  }
-  if(kind === 'regular' && v.runOut && v.date && v.runOut < v.date){
-    errs.runout = 'Ran out date cannot be before the purchase date';
-  }
-  ['date','item','qty','cost','nextdue','ranout','estdate','runout'].forEach(k => {
-    const el = $('e_' + k); if(el) el.textContent = errs[k] || '';
-  });
-  if(Object.keys(errs).length){ toast('Please fix the highlighted fields'); return; }
-
-  const fields = {
-    date:v.date, item:v.item, qty:v.noQty ? null : v.qty, unit:v.noQty ? '' : v.unit,
-    cost:v.cost, notes:v.notes, oneOff:v.oneOff, subPay:v.subPay,
-    recurring:kind === 'recur', nextDue:kind === 'recur' ? v.nextDue : ''
-  };
-  const entry = v.id ? db.entries.find(x => x.id === v.id) : null;
-  if(entry){
-    Object.assign(entry, fields);
-    if(kind === 'regular'){ entry.runOut = v.runOut; entry.runKind = v.runOut ? 'actual' : ''; }
-  } else {
-    db.entries.push({ id:uid(), ...fields, runOut:'', runKind:'', source:'manual' });
-  }
-  // Answer to "When did you run out?" for the previous purchase
-  if(target){
-    if(v.notYet){ target.runOut = v.estDate; target.runKind = 'estimated'; }
-    else { target.runOut = v.ranOut; target.runKind = 'actual'; }
-  }
-  setItemCat(norm(v.item), $('f_cat').value);
-  save(); closeModals(); renderAll();
-  toast(v.id ? 'Purchase updated' : target ? `Restocked ${v.item}` : 'Purchase added');
-});
 
 $('syncSaveBtn').addEventListener('click', () => {
   const url = $('syncUrl').value.trim();
@@ -2999,6 +3529,7 @@ $('syncOffBtn').addEventListener('click', () => {
 try {
   load();
   wireTabDrag();
+  wireDnD();
   renderAll();
   initCloud();
 } catch(err) {
@@ -3010,4 +3541,3 @@ try {
 </script>
 </body>
 </html>
-
